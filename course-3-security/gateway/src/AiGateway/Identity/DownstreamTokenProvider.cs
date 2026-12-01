@@ -10,7 +10,7 @@ namespace AiGateway.Identity;
 // AML.M0026/M0027 Manage AI Agent Service / User-Delegated Access.)
 //
 // LocalTokenService (in this folder) can issue user-delegated, scoped, short-lived tokens — the
-// On-Behalf-Of pattern. See labs/L08-identity-secrets/README.md.
+// On-Behalf-Of pattern. See content/en/M08-identity-secrets.md.
 // ─────────────────────────────────────────────────────────────────────────────
 public sealed class DownstreamTokenProvider(ISecretProvider secrets, LocalTokenService tokens)
 {

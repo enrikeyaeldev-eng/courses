@@ -1,0 +1,8 @@
+{{- /*
+TODO 4: an HTTPRoute (gateway.networking.k8s.io/v1), rendered only when .Values.route.enabled is true.
+  - fail with a clear message if route.enabled is true but route.hostname is empty  (hint: the "fail" function)
+  - parentRefs → the Gateway named in .Values.route.gateway (name + namespace)
+  - hostnames  → .Values.route.hostname
+  - one rule: backendRefs → this chart's Service and port; timeouts.request → .Values.route.timeout
+Copy your lab 4.4 / 5.1 route and replace the hard-coded parts with values and helpers.
+*/ -}}

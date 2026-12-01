@@ -1,0 +1,6 @@
+title: Upgrade, test and roll back a Helm release
+module: M6
+hours: 1.5
+minimum_path: true
+gate_for: M6
+page: content/en/06-packaging.md#lab-62

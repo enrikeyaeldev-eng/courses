@@ -1,0 +1,7 @@
+image:
+  tag: 1.1.0
+route:
+  enabled: true
+  hostname: lab62.localhost
+podDisruptionBudget:
+  enabled: true

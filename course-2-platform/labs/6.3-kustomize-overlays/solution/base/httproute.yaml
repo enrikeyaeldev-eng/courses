@@ -1,0 +1,10 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ai-gateway
+spec:
+  parentRefs: [{ name: edge, namespace: gateway-system }]
+  hostnames: ["change-me.localhost"]   # each overlay sets its own
+  rules:
+  - backendRefs: [{ name: ai-gateway, port: 80 }]
+    timeouts: { request: 120s }

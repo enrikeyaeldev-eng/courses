@@ -1,0 +1,5 @@
+# Something version 1 of the app needed and version 2 no longer does.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: legacy-config, namespace: lab-6-4 }
+data: { feature: "v1-only" }

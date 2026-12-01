@@ -20,7 +20,7 @@ public class LiveSmokeTests
     {
         IChatClient chat = new OllamaApiClient(Endpoint, Model);
         var sw = Stopwatch.StartNew();
-        var r = await chat.GetResponseAsync("Reply with the single word: pong /no_think", new ChatOptions { Temperature = 0 });
+        var r = await chat.GetResponseAsync("Reply with the single word: pong", new ChatOptions { Temperature = 0, Reasoning = new() { Effort = ReasoningEffort.None } });
         Console.WriteLine($"{Model}: '{r.Text.Trim()}' in {sw.ElapsedMilliseconds} ms, {r.Usage?.InputTokenCount} in / {r.Usage?.OutputTokenCount} out");
         Assert.Contains("pong", r.Text, StringComparison.OrdinalIgnoreCase);
         Assert.True(r.Usage?.OutputTokenCount > 0);

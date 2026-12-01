@@ -11,21 +11,21 @@ POST {{base}}/v1/chat
 Authorization: Bearer {{key}}
 Content-Type: application/json
 
-{ "messages": [ { "role": "user", "content": "Name 3 Mexican states. /no_think" } ], "temperature": 0 }
+{ "messages": [ { "role": "user", "content": "Name 3 Mexican states." } ], "temperature": 0 }
 
 ### Chat with tools
 POST {{base}}/v1/chat
 Authorization: Bearer {{key}}
 Content-Type: application/json
 
-{ "messages": [ { "role": "user", "content": "How much is 250 USD in MXN? Use the tool. /no_think" } ], "useTools": true }
+{ "messages": [ { "role": "user", "content": "How much is 250 USD in MXN? Use the tool." } ], "useTools": true }
 
 ### Streaming (SSE)
 POST {{base}}/v1/chat/stream
 Authorization: Bearer {{key}}
 Content-Type: application/json
 
-{ "messages": [ { "role": "user", "content": "Write two lines about Monterrey. /no_think" } ] }
+{ "messages": [ { "role": "user", "content": "Write two lines about Monterrey." } ] }
 
 ### Structured output
 POST {{base}}/v1/triage
@@ -39,7 +39,7 @@ POST {{base}}/v1/rag/ask
 Authorization: Bearer {{key}}
 Content-Type: application/json
 
-{ "question": "What happens when my key exceeds the rate limit? /no_think" }
+{ "question": "What happens when my key exceeds the rate limit?" }
 
 ### Usage
 GET {{base}}/v1/usage

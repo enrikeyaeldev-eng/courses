@@ -69,7 +69,7 @@ dotnet run tools/lab.cs -- check 06
 export Gateway__Providers__local__Endpoint=http://localhost:9999   # roto a propósito
 dotnet run --project capstone/src/AiGateway
 curl -s localhost:5080/v1/chat -H "Authorization: Bearer dev-key-change-me" -H "Content-Type: application/json" \
-  -d '{"model":"resilient","messages":[{"role":"user","content":"hi /no_think"}]}'
+  -d '{"model":"resilient","messages":[{"role":"user","content":"hi"}]}'
 # El log muestra una advertencia para "local" y la respuesta viene de qwen3:0.6b.
 ```
 

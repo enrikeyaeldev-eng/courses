@@ -104,7 +104,7 @@ dotnet run tools/lab.cs -- check 02
 dotnet run --project capstone/src/AiGateway
 # in another terminal:
 curl -s localhost:5080/v1/chat -H "Authorization: Bearer dev-key-change-me" -H "Content-Type: application/json" \
-  -d '{"messages":[{"role":"user","content":"Name 3 Mexican states. /no_think"}],"temperature":0}'
+  -d '{"messages":[{"role":"user","content":"Name 3 Mexican states."}],"temperature":0}'
 ```
 
 (On Windows PowerShell use `curl.exe` and escape the quotes, or use the `capstone/requests.http` file in VS Code / Rider / Visual Studio.)

@@ -48,7 +48,7 @@ Los modelos producen una distribución de probabilidad sobre el siguiente token 
 
 ### Tokens de razonamiento ("thinking")
 
-Algunos modelos (qwen3 y muchos modelos de "razonamiento" en la nube) **piensan** antes de responder: generan primero tokens de razonamiento ocultos. Esto ayuda en problemas difíciles. En problemas fáciles multiplica los tokens de salida, la latencia y el costo. En el spike de este curso, `qwen3:0.6b` gastó **413 tokens de salida** para decir "Hi". Con `maxTokens: 30`, el gateway devolvió una **respuesta vacía con `finishReason: "length"`**: todo el presupuesto se fue en pensar. Con qwen3 puedes agregar `/no_think` al prompt. Las APIs en la nube tienen un ajuste de esfuerzo de razonamiento.
+Algunos modelos (qwen3 y muchos modelos de "razonamiento" en la nube) **piensan** antes de responder: generan primero tokens de razonamiento ocultos. Esto ayuda en problemas difíciles. En problemas fáciles multiplica los tokens de salida, la latencia y el costo. En el spike de este curso, `qwen3:0.6b` gastó **413 tokens de salida** para decir "Hi". Con `maxTokens: 30`, el gateway devolvió una **respuesta vacía con `finishReason: "length"`**: todo el presupuesto se fue en pensar. MEAI tiene un solo ajuste, independiente del proveedor, para esto: `ChatOptions.Reasoning = new() { Effort = ReasoningEffort.None }` apaga el razonamiento (`Low`/`Medium`/`High` piden más). En la verificación de este curso, qwen3:1.7b respondió "Name one Mexican state." con ~190 tokens de salida pensando y **10** sin pensar. Guías más viejas dicen que escribas `/no_think` en el prompt; el Ollama actual lo ignora y controla el razonamiento con un parámetro de la petición, así que usa la opción. El gateway apaga el razonamiento por defecto para modelos de Ollama (`Thinking` en la configuración del proveedor, ver CAPSTONE.md).
 
 ### Costo y latencia
 
@@ -96,16 +96,18 @@ using Microsoft.Extensions.AI;
 using OllamaSharp;
 
 IChatClient chat = new OllamaApiClient(new Uri("http://localhost:11434"), "qwen3:1.7b");
-foreach (var (label, prompt, temp) in new[] {
-    ("think, t=0",    "Name one Mexican state.", 0f),
-    ("no_think, t=0", "Name one Mexican state. /no_think", 0f),
-    ("no_think, t=1", "Name one Mexican state. /no_think", 1f) })
+// Reasoning = null lets qwen3 think (its default); Effort = None turns thinking off.
+// (Writing "/no_think" in the prompt no longer works: current Ollama controls thinking with a request flag.)
+foreach (var (label, reasoning, temp) in new (string, ReasoningOptions?, float)[] {
+    ("think, t=0",    null, 0f),
+    ("no_think, t=0", new() { Effort = ReasoningEffort.None }, 0f),
+    ("no_think, t=1", new() { Effort = ReasoningEffort.None }, 1f) })
 {
     var answers = new HashSet<string>();
     long outTokens = 0; var sw = Stopwatch.StartNew();
     for (var i = 0; i < 5; i++)
     {
-        var r = await chat.GetResponseAsync(prompt, new ChatOptions { Temperature = temp });
+        var r = await chat.GetResponseAsync("Name one Mexican state.", new ChatOptions { Temperature = temp, Reasoning = reasoning });
         answers.Add(r.Text.Trim()); outTokens += r.Usage?.OutputTokenCount ?? 0;
     }
     Console.WriteLine($"{label,-14} distinct answers: {answers.Count}  avg output tokens: {outTokens / 5}  avg ms: {sw.ElapsedMilliseconds / 5}");

@@ -54,10 +54,11 @@ On a cold cache, add the NuGet restore time, which depends on your connection. T
 7. **Spanish site details:** the header said "Course 1" on Spanish pages, and sidebar titles showed literal backticks. Both fixed.
 8. **Build artifacts committed** (`.whl` files): removed and ignored.
 9. **Broken link in design.md** to `capstone/CAPSTONE.md` (the file is `CAPSTONE.md`). Fixed.
+10. **`/no_think` stopped working.** Re-running the Module 01 experiment showed that current Ollama ignores the `/no_think` prompt switch: qwen3:1.7b used 188 output tokens without it and 267 with it, and still thought both times. The request flag works: 10 tokens with MEAI's `ChatOptions.Reasoning = new() { Effort = ReasoningEffort.None }` (OllamaSharp maps it) and 69 with `reasoning_effort: "none"` on the OpenAI-compatible endpoint. Fix: Module 01 (EN/ES) teaches `Reasoning`; the gateway's provided pipeline turns thinking off by default for Ollama providers (new `Thinking` provider setting, documented in CAPSTONE.md); `/no_think` was removed from the curl examples, `requests.http`, the live test and the Python live script.
 
 ## 6. Known gaps and risks
 
-- The Module 01 `experiment.cs` snippet (live call that compares temperature and thinking modes) was rewritten and should be re-run once on a learner machine. It needs Ollama running and can hit OllamaSharp's 100 s timeout on a slow laptop. Troubleshooting covers this.
+- The Module 01 `experiment.cs` snippet makes 15 live calls and takes a few minutes on a CPU. On a slow laptop the thinking calls can hit OllamaSharp's 100 s timeout; troubleshooting covers this.
 - A harmless VSTest warning appears in some test runs.
 - The LLM judge in the evals is lenient with a 1.7B model; Module 09 discusses this and asks the learner to calibrate it.
 - `research/report.md` and `design.md` are English only (the lessons, quizzes, flashcards and capstone summary are bilingual).

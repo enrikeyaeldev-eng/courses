@@ -72,7 +72,7 @@ The tests use `HashingEmbeddingGenerator`, a fake "bag of words" embedder: deter
 
 ```bash
 curl -s localhost:5080/v1/rag/ask -H "Authorization: Bearer dev-key-change-me" -H "Content-Type: application/json" \
-  -d '{"question":"What happens when my key exceeds the rate limit? /no_think"}'
+  -d '{"question":"What happens when my key exceeds the rate limit?"}'
 ```
 
 When this course was built, that returned an answer citing `[1]` → `api-usage-policy.md › API Usage Policy > Rate limits`. Ask something the handbook doesn't cover, then ask in Spanish.

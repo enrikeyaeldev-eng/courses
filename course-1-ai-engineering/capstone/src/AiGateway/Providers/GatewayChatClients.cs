@@ -60,5 +60,17 @@ public sealed class GatewayChatClients(
     }
 
     /// <summary>Raw provider client with no gateway middleware (used by evals and the RAG service).</summary>
-    public IChatClient Provider(Deployment d) => _providers.GetOrAdd(d.ProviderName, _ => providerFactory.Create(d));
+    public IChatClient Provider(Deployment d) => _providers.GetOrAdd(d.ProviderName, _ => WithThinkingDefault(providerFactory.Create(d), d.Options));
+
+    /// <summary>
+    /// Local "thinking" models (qwen3 on Ollama) reason before every answer, which multiplies tokens and latency (Module 01).
+    /// Unless the provider sets Thinking=true, ask for no reasoning when the caller didn't choose. Only for Ollama:
+    /// some cloud models reject a reasoning setting they don't support.
+    /// </summary>
+    private static IChatClient WithThinkingDefault(IChatClient client, ProviderOptions p) =>
+        p.Thinking || !p.Type.Equals("ollama", StringComparison.OrdinalIgnoreCase)
+            ? client
+            : new ChatClientBuilder(client)
+                .ConfigureOptions(o => o.Reasoning ??= new ReasoningOptions { Effort = ReasoningEffort.None })
+                .Build();
 }

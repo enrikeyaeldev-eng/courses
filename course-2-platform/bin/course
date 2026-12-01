@@ -1,0 +1,267 @@
+#!/usr/bin/env bash
+# course — the learner's command-line companion for this course.
+# Run `course help` for usage. Works on Linux, macOS (bash 3.2+) and Windows via WSL2.
+set -u
+
+COURSE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export COURSE_ROOT
+# shellcheck source=lib.sh
+. "$COURSE_ROOT/bin/lib.sh"
+
+STATE_DIR="$COURSE_ROOT/.course"
+PROGRESS="$STATE_DIR/progress"
+WORKSPACE="$COURSE_ROOT/workspace"
+mkdir -p "$STATE_DIR" "$WORKSPACE"
+touch "$PROGRESS"
+
+usage() {
+  cat <<EOF
+${C_B}course${C_0} — run labs, check your work, get hints.
+
+  course doctor               check that every tool is installed (and how to install missing ones)
+  course list                 list all labs (★ = minimum path) with your progress
+  course start <lab>          copy the lab's starter files to workspace/<lab>/ and prepare the lab
+  course check <lab>          verify your work; explains every failed check
+  course hint <lab> [n]       show hint n (1 = nudge, 2 = direction, 3 = near-solution)
+  course solution <lab>       copy the reference solution to workspace/<lab>.solution/ to compare
+  course reset <lab>          undo the lab's cluster changes and delete workspace/<lab>/
+  course skip <module>        mark a module skipped (only if its gate lab passes — see the diagnostic)
+  course progress             what you have finished
+  course cluster up|down|status|addons   manage the local kind cluster + registry
+  course aws <cost|teardown|leftovers>   optional AWS module helpers (M9)
+  course selftest [lab|all]   (course maintainers) starter must FAIL, solution must PASS
+
+Labs are named by number, e.g. ${C_B}course start 1.1${C_0}. Use TF=tofu to run Terraform labs with OpenTofu.
+EOF
+}
+
+lab_dir() {
+  local id="$1" d
+  for d in "$COURSE_ROOT"/labs/"$id"-* "$COURSE_ROOT"/labs/"$id"; do
+    [ -d "$d" ] && { echo "$d"; return 0; }
+  done
+  return 1
+}
+
+require_lab() {
+  LAB_DIR="$(lab_dir "$1")" || { echo "No lab '$1'. Run 'course list'."; exit 2; }
+  LAB_ID="$1"
+  WS="$WORKSPACE/$1"
+  export LAB_DIR LAB_ID WS
+}
+
+lab_title() { sed -n 's/^title: *//p' "$1/lab.yaml" 2>/dev/null | head -1; }
+lab_field() { sed -n "s/^$2: *//p" "$1/lab.yaml" 2>/dev/null | head -1; }
+
+mark() { grep -qx "$1 $2" "$PROGRESS" 2>/dev/null || echo "$1 $2" >> "$PROGRESS"; }
+status_of() {
+  if grep -qx "$1 passed" "$PROGRESS"; then echo passed
+  elif grep -qx "$1 skipped" "$PROGRESS"; then echo skipped
+  elif grep -qx "$1 started" "$PROGRESS"; then echo started
+  else echo "-"; fi
+}
+
+run_hook() { # run_hook <script> — run a lab hook if present, with lab env
+  [ -x "$LAB_DIR/$1" ] || [ -f "$LAB_DIR/$1" ] || return 0
+  (cd "$LAB_DIR" && bash "./$1")
+}
+
+cmd_list() {
+  local d id star min
+  printf '%-6s %-3s %-7s %-6s %s\n' "LAB" "" "STATUS" "HOURS" "TITLE"
+  for d in "$COURSE_ROOT"/labs/*/; do
+    d="${d%/}"; id="$(basename "$d")"; id="${id%%-*}"
+    min="$(lab_field "$d" minimum_path)"; star=" "; [ "$min" = "true" ] && star="★"
+    printf '%-6s %-3s %-7s %-6s %s\n' "$id" "$star" "$(status_of "$id")" "$(lab_field "$d" hours)" "$(lab_title "$d")"
+  done
+}
+
+cmd_start() {
+  [ $# -ge 1 ] || { usage; exit 2; }
+  require_lab "$1"
+  if [ -d "$WS" ] && [ "${2:-}" != "--force" ]; then
+    echo "workspace/$LAB_ID already exists — keeping your work. (Use 'course reset $LAB_ID' to start over.)"
+  else
+    rm -rf "$WS"; mkdir -p "$WS"
+    if [ -d "$LAB_DIR/starter" ]; then cp -R "$LAB_DIR/starter/." "$WS/"; fi
+  fi
+  section "Preparing lab $LAB_ID: $(lab_title "$LAB_DIR")"
+  run_hook setup.sh || { echo "Lab setup failed (see above)."; exit 1; }
+  mark "$LAB_ID" started
+  echo
+  echo "Your files:   workspace/$LAB_ID/"
+  echo "Instructions: $(lab_field "$LAB_DIR" page)"
+  echo "When ready:   course check $LAB_ID"
+}
+
+cmd_check() {
+  [ $# -ge 1 ] || { usage; exit 2; }
+  require_lab "$1"
+  [ -d "$WS" ] || { echo "Start the lab first: course start $LAB_ID"; exit 2; }
+  section "Checking lab $LAB_ID: $(lab_title "$LAB_DIR")"
+  if (cd "$WS" && bash "$LAB_DIR/check.sh"); then
+    mark "$LAB_ID" passed
+    echo "Progress saved. Next: retrieval questions at the end of the lab page, then 'course list'."
+  else
+    exit 1
+  fi
+}
+
+cmd_hint() {
+  [ $# -ge 1 ] || { usage; exit 2; }
+  require_lab "$1"
+  local n="${2:-}" f="$LAB_DIR/hints.md" seen="$STATE_DIR/hints-$LAB_ID"
+  [ -f "$f" ] || { echo "No hints for this lab."; exit 0; }
+  if [ -z "$n" ]; then n=$(( $(cat "$seen" 2>/dev/null || echo 0) + 1 )); fi
+  awk -v n="$n" '/^## Hint /{c++} c==n' "$f" | sed '/^$/N;/^\n$/D'
+  local total; total=$(grep -c '^## Hint ' "$f")
+  echo "$n" > "$seen"
+  if [ "$n" -lt "$total" ]; then echo; echo "(hint $n of $total — run again for the next one)"; else echo; echo "(last hint)"; fi
+}
+
+cmd_solution() {
+  [ $# -ge 1 ] || { usage; exit 2; }
+  require_lab "$1"
+  [ -d "$LAB_DIR/solution" ] || { echo "This lab has no solution files (see the lab page)."; exit 0; }
+  if [ "$(status_of "$LAB_ID")" != "passed" ] && [ "${2:-}" != "--yes" ]; then
+    printf 'You have not passed %s yet. Looking now skips the most valuable part (the struggle).\nCopy the solution anyway? [y/N] ' "$LAB_ID"
+    read -r ans; case "$ans" in y|Y|yes) ;; *) echo "Good call. Try 'course hint $LAB_ID' instead."; exit 0;; esac
+  fi
+  rm -rf "$WS.solution"; mkdir -p "$WS.solution"; cp -R "$LAB_DIR/solution/." "$WS.solution/"
+  echo "Reference solution copied to workspace/$LAB_ID.solution/ (your work is untouched)."
+  echo "Compare: diff -ru workspace/$LAB_ID workspace/$LAB_ID.solution"
+}
+
+cmd_reset() {
+  [ $# -ge 1 ] || { usage; exit 2; }
+  require_lab "$1"
+  run_hook cleanup.sh
+  rm -rf "$WS" "$WS.solution"
+  echo "Lab $LAB_ID reset."
+}
+
+cmd_progress() {
+  local total=0 done=0 mins=0 d id st
+  for d in "$COURSE_ROOT"/labs/*/; do
+    d="${d%/}"; id="$(basename "$d")"; id="${id%%-*}"
+    [ "$(lab_field "$d" minimum_path)" = "true" ] || continue
+    total=$((total + 1)); st="$(status_of "$id")"
+    if [ "$st" = passed ] || [ "$st" = skipped ]; then done=$((done + 1)); fi
+  done
+  echo "Minimum path: $done of $total labs done."
+  cmd_list | awk 'NR==1 || $3=="passed" || $3=="skipped" || $3=="started"'
+}
+
+cmd_skip() {
+  [ $# -ge 1 ] || { usage; exit 2; }
+  local m="$1" gates d id ok=1
+  gates="$(grep -h "^gate_for: $m\$" "$COURSE_ROOT"/labs/*/lab.yaml 2>/dev/null | wc -l | tr -d ' ')"
+  [ "$gates" -gt 0 ] || { echo "Module $m has no gate lab; it cannot be skipped."; exit 2; }
+  for d in "$COURSE_ROOT"/labs/*/; do
+    d="${d%/}"; [ "$(lab_field "$d" gate_for)" = "$m" ] || continue
+    id="$(basename "$d")"; id="${id%%-*}"
+    if [ "$(status_of "$id")" != passed ]; then echo "Gate lab $id not passed yet: course start $id && course check $id"; ok=0; fi
+  done
+  [ $ok -eq 1 ] || exit 1
+  for d in "$COURSE_ROOT"/labs/*/; do
+    d="${d%/}"; id="$(basename "$d")"; id="${id%%-*}"
+    case "$id" in "$m".*) [ "$(status_of "$id")" = passed ] || mark "$id" skipped ;; esac
+  done
+  echo "Module $m marked skipped. Keep its flashcards in your Anki deck — skipping practice is fine, skipping review is not."
+}
+
+cmd_selftest() {
+  local target="${1:-all}" d id results="$STATE_DIR/selftest.tsv" t0 sres pres verdict
+  : > "$results"
+  for d in "$COURSE_ROOT"/labs/*/; do
+    d="${d%/}"; id="$(basename "$d")"; id="${id%%-*}"
+    [ "$target" = all ] || [ "$target" = "$id" ] || case "$id" in "$target".*) ;; *) continue;; esac
+    if [ "$(lab_field "$d" selftest)" = "manual" ]; then
+      printf '%s\tskipped (manual: %s)\t-\t-\n' "$id" "$(lab_field "$d" selftest_reason)" >> "$results"
+      continue
+    fi
+    require_lab "$id"
+    section "=== selftest $id: $(lab_title "$d")"
+    t0=$(date +%s)
+    run_hook cleanup.sh >/dev/null 2>&1
+    rm -rf "$WS"; mkdir -p "$WS"; [ -d "$d/starter" ] && cp -R "$d/starter/." "$WS/"
+    run_hook setup.sh >/dev/null 2>&1 || echo "  (setup.sh failed)"
+    (cd "$WS" && SELFTEST=1 bash "$d/apply.sh") >/dev/null 2>&1 || true
+    if (cd "$WS" && bash "$d/check.sh") > "$STATE_DIR/selftest-$id-starter.log" 2>&1; then sres="PASS"; else sres="fail"; fi
+    rm -rf "$WS"; mkdir -p "$WS"; [ -d "$d/solution" ] && cp -R "$d/solution/." "$WS/"
+    (cd "$WS" && SELFTEST=1 bash "$d/apply.sh") > "$STATE_DIR/selftest-$id-apply.log" 2>&1 || true
+    if (cd "$WS" && bash "$d/check.sh") > "$STATE_DIR/selftest-$id-solution.log" 2>&1; then pres="PASS"; else pres="fail"; fi
+    [ "${KEEP:-0}" = 1 ] || run_hook cleanup.sh >/dev/null 2>&1
+    rm -rf "$WS"
+    if [ "$sres" = fail ] && [ "$pres" = PASS ]; then verdict="OK"; else verdict="BROKEN"; fi
+    printf '%s\t%s\tstarter=%s\tsolution=%s\t%ss\n' "$id" "$verdict" "$sres" "$pres" "$(( $(date +%s) - t0 ))" | tee -a "$results"
+  done
+  echo; column -t -s "$(printf '\t')" "$results" 2>/dev/null || cat "$results"
+  ! grep -q BROKEN "$results"
+}
+
+cmd_doctor() {
+  local bad=0 os
+  os="$(uname -s)"; grep -qi microsoft /proc/version 2>/dev/null && os="WSL2"
+  section "Course doctor ($os)"
+  t() { # t name "version cmd" "required?" "install hint"
+    if command -v "$1" >/dev/null 2>&1; then pass "$1: $(eval "$2" 2>/dev/null | head -1)"
+    elif [ "$3" = req ]; then fail "$1 missing" "$4"; bad=1
+    else info "○ $1 not installed (optional: $4)"; fi
+  }
+  t docker "docker version --format '{{.Server.Version}}' || echo 'installed, but the daemon is NOT running'" req "see README.md → Install"
+  t kind "kind version" req "see README.md → Install"
+  t kubectl "kubectl version --client -o json | jq -r .clientVersion.gitVersion" req "see README.md → Install"
+  t helm "helm version --short" req "see README.md → Install"
+  t terraform "terraform version | head -1" opt "needed from Module 8 (or use OpenTofu with TF=tofu)"
+  t tofu "tofu version | head -1" opt "alternative to terraform"
+  t jq "jq --version" req "see README.md → Install"
+  t curl "curl --version | head -1" req "see README.md → Install"
+  t git "git --version" req "see README.md → Install"
+  t node "node --version" req "Node.js 20+ (needed for gitlab-ci-local in Module 7 and the reading site)"
+  t gitlab-ci-local "gitlab-ci-local --version" opt "Module 7: npm install -g gitlab-ci-local"
+  t dotnet "dotnet --version" opt ".NET 10 SDK — only needed to run gateway tests outside Docker"
+  t aws "aws --version" opt "only for the optional paid AWS module"
+  if docker info >/dev/null 2>&1; then
+    local mem; mem=$(docker info --format '{{.MemTotal}}' 2>/dev/null || echo 0)
+    if [ "$mem" -lt 6000000000 ]; then fail "Docker has only $((mem / 1000000)) MB RAM" "Give Docker at least 6 GB (Docker Desktop → Settings → Resources)."; bad=1
+    else pass "Docker memory: $((mem / 1000000000)) GB"; fi
+    if docker info 2>/dev/null | grep -q 'Cgroup Version: 1'; then
+      fail "Docker uses cgroup v1" "Kubernetes ≥1.35 refuses cgroup v1 hosts. Update Docker Desktop / WSL2, or on Linux enable cgroup v2 (systemd.unified_cgroup_hierarchy=1). Workaround: export COURSE_KIND_CGROUPV1=1"
+    fi
+  else
+    fail "Docker daemon not reachable" "Start Docker Desktop (or 'sudo systemctl start docker' on Linux)."; bad=1
+  fi
+  echo
+  if [ $bad -eq 0 ]; then echo "${C_GRN}${C_B}Ready.${C_0} Next: course start 0.1"; else echo "Fix the ✘ items, then run 'course doctor' again."; fi
+  return $bad
+}
+
+cmd_cluster() {
+  bash "$COURSE_ROOT/platform/kind/cluster.sh" "$@"
+}
+
+cmd_aws() {
+  bash "$COURSE_ROOT/platform/aws/aws.sh" "$@"
+}
+
+main() {
+  local c="${1:-help}"; [ $# -gt 0 ] && shift
+  case "$c" in
+    help|-h|--help) usage ;;
+    doctor) cmd_doctor ;;
+    list|ls) cmd_list ;;
+    start) cmd_start "$@" ;;
+    check) cmd_check "$@" ;;
+    hint) cmd_hint "$@" ;;
+    solution) cmd_solution "$@" ;;
+    reset) cmd_reset "$@" ;;
+    skip) cmd_skip "$@" ;;
+    progress) cmd_progress ;;
+    cluster) cmd_cluster "$@" ;;
+    aws) cmd_aws "$@" ;;
+    selftest) cmd_selftest "$@" ;;
+    *) echo "Unknown command '$c'"; usage; exit 2 ;;
+  esac
+}
+main "$@"

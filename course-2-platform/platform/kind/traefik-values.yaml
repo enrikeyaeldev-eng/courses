@@ -1,0 +1,28 @@
+# Traefik as the local Gateway API implementation for the course cluster.
+# ingress-nginx was retired in March 2026; the Kubernetes project recommends Gateway API.
+# Chart: traefik/traefik 43.0.0 (Traefik v3.8.0)
+providers:
+  kubernetesGateway:
+    enabled: true          # watch Gateway / HTTPRoute objects
+  kubernetesIngress:
+    enabled: false         # this course uses Gateway API, not Ingress
+gateway:
+  enabled: false           # you create your own Gateway in lab 4.4
+gatewayClass:
+  enabled: false           # created by `course cluster addons` (see cluster.sh)
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    port: 8000             # a Gateway listener on port 8000 binds to this entry point
+    nodePort: 30080        # mapped to localhost:8088 by the kind config
+  websecure:
+    expose:
+      default: false
+ingressRoute:
+  dashboard:
+    enabled: false
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 256Mi }

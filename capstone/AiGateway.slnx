@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/evals/">
+    <Project Path="evals/AiGateway.Evals/AiGateway.Evals.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/AiGateway/AiGateway.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiGateway.Tests/AiGateway.Tests.csproj" />
+  </Folder>
+</Solution>

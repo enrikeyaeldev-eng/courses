@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AiGateway.Evals</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="OllamaSharp" />
+    <ProjectReference Include="../../src/AiGateway/AiGateway.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="datasets/**/*.jsonl" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../data/handbook/**/*.md" Link="data/handbook/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/AiGateway/Prompts/**/*.md" Link="Prompts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

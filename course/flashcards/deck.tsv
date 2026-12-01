@@ -1,0 +1,57 @@
+#separator:tab
+#html:false
+#tags column:3
+Token	The unit a model reads and writes (~4 English characters). Billing and limits are in tokens.	course1 m01 en
+Context window	Max tokens (input + output) per request. Everything the model knows about the conversation must fit in it.	course1 m01 en
+Temperature	Scales the next-token distribution: 0 ≈ most likely token (more repeatable); higher = more varied. 0 is not a guarantee of identical outputs.	course1 m01 en
+Thinking / reasoning tokens	Hidden tokens some models generate before answering. They count as output: more cost and latency. Can empty a small max-tokens budget.	course1 m01 en
+Request cost formula	(input − cached) × input price + cached × cached price + output × output price, per million tokens. Use decimal.	course1 m01 en
+Latency drivers	Time to first token (input length, load) + output tokens × time per token. Output length dominates.	course1 m01 en
+IChatClient	MEAI abstraction for chat models: GetResponseAsync, GetStreamingResponseAsync, GetService. Implemented by OllamaSharp, OpenAI, Bedrock, Azure…	course1 m02 en
+ChatOptions	Per-request settings: Temperature, MaxOutputTokens, Tools, ResponseFormat, ModelId, AdditionalProperties.	course1 m02 en
+ChatClientBuilder order	The first .Use… is the outermost wrapper; the provider client is innermost.	course1 m02 en
+Env var for nested config	Use __ for ':' — Gateway__Providers__local__Model=qwen3:8b	course1 m02 en
+Model alias	A stable name clients use ("default", "fast"); the gateway maps it to an ordered provider list. Change vendors without changing clients.	course1 m02 en
+Structured output: 3 layers	1) ask, 2) JSON schema (shape), 3) validate business rules in code + repair once, then fail.	course1 m03 en
+GetResponseAsync<T>	MEAI helper: adds a JSON schema for T and parses the reply; check with TryGetResult(out var t).	course1 m03 en
+Server-Sent Events	HTTP response kept open: 'data: …\n\n' blocks, Content-Type text/event-stream, flush after each, stop on cancellation.	course1 m03 en
+Prompt anatomy	Role · task · rules · untrusted-input rule · output format · example(s). Prompts are code: version, review, evaluate.	course1 m03 en
+Tool call flow	Model returns FunctionCallContent → your code runs it → send FunctionResultContent (same CallId) → model called again.	course1 m04 en
+AIFunctionFactory.Create	Turns a C# method into an AIFunction with a JSON schema; [Description] attributes are what the model reads.	course1 m04 en
+Tool loop guard rails	Bound iterations · default-deny allowlist · errors to the model without stack traces · handle unknown tools.	course1 m04 en
+Workflow vs agent	Workflow: your code decides the steps. Agent: the model decides in a loop. Start with a workflow.	course1 m04 en
+MCP	Model Context Protocol: open standard (JSON-RPC over stdio or Streamable HTTP) for AI clients to discover and call tools, resources and prompts.	course1 m05 en
+MCP spec 2026-07-28	Stateless: no required handshake or session id; Roots, Sampling, Logging and HTTP+SSE deprecated.	course1 m05 en
+dotnet new mcpserver	Built-in .NET 10 template; --transport local (stdio, default) or remote (HTTP/ASP.NET Core).	course1 m05 en
+Third-party MCP output	Untrusted input to your model (indirect injection path). Mark it, scope data per caller, never return secrets.	course1 m05 en
+Transient vs not (fallback)	Transient: no connection, 408, 429, 5xx, timeout → next provider. Not: 400/401/404, bad args, caller cancelled → fail fast.	course1 m06 en
+Streaming fallback rule	Only before the first chunk has been sent to the client.	course1 m06 en
+Token bucket	N tokens = burst; refill rate = sustained limit; empty → 429 + Retry-After. Partition per client.	course1 m06 en
+Cache policy	Temperature 0, no tools, text only, no opt-out; key includes client id (no cross-tenant leaks).	course1 m06 en
+Semantic caching risk	Similar-looking questions with different answers get the wrong cached answer. Evaluate before enabling.	course1 m06 en
+Usage tracking placement	Inside the cache (hits aren't billed), outside fallback (records the model that actually answered).	course1 m07 en
+Observability pillars	Traces (spans), metrics (aggregates), logs (events) — correlated by trace id. OpenTelemetry standardizes them.	course1 m07 en
+EnableSensitiveData	Records prompt/response text in spans. Default off; only temporarily in development.	course1 m07 en
+gen_ai.* conventions	OpenTelemetry GenAI semantic conventions: still Development status (late 2026); attribute names may change.	course1 m07 en
+Secrets	Env vars / user-secrets locally, secret store in production, never in Git; redact from logs; one key per client.	course1 m07 en
+RAG	Retrieve relevant chunks, put them in the prompt as numbered sources, require citations, validate them.	course1 m08 en
+Embedding	Vector representing meaning; compare with cosine similarity = dot(a,b)/(|a||b|).	course1 m08 en
+Chunking rules	Split on headings first, keep heading path, then size windows with small overlap; measure with evals.	course1 m08 en
+Hybrid search	Vector similarity + keyword (BM25). Helps with exact terms: error codes, IDs, product names.	course1 m08 en
+No hits → ?	Return 'not found' without calling the model: cheaper and no chance to hallucinate.	course1 m08 en
+Error analysis	Read 20–50 real outputs, describe failures in plain words, group them; each group becomes a check.	course1 m09 en
+Check types, cheapest first	Code-based → LLM-as-judge → human review.	course1 m09 en
+LLM-judge biases	Position, verbosity, self-preference. Mitigate: swap order, binary specific rubrics, judge from another model family, validate against human labels.	course1 m09 en
+Fail closed	An unparseable judge output counts as FAIL, never pass.	course1 m09 en
+Regression gate	Run evals on every prompt/model change in CI; fail below a realistic threshold; track the trend.	course1 m09 en
+Indirect prompt injection	Attack hidden in content the model reads (web, docs, email, tool/MCP results), not typed by the user.	course1 m10 en
+Lethal trifecta	Private data + untrusted content + external communication in one agent = exfiltration risk. Remove a leg.	course1 m10 en
+Defense in depth for injection	Least privilege · no trifecta · wrap untrusted content · validate/encode model output · human approval for side effects.	course1 m10 en
+OWASP LLM Top 10 (2026) top 3	1 Prompt Injection · 2 Sensitive Information Disclosure · 3 Excessive Agency.	course1 m10 en
+Luhn check	From the right, double every second digit (−9 if >9); sum divisible by 10. Used to tell card numbers from other long numbers.	course1 m10 en
+AGENTS.md	Repo instructions for coding agents: commands, conventions, boundaries, review checklist. Short and true.	course1 m11 en
+Good agent task	Goal · files · constraints · definition of done · what not to do. Ask for a plan first.	course1 m11 en
+Review from the spec	Write a test per spec rule before reading the implementation closely; tests then check independently.	course1 m11 en
+Mutation testing	Plant defects one at a time; good tests fail on each. Measures test quality, not coverage.	course1 m11 en
+Microsoft Agent Framework	GA April 2026; successor to Semantic Kernel and AutoGen; built on IChatClient; chatClient.AsAIAgent(instructions, name).	course1 me1 en
+Evaluator-optimizer	One call writes, another critiques; loop (bounded) until approved. Only as good as the evaluator.	course1 me1 en

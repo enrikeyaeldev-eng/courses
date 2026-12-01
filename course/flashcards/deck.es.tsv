@@ -1,0 +1,57 @@
+#separator:tab
+#html:false
+#tags column:3
+Token	La unidad que un modelo lee y escribe (~4 caracteres en inglés). Los cobros y límites se miden en tokens.	course1 m01 es
+Ventana de contexto	Máximo de tokens (entrada + salida) por petición. Todo lo que el modelo sabe de la conversación debe caber ahí.	course1 m01 es
+Temperatura	Escala la distribución del siguiente token: 0 ≈ el más probable (más repetible); más alto = más variado. 0 no garantiza salidas idénticas.	course1 m01 es
+Tokens de razonamiento (thinking)	Tokens ocultos que algunos modelos generan antes de responder. Cuentan como salida: más costo y latencia. Pueden agotar un max-tokens pequeño.	course1 m01 es
+Fórmula de costo	(entrada − caché) × precio entrada + caché × precio caché + salida × precio salida, por millón de tokens. Usa decimal.	course1 m01 es
+Qué determina la latencia	Tiempo al primer token (longitud de entrada, carga) + tokens de salida × tiempo por token. Domina la longitud de la salida.	course1 m01 es
+IChatClient	Abstracción de MEAI para modelos de chat: GetResponseAsync, GetStreamingResponseAsync, GetService. La implementan OllamaSharp, OpenAI, Bedrock, Azure…	course1 m02 es
+ChatOptions	Ajustes por petición: Temperature, MaxOutputTokens, Tools, ResponseFormat, ModelId, AdditionalProperties.	course1 m02 es
+Orden de ChatClientBuilder	El primer .Use… es la envoltura más externa; el cliente del proveedor es la más interna.	course1 m02 es
+Variable de entorno para config anidada	Usa __ en lugar de ':' — Gateway__Providers__local__Model=qwen3:8b	course1 m02 es
+Alias de modelo	Un nombre estable que usan los clientes ("default", "fast"); el gateway lo traduce a una lista ordenada de proveedores. Cambias de proveedor sin cambiar clientes.	course1 m02 es
+Salida estructurada: 3 capas	1) pedir, 2) JSON schema (forma), 3) validar reglas de negocio en código + reparar una vez, luego fallar.	course1 m03 es
+GetResponseAsync<T>	Helper de MEAI: agrega un JSON schema de T e interpreta la respuesta; verifica con TryGetResult(out var t).	course1 m03 es
+Server-Sent Events	Respuesta HTTP que queda abierta: bloques 'data: …\n\n', Content-Type text/event-stream, flush tras cada uno, parar al cancelar.	course1 m03 es
+Anatomía de un prompt	Rol · tarea · reglas · regla de entrada no confiable · formato de salida · ejemplo(s). Los prompts son código: versiona, revisa, evalúa.	course1 m03 es
+Flujo de una llamada a herramienta	El modelo devuelve FunctionCallContent → tu código la ejecuta → envías FunctionResultContent (mismo CallId) → se llama otra vez al modelo.	course1 m04 es
+AIFunctionFactory.Create	Convierte un método de C# en un AIFunction con JSON schema; los atributos [Description] son lo que lee el modelo.	course1 m04 es
+Protecciones del bucle de herramientas	Limitar iteraciones · lista de permitidos con denegación por defecto · errores al modelo sin stack traces · manejar herramientas desconocidas.	course1 m04 es
+Workflow vs agente	Workflow: tu código decide los pasos. Agente: el modelo decide en un bucle. Empieza con un workflow.	course1 m04 es
+MCP	Model Context Protocol: estándar abierto (JSON-RPC sobre stdio o Streamable HTTP) para que los clientes de IA descubran y llamen herramientas, recursos y prompts.	course1 m05 es
+Especificación MCP 2026-07-28	Sin estado: sin handshake obligatorio ni id de sesión; Roots, Sampling, Logging y HTTP+SSE obsoletos.	course1 m05 es
+dotnet new mcpserver	Plantilla incluida en .NET 10; --transport local (stdio, por defecto) o remote (HTTP/ASP.NET Core).	course1 m05 es
+Salida de un MCP de terceros	Entrada no confiable para tu modelo (ruta de inyección indirecta). Márcala, limita los datos al cliente que llama, nunca devuelvas secretos.	course1 m05 es
+Transitorio o no (fallback)	Transitorio: sin conexión, 408, 429, 5xx, timeout → siguiente proveedor. No: 400/401/404, argumentos inválidos, el cliente canceló → fallar rápido.	course1 m06 es
+Regla de fallback en streaming	Solo antes de enviar el primer fragmento al cliente.	course1 m06 es
+Token bucket	N fichas = ráfaga; ritmo de recarga = límite sostenido; vacío → 429 + Retry-After. Una partición por cliente.	course1 m06 es
+Política de caché	Temperatura 0, sin herramientas, solo texto, sin exclusión; la clave incluye el id del cliente (sin fugas entre clientes).	course1 m06 es
+Riesgo del caché semántico	Preguntas parecidas con respuestas distintas reciben la respuesta equivocada de la caché. Evalúa antes de activarlo.	course1 m06 es
+Dónde va el registro de uso	Dentro de la caché (los aciertos no se cobran), fuera del fallback (registra el modelo que realmente respondió).	course1 m07 es
+Pilares de la observabilidad	Trazas (spans), métricas (agregados), logs (eventos), correlacionados por trace id. OpenTelemetry los estandariza.	course1 m07 es
+EnableSensitiveData	Guarda el texto de prompts y respuestas en los spans. Desactivado por defecto; solo temporalmente en desarrollo.	course1 m07 es
+Convenciones gen_ai.*	Convenciones semánticas GenAI de OpenTelemetry: aún en estado Development (finales de 2026); los nombres pueden cambiar.	course1 m07 es
+Secretos	Variables de entorno / user-secrets en local, almacén de secretos en producción, nunca en Git; ocúltalos en logs; una key por cliente.	course1 m07 es
+RAG	Recuperar chunks relevantes, ponerlos en el prompt como fuentes numeradas, exigir citas y validarlas.	course1 m08 es
+Embedding	Vector que representa significado; se compara con similitud coseno = punto(a,b)/(|a||b|).	course1 m08 es
+Reglas de chunking	Primero por encabezados, conserva la ruta de encabezados, luego ventanas por tamaño con poco solapamiento; mide con evals.	course1 m08 es
+Búsqueda híbrida	Similitud vectorial + palabras clave (BM25). Ayuda con términos exactos: códigos de error, IDs, nombres de producto.	course1 m08 es
+Sin resultados → ?	Responder "no encontrado" sin llamar al modelo: más barato y sin oportunidad de alucinar.	course1 m08 es
+Análisis de errores	Lee 20–50 salidas reales, describe las fallas en palabras simples y agrúpalas; cada grupo se vuelve una verificación.	course1 m09 es
+Tipos de verificación, del más barato al más caro	En código → LLM como juez → revisión humana.	course1 m09 es
+Sesgos del juez LLM	Posición, verbosidad, autopreferencia. Mitigar: invertir el orden, rúbricas binarias y concretas, juez de otra familia de modelos, validar contra etiquetas humanas.	course1 m09 es
+Falla cerrada	Una salida del juez que no se puede interpretar cuenta como FALLA, nunca como aprobada.	course1 m09 es
+Compuerta de regresión	Corre las evals en CI en cada cambio de prompt o modelo; falla bajo un umbral realista; sigue la tendencia.	course1 m09 es
+Inyección de prompt indirecta	Ataque escondido en contenido que lee el modelo (web, documentos, correo, resultados de herramientas o MCP), no escrito por el usuario.	course1 m10 es
+Lethal trifecta	Datos privados + contenido no confiable + comunicación externa en un mismo agente = riesgo de exfiltración. Quita una pata.	course1 m10 es
+Defensa en capas contra inyección	Mínimo privilegio · sin trifecta · envolver contenido no confiable · validar/codificar la salida del modelo · aprobación humana para efectos secundarios.	course1 m10 es
+OWASP LLM Top 10 (2026), primeros 3	1 Prompt Injection · 2 Sensitive Information Disclosure · 3 Excessive Agency.	course1 m10 es
+Algoritmo de Luhn	Desde la derecha, duplica cada segundo dígito (−9 si >9); la suma debe ser divisible entre 10. Distingue tarjetas de otros números largos.	course1 m10 es
+AGENTS.md	Instrucciones del repo para agentes de código: comandos, convenciones, límites, lista de revisión. Breve y verdadero.	course1 m11 es
+Buena tarea para un agente	Objetivo · archivos · restricciones · definición de terminado · qué no hacer. Pide primero un plan.	course1 m11 es
+Revisar desde la especificación	Escribe una prueba por regla de la especificación antes de leer a fondo la implementación; así las pruebas verifican de forma independiente.	course1 m11 es
+Mutation testing	Siembra defectos de uno en uno; las buenas pruebas fallan con cada uno. Mide la calidad de las pruebas, no la cobertura.	course1 m11 es
+Microsoft Agent Framework	GA en abril de 2026; sucesor de Semantic Kernel y AutoGen; construido sobre IChatClient; chatClient.AsAIAgent(instrucciones, nombre).	course1 me1 es
+Evaluador-optimizador	Una llamada escribe y otra critica; bucle (limitado) hasta aprobar. Es tan bueno como el evaluador.	course1 me1 es

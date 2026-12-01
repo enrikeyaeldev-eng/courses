@@ -35,8 +35,8 @@ ollama pull qwen2.5:3b
 ## 2. Clone and check
 
 ```bash
-git clone <your fork URL> ai-security-course
-cd ai-security-course
+git clone https://github.com/enrikeyaeldev-eng/courses.git
+cd courses/course-3-security
 ./course doctor
 ```
 

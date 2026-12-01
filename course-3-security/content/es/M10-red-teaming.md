@@ -44,9 +44,11 @@ generados son probabilísticos — úsalos para descubrir, y convierte lo que fu
 ## Sesión 2 (2 h) — CI
 
 ```bash
-mkdir -p .github/workflows
-cp labs/L10-red-team/workflow.template.yml .github/workflows/security-evals.yml
+mkdir -p ../.github/workflows
+cp labs/L10-red-team/workflow.template.yml ../.github/workflows/security-evals.yml
 ```
+
+GitHub solo ejecuta workflows desde la **raíz del repositorio**, que es la carpeta padre de `course-3-security/` — por eso `../`.
 
 El *workflow* corre la suite de seguridad de xUnit y tu suite de promptfoo en cada *push*. Súbelo a tu fork y confirma
 que la ejecución sale en verde en GitHub. `./course check L10` debe estar en verde localmente.

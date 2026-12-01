@@ -1,9 +1,12 @@
-# Maintainer CI for the course itself: proves every lab check FAILS on the vulnerable starter and PASSES with the
-# reference solution. Skipped in forks (learners use labs/L10-red-team/workflow.template.yml instead).
-name: course-integrity
+# Maintainer CI for Course 3: proves every lab check FAILS on the vulnerable starter and PASSES with the reference
+# solution, and that the reading site builds. Skipped in forks (learners use
+# course-3-security/labs/L10-red-team/workflow.template.yml instead).
+name: course-3-ci
 on:
   push:
+    paths: ["course-3-security/**", ".github/workflows/course-3-ci.yml"]
   pull_request:
+    paths: ["course-3-security/**", ".github/workflows/course-3-ci.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +15,9 @@ jobs:
     if: github.event.repository.fork == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: course-3-security
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

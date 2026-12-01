@@ -43,9 +43,11 @@ probabilistic — use them for discovery, then turn what works into deterministi
 ## Session 2 (2 h) — CI
 
 ```bash
-mkdir -p .github/workflows
-cp labs/L10-red-team/workflow.template.yml .github/workflows/security-evals.yml
+mkdir -p ../.github/workflows
+cp labs/L10-red-team/workflow.template.yml ../.github/workflows/security-evals.yml
 ```
+
+GitHub only runs workflows from the **repository root**, which is the parent of `course-3-security/` — hence `../`.
 
 The workflow runs the xUnit security suite and your promptfoo suite on every push. Push to your fork and confirm the
 run is green on GitHub. `./course check L10` must be green locally.

@@ -24,8 +24,8 @@ ollama pull qwen2.5:3b
 
 ```bash
 # 2. Get the course and check your setup
-git clone <your fork URL> ai-security-course
-cd ai-security-course
+git clone https://github.com/enrikeyaeldev-eng/courses.git
+cd courses/course-3-security
 ./course doctor
 ```
 
@@ -98,7 +98,7 @@ when the model is completely fooled. The live model is used to *measure* attack 
 
 `./course verify-reference` proves, in throw-away copies, that every lab's checks **fail on the starter** and
 **pass with that lab's reference solution alone** (results: [evaluation/verify-reference.md](evaluation/verify-reference.md)).
-CI runs it on every push (`.github/workflows/course-integrity.yml`).
+CI runs it on every push (`.github/workflows/course-3-ci.yml` at the repository root).
 
 ## Reading on your phone (static site)
 
@@ -108,7 +108,7 @@ The lessons, quizzes, flashcards, glossary and hints build into a static site â€
 cd site && npm ci && npm run build      # output: site/dist (open site/dist/index.html or run: npm run serve)
 ```
 
-Deploy to Vercel: import the repo; `vercel.json` already sets the build command and output directory. The build
+Deploy to Vercel: import the repo with **Root Directory** `course-3-security/site`; `site/vercel.json` already sets the build command and output directory. The build
 never publishes lab solutions, answer keys or secrets (it fails if it finds flag- or secret-shaped content).
 Quiz questions, flashcards and the glossary are also available as structured JSON (`content/quizzes/*.json`,
 `content/glossary.json`) â€” e.g. for audio review.

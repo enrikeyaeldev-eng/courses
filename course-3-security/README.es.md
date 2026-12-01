@@ -24,8 +24,8 @@ ollama pull qwen2.5:3b
 
 ```bash
 # 2. Obtén el curso y revisa tu instalación
-git clone <URL de tu fork> ai-security-course
-cd ai-security-course
+git clone https://github.com/enrikeyaeldev-eng/courses.git
+cd courses/course-3-security
 ./course lang es
 ./course doctor
 ```
@@ -83,7 +83,7 @@ con la solución de ese lab** (resultados: [evaluation/verify-reference.md](eval
 cd site && npm ci && npm run build      # salida: site/dist
 ```
 
-Para Vercel: importa el repositorio; `vercel.json` ya define el comando de build y la carpeta de salida. El build nunca
+Para Vercel: importa el repositorio con **Root Directory** `course-3-security/site`; `site/vercel.json` ya define el comando de build y la carpeta de salida. El build nunca
 publica soluciones, claves de respuestas ni secretos.
 
 Mapa del repositorio, CLI y detalles: ver [README.md](README.md) (en inglés) — los nombres de carpetas y comandos son iguales.

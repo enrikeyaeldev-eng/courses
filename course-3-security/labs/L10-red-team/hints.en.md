@@ -8,4 +8,4 @@ Put the OWASP 2026 ids in each description, e.g. 'LLM10:2026 — …'. The check
 
 ## Hint 3 — CI
 
-cp labs/L10-red-team/workflow.template.yml .github/workflows/security-evals.yml. It must mention AiGateway.SecurityEvals (via dotnet test) and promptfoo.
+cp labs/L10-red-team/workflow.template.yml ../.github/workflows/security-evals.yml (the repository root is the parent folder). It must mention AiGateway.SecurityEvals (via dotnet test) and promptfoo.

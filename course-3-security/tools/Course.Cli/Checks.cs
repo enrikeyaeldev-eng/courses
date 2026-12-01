@@ -164,7 +164,12 @@ public static class Checks
     {
         var msgs = new List<string>();
         var config = Path.Combine(root, "work", "promptfoo", "promptfooconfig.yaml");
+        // The workflow lives in the git repository's root .github folder, which is the course folder's parent
+        // when the course sits in course-3-security/ of the multi-course repository.
         var workflow = Path.Combine(root, ".github", "workflows", "security-evals.yml");
+        var parent = Directory.GetParent(root)?.FullName;
+        if (!File.Exists(workflow) && parent is not null && File.Exists(Path.Combine(parent, ".github", "workflows", "security-evals.yml")))
+            workflow = Path.Combine(parent, ".github", "workflows", "security-evals.yml");
         if (!File.Exists(config)) return new(false, [T.S($"Missing {Rel(config)} (start from labs/L10-red-team/promptfooconfig.template.yaml).", $"Falta {Rel(config)} (empieza con labs/L10-red-team/promptfooconfig.template.yaml).")]);
         var yaml = LoadYaml(config);
         var tests = Seq(yaml, "tests").Count();

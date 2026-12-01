@@ -1,4 +1,7 @@
-# Copy to .github/workflows/security-evals.yml in YOUR fork (lab L10). Runs on every push and pull request.
+# Copy to .github/workflows/security-evals.yml at the ROOT of YOUR fork (lab L10). Runs on every push and pull request.
+# GitHub only reads workflows from the repository root, so with the multi-course repository the file goes in
+# ../.github/workflows/ and the `working-directory` below points back into the course folder.
+# If the course is at the root of your repository instead, delete the two `defaults` lines.
 name: security-evals
 on:
   push:
@@ -8,6 +11,9 @@ permissions:
 jobs:
   security-evals:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: course-3-security
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

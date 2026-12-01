@@ -1,0 +1,30 @@
+# Lab 4.1 — this gateway "loads a model" for 25 seconds before it listens (Chaos__StartupDelaySeconds).
+# Apply it as is and watch: kubectl -n lab-4-1 get pods -w   → the liveness probe kills it before it is up.
+# TODO 1: add a startupProbe on /healthz that allows up to 60 s to start
+# TODO 2: fix the livenessProbe (it should only start checking after startup succeeded — see TODO 1)
+# TODO 3: add a readinessProbe on /readyz (NOT /healthz — why? see the lesson)
+# TODO 4: graceful shutdown: terminationGracePeriodSeconds 45, Gateway__ShutdownTimeoutSeconds 30,
+#         and a preStop sleep of 5 s (lifecycle.preStop.sleep.seconds)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-gateway
+  namespace: lab-4-1
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app.kubernetes.io/name: ai-gateway }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: ai-gateway }
+    spec:
+      containers:
+        - name: gateway
+          image: localhost:5001/ai-gateway:1.0.0
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - { name: Chaos__StartupDelaySeconds, value: "25" }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 2

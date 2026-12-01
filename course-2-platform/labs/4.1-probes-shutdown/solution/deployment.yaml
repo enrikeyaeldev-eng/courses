@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-gateway
+  namespace: lab-4-1
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app.kubernetes.io/name: ai-gateway }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: ai-gateway }
+    spec:
+      terminationGracePeriodSeconds: 45       # > ShutdownTimeout + preStop sleep
+      containers:
+        - name: gateway
+          image: localhost:5001/ai-gateway:1.0.0
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - { name: Chaos__StartupDelaySeconds, value: "25" }
+            - { name: Gateway__ShutdownTimeoutSeconds, value: "30" }
+          startupProbe:                        # gives the app up to 30 × 2 s = 60 s to start
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:                      # "send me traffic" — checks dependencies
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:                       # "restart me" — only runs after startup succeeded
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep: { seconds: 5 }            # let endpoints/load balancers stop routing first

@@ -1,0 +1,6 @@
+title: Expose the gateway with Gateway API (Gateway + HTTPRoute)
+module: M4
+hours: 1.5
+minimum_path: true
+gate_for: M4
+page: content/en/04-reliability.md#lab-44

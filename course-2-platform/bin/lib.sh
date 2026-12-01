@@ -235,3 +235,26 @@ ws_chart() { local ws="${1:-$WS}"; [ -d "$ws/chart/ai-gateway" ] || { mkdir -p "
 
 # tf_in DIR args… — run terraform/tofu in DIR (init on first use)
 tf_in() { local d="$1"; shift; [ -d "$d/.terraform" ] || $TF -chdir="$d" init -input=false >/dev/null 2>&1; $TF -chdir="$d" "$@"; }
+
+# ensure_lgtm — the in-cluster observability stack (Module 10)
+ensure_lgtm() { bash "$COURSE_ROOT/platform/kind/cluster.sh" addons observability >/dev/null; }
+
+# prom_query PROMQL — instant query against the in-cluster Prometheus; prints the JSON result array
+prom_query() {
+  local pf=$(( 19090 + RANDOM % 500 )) pid r
+  k -n observability port-forward svc/lgtm "$pf:9090" >/dev/null 2>&1 & pid=$!
+  wait_until 15 curl -s -o /dev/null "http://127.0.0.1:$pf/-/ready"
+  r=$(curl -s --max-time 15 --data-urlencode "query=$1" "http://127.0.0.1:$pf/api/v1/query" | jq -c '.data.result // []' 2>/dev/null)
+  kill $pid 2>/dev/null; wait $pid 2>/dev/null
+  printf '%s' "${r:-[]}"
+}
+
+# tempo_get PATH — GET against the in-cluster Tempo API (port 3200); prints the body
+tempo_get() {
+  local pf=$(( 13200 + RANDOM % 500 )) pid r
+  k -n observability port-forward svc/lgtm "$pf:3200" >/dev/null 2>&1 & pid=$!
+  wait_until 15 curl -s -o /dev/null "http://127.0.0.1:$pf/ready"
+  r=$(curl -s --max-time 15 "http://127.0.0.1:$pf$1")
+  kill $pid 2>/dev/null; wait $pid 2>/dev/null
+  printf '%s' "$r"
+}

@@ -1,0 +1,6 @@
+title: Golden signals and token cost in PromQL, with a unit-tested cost-burn alert
+module: M10
+hours: 2.0
+minimum_path: true
+gate_for: M10
+page: content/en/10-operate.md#lab-102

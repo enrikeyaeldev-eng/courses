@@ -1,0 +1,2 @@
+TODO: paste the trace ID (32 hex characters) of one FAILED chat request here, found in Grafana:
+  http://localhost:3300 → Explore → Tempo → Search → Service name = ai-gateway-lab101, Status = error

@@ -1,0 +1,21 @@
+# Lab 10.3 — make releases boring. The checker drives the experiment for you:
+#   1. installs 1.0.0 with these values, 2. sends traffic while upgrading to 1.1.0 (must see 0 errors),
+#   3. evicts pods like a node drain would, 4. ships a BAD release, 5. runs your rollback.sh.
+#   course check 10.3        (takes ~4 minutes; watch with: kubectl -n lab-10-3 get pods -w)
+route:
+  enabled: true
+  hostname: lab103.localhost
+
+replicaCount: 1             # TODO 1: one pod = every restart is an outage. Use 3.
+
+strategy:
+  maxUnavailable: 1         # TODO 2: never remove a ready pod before its replacement is ready
+  maxSurge: 0               #         (and allow one extra pod during the rollout)
+
+minReadySeconds: 0          # TODO 3: a new pod must stay ready for 5 s before it counts as available
+
+preStopSleepSeconds: 0      # TODO 4: give the edge time to stop routing to a terminating pod (5 s)
+
+podDisruptionBudget:
+  enabled: false            # TODO 5: voluntary disruptions (drains, evictions) must leave at least 2 pods
+  minAvailable: 1

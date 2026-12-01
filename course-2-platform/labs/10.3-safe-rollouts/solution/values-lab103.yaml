@@ -1,0 +1,12 @@
+route:
+  enabled: true
+  hostname: lab103.localhost
+replicaCount: 3
+strategy:
+  maxUnavailable: 0
+  maxSurge: 1
+minReadySeconds: 5
+preStopSleepSeconds: 5
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2

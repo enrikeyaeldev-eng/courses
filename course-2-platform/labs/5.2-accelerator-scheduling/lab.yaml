@@ -1,0 +1,5 @@
+title: Schedule an accelerator workload (extended resources, node selectors, taints, tolerations)
+module: M5
+hours: 1.5
+minimum_path: true
+page: content/en/05-ai-workloads.md#lab-52

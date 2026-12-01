@@ -1,0 +1,4 @@
+apiVersion: v2
+name: yaml2json
+version: 0.0.1
+description: Internal helper — lets checkers read any YAML as JSON with only helm installed.

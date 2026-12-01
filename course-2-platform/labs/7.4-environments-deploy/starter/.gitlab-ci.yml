@@ -1,0 +1,39 @@
+# Lab 7.4 — continuous delivery: every change on main goes to staging automatically;
+# production needs a human to press "play".
+#   gitlab-ci-local                              runs everything except manual jobs
+#   gitlab-ci-local --manual deploy-production   also runs the manual job
+# KUBE_CONFIG is a *file* variable (see .gitlab-ci-local-variables.yml — on GitLab.com: Settings → CI/CD → Variables, type File).
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [deploy]
+
+variables:
+  IMAGE_TAG: "1.0.0"
+  CHART: chart/ai-gateway
+
+.deploy:
+  stage: deploy
+  image: alpine/k8s:1.37.3
+  variables:
+    KUBECONFIG: $KUBE_CONFIG
+  script:
+    - helm upgrade --install ai-gateway "$CHART" -n "$NAMESPACE" --create-namespace
+      --set image.tag="$IMAGE_TAG" --set route.enabled=true --set route.hostname="$HOST"
+      --wait --timeout 3m
+    - helm test ai-gateway -n "$NAMESPACE" --timeout 2m
+
+deploy-staging:
+  extends: .deploy
+  variables:
+    NAMESPACE: lab-7-4-staging
+    HOST: staging.lab74.localhost
+  # TODO 1: environment "staging" with url http://staging.lab74.localhost:8088
+  # TODO 2: run only on the default branch (merge requests must not deploy)
+
+# TODO 3: deploy-production — extends .deploy, namespace lab-7-4-production, host lab74.localhost,
+#         environment "production" (url http://lab74.localhost:8088), only after deploy-staging
+#         succeeded, only on the default branch, and only when someone starts it by hand.
+# TODO 4: two pipelines must never deploy production at the same time (resource_group).

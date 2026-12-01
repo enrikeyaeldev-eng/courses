@@ -1,0 +1,7 @@
+{{ include "ai-gateway.fullname" . }} is deployed ({{ include "ai-gateway.image" . }}).
+{{- if .Values.route.enabled }}
+Try it:  curl http://{{ .Values.route.hostname }}:8088/healthz
+{{- else }}
+Try it:  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "ai-gateway.fullname" . }} 8080:{{ .Values.service.port }}
+         curl http://localhost:8080/healthz
+{{- end }}

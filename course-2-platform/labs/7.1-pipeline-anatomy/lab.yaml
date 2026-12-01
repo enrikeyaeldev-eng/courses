@@ -1,0 +1,5 @@
+title: Pipeline anatomy — stages, jobs, rules, needs, artifacts and test reports
+module: M7
+hours: 2.0
+minimum_path: true
+page: content/en/07-gitlab-ci.md#lab-71

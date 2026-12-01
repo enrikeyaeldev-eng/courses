@@ -1,0 +1,16 @@
+# The base: what every environment shares. Do not put environment-specific values here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- deployment.yaml
+- service.yaml
+- httproute.yaml
+labels:
+- pairs: { app.kubernetes.io/name: ai-gateway }
+  includeSelectors: true
+configMapGenerator:
+- name: gateway-config
+  literals:
+  - Gateway__Provider=mock
+  - Gateway__DefaultModel=mock-small
+  - Mock__LatencyMs=150

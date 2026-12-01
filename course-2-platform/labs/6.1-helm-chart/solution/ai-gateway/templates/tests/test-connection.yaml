@@ -1,0 +1,29 @@
+# Runs on `helm test <release>`: proves the Service routes to a ready pod that can answer a chat request.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "ai-gateway.fullname" . }}-test
+  labels:
+    {{- include "ai-gateway.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 100
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: smoke
+      image: curlimages/curl:8.23.0
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: [ALL] }
+      command: ["sh", "-c"]
+      args:
+        - >-
+          curl -fsS http://{{ include "ai-gateway.fullname" . }}:{{ .Values.service.port }}/readyz &&
+          curl -fsS -H 'content-type: application/json'
+          -d '{"messages":[{"role":"user","content":"helm test"}]}'
+          http://{{ include "ai-gateway.fullname" . }}:{{ .Values.service.port }}/v1/chat/completions

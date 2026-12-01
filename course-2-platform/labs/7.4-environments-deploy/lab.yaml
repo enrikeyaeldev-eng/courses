@@ -1,0 +1,5 @@
+title: Deploy from CI into staging and production (manual gate)
+module: M7
+hours: 2.0
+minimum_path: true
+page: content/en/07-gitlab-ci.md#lab-74

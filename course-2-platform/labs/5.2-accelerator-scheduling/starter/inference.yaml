@@ -1,0 +1,30 @@
+# Lab 5.2 — an "inference" workload that needs one accelerator.
+# The node pretends to have 1 × example.com/gpu (run: kubectl describe node course-control-plane).
+# Right now the pod is Pending. Read the Events of the pod, then fix the three TODOs.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference
+  namespace: lab-5-2
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: inference }
+  template:
+    metadata:
+      labels: { app: inference }
+    spec:
+      # TODO 1: only run on accelerator nodes. Those nodes carry the label
+      #         course.platform/accelerator=fake-gpu  (use nodeSelector)
+      # TODO 2: accelerator nodes are tainted course.platform/accelerator=fake-gpu:NoSchedule
+      #         so that ordinary pods stay off them. Add a matching toleration.
+      containers:
+      - name: inference
+        image: localhost:5001/ai-gateway:1.0.0
+        env:
+        - { name: Gateway__Provider, value: mock }
+        resources:
+          requests: { cpu: 50m, memory: 64Mi }
+          limits: { memory: 256Mi }
+          # TODO 3: claim exactly one accelerator. Extended resources go under limits
+          #         (requests default to the same value and must equal it).

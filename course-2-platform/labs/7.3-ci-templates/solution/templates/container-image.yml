@@ -1,0 +1,28 @@
+spec:
+  inputs:
+    name:
+      description: Image name, appended to $REGISTRY_PATH
+    context:
+      description: Docker build context (folder with the Dockerfile)
+      default: "."
+    severity:
+      description: Trivy severities that fail the scan
+      default: HIGH,CRITICAL
+      options: [CRITICAL, "HIGH,CRITICAL", "MEDIUM,HIGH,CRITICAL"]
+---
+"build-$[[ inputs.name ]]":
+  stage: package
+  image: docker:29-cli
+  script:
+    - docker build -t $REGISTRY_PATH/$[[ inputs.name ]]:$CI_COMMIT_SHORT_SHA $[[ inputs.context ]]
+    - docker push $REGISTRY_PATH/$[[ inputs.name ]]:$CI_COMMIT_SHORT_SHA
+
+"scan-$[[ inputs.name ]]":
+  stage: scan
+  image: { name: aquasec/trivy:0.76.2, entrypoint: [""] }
+  needs:
+    - "build-$[[ inputs.name ]]"
+  variables: { TRIVY_CACHE_DIR: .trivy-cache }
+  cache: { key: trivy, paths: [.trivy-cache] }
+  script:
+    - trivy image --image-src docker --exit-code 1 --severity $[[ inputs.severity ]] --ignore-unfixed --no-progress $REGISTRY_PATH/$[[ inputs.name ]]:$CI_COMMIT_SHORT_SHA

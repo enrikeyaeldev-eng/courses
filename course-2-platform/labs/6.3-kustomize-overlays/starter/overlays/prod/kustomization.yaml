@@ -1,0 +1,11 @@
+# PROD overlay. Preview with:  kubectl kustomize overlays/prod
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base
+# TODO 5: namespace lab-6-3-prod (namespace.yaml + namespace:)
+# TODO 6: 3 replicas
+# TODO 7: image tag 1.1.0                              (images:)
+# TODO 8: memory limit 512Mi on the gateway container  (patches:)
+# TODO 9: add pdb.yaml (already written) to resources
+# TODO 10: hostname lab63.localhost

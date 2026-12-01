@@ -109,7 +109,7 @@ port_forward() {
   PF_PID=$!
   wait_until 20 curl -s -o /dev/null "http://127.0.0.1:${PF_PORT}/" || true
 }
-stop_port_forward() { [ -n "${PF_PID:-}" ] && kill "$PF_PID" 2>/dev/null; wait "$PF_PID" 2>/dev/null; PF_PID=""; }
+stop_port_forward() { if [ -n "${PF_PID:-}" ]; then kill "$PF_PID" 2>/dev/null; wait "$PF_PID" 2>/dev/null; fi; PF_PID=""; return 0; }
 trap 'stop_port_forward 2>/dev/null' EXIT
 
 # registry_has REPO TAG
@@ -176,7 +176,8 @@ deployment_available() {
 #   * the "kind" Docker network (deploy jobs can reach the cluster API)
 glci() {
   # shellcheck disable=SC2086
-  gitlab-ci-local --volume /var/run/docker.sock:/var/run/docker.sock --network kind ${COURSE_GLCI_EXTRA:-} "$@"
+  local net=""; docker network inspect kind >/dev/null 2>&1 && net="--network kind"
+  gitlab-ci-local --volume /var/run/docker.sock:/var/run/docker.sock $net ${COURSE_GLCI_EXTRA:-} "$@"
 }
 
 # kubeconfig_internal — kubeconfig that works from containers on the "kind" network
@@ -191,3 +192,40 @@ mkdir -p "$TF_PLUGIN_CACHE_DIR" 2>/dev/null || true
 
 # delete_ns NAME... — delete namespaces and wait until they are really gone
 delete_ns() { local n; for n in "$@"; do k delete ns "$n" --ignore-not-found --wait=true --timeout=120s >/dev/null 2>&1; done; true; }
+
+# yaml2json FILE|- — any YAML document → JSON (uses helm, which the course needs anyway; no yq/python)
+yaml2json() {
+  local f="$1" tmp=""
+  if [ "$f" = - ]; then tmp="$(mktemp)"; cat > "$tmp"; f="$tmp"; fi
+  helm template y "$COURSE_ROOT/bin/yaml2json-chart" --set-file src="$f" 2>/dev/null | sed '/^---/d;/^# Source/d'
+  [ -n "$tmp" ] && rm -f "$tmp"; return 0
+}
+
+# ci_repo_init — turn the current lab workspace into a Git repo holding a copy of the gateway,
+# because gitlab-ci-local (like GitLab) runs pipelines for a Git repository. Idempotent.
+ci_repo_init() {
+  local ws="${1:-$WS}"
+  [ -d "$ws/gateway/src" ] || { mkdir -p "$ws/gateway"; (cd "$COURSE_ROOT/gateway" && tar --exclude=bin --exclude=obj --exclude=TestResults -cf - .) | (cd "$ws/gateway" && tar -xf -); }
+  if [ ! -d "$ws/.git" ]; then
+    ( cd "$ws" && git init -q -b main && git remote add origin https://gitlab.example.com/learner/ai-gateway.git \
+      && printf '.gitlab-ci-local/\n.gitlab-ci-local-*\nbin/\nobj/\nTestResults/\n*.kubeconfig\n' > .gitignore \
+      && git add -A && git -c user.name=learner -c user.email=learner@example.com commit -qm "initial import" )
+  fi
+}
+
+# ci_preview — the fully resolved pipeline (includes and inputs expanded) as JSON
+ci_preview() { gitlab-ci-local --preview 2>/dev/null | yaml2json -; }
+
+# ci_kube_vars — write .gitlab-ci-local-variables.yml with a file-type variable KUBE_CONFIG holding a kubeconfig
+# that works from job containers on the "kind" network. Like a masked CI/CD "File" variable on GitLab.com.
+# Never commit this file (.gitignore excludes it).
+ci_kube_vars() {
+  local ws="${1:-$WS}"
+  { echo "KUBE_CONFIG:"; echo "  type: file"; echo "  values:"; echo "    '*': |"; kubeconfig_internal | sed 's/^/      /'; } > "$ws/.gitlab-ci-local-variables.yml"
+}
+# ci_lab74_files — the chart the pipeline deploys, plus the kubeconfig variable
+ci_lab74_files() {
+  local ws="${1:-$WS}"
+  [ -d "$ws/chart/ai-gateway" ] || { mkdir -p "$ws/chart"; cp -R "$COURSE_ROOT/platform/charts/ai-gateway" "$ws/chart/"; }
+  ci_kube_vars "$ws"
+}

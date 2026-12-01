@@ -1,0 +1,6 @@
+title: Build, scan and gate the image in CI, with dependency caching
+module: M7
+hours: 2.5
+minimum_path: true
+gate_for: M7
+page: content/en/07-gitlab-ci.md#lab-72

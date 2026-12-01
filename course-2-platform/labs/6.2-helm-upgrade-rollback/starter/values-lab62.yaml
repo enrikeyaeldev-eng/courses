@@ -1,0 +1,7 @@
+# Lab 6.2 — the values for release "lab62". Keep ALL settings here (not in --set flags),
+# so the file in Git is the full truth about what runs.
+# Revision 1 was installed with: image.tag=1.0.0, route.enabled=true, route.hostname=lab62.localhost
+
+# TODO 1: release 1.1.0 of the image, keep the route (enabled, hostname lab62.localhost),
+#         and turn on the PodDisruptionBudget (podDisruptionBudget.enabled).
+#         Check what you would change BEFORE you change it (see steps.sh, step 1).

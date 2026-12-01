@@ -1,0 +1,33 @@
+# Lab 7.1 — your first pipeline. Run it locally:   gitlab-ci-local          (all jobs)
+#                                                  gitlab-ci-local --list   (what would run)
+# Reference: https://docs.gitlab.com/ci/yaml/
+
+# TODO 1: workflow:rules — create pipelines only for merge requests, the default branch and tags.
+#         (Without this, every push to every branch starts a pipeline and burns your 400 free minutes.)
+
+# TODO 2: two stages, in order: build, then test.
+
+variables:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+build:
+  # TODO 3: stage build, image mcr.microsoft.com/dotnet/sdk:10.0
+  script:
+    - dotnet build gateway/Gateway.slnx -c Release
+
+unit-tests:
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  script:
+    - dotnet test --project gateway/tests/Gateway.Tests/Gateway.Tests.csproj -c Release
+      --report-xunit-junit --report-xunit-junit-filename junit.xml --results-directory "$CI_PROJECT_DIR/TestResults"
+  # TODO 4: publish TestResults/junit.xml as a JUnit test report, also when tests fail,
+  #         so GitLab shows which test broke in the merge request.
+
+lint-dockerfile:
+  stage: test
+  image: hadolint/hadolint:v2.15.1-debian
+  # TODO 5: this job does not need anything from "build". Let it start immediately (needs).
+  script:
+    - hadolint --failure-threshold warning gateway/Dockerfile

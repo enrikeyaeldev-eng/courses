@@ -57,6 +57,36 @@ The browser checks (no JS errors, no horizontal overflow at iPhone-13 and 1366×
 quiz/flashcards/glossary/progress all working) were run with Playwright during the rebuild;
 `site-ci.yml` runs the static checks on every push.
 
+## Figures
+
+Seven hand-drawn SVG figures live in `lib/figures.mjs`, attached to pages by `PLACEMENTS` in the
+same file rather than written into the course Markdown — so the courses stay readable as plain
+Markdown on GitHub and keep working with their own builders.
+
+Each one exists because the mechanism is **spatial, proportional or set-shaped**, which is exactly
+what a flowchart cannot draw. The course's own Mermaid sequence diagrams (the tool-calling loop, the
+structured-output repair round trip, the MCP exchange) and its architecture and module maps are good
+at their job and were left alone.
+
+| Figure | Where | What a flowchart could not show |
+|---|---|---|
+| `context-budget` | C1 M01 *(replaces a Mermaid flowchart)* | that the window is **one fixed width** input and output share, drawn to scale |
+| `lethal-trifecta` | C1 M10 *(replaces a Mermaid flowchart)*, C3 M04 | that **any two are safe** — a Venn claim, so a Venn |
+| `chunk-overlap` | C1 M08 | the shared tail, to scale, with a sentence surviving the cut |
+| `pipeline-order` | C1 M07 | the cache's **U-turn**: a hit never reaches cost tracking |
+| `one-channel` | C3 M03 | what you picture vs. the single token stream the model gets |
+| `indirect-injection` | C3 M04 | that attacker and victim are separated **in time** |
+| `probe-timeline` | C2 M4 | that the three probes watch **different windows** |
+
+Mechanics: no `<script>`, `<style>` or `<foreignObject>` inside the SVG; strokes and text inherit the
+page colour through CSS classes, so light and dark both work from one drawing; marker ids are
+namespaced per figure so two figures on a page cannot collide; every figure is a `<figure>` with a
+`<figcaption>` and an `aria-label` carrying the same claim. Below 560px the widest figures scroll
+rather than shrink below legible type.
+
+**The build fails if a figure finds no anchor**, in either language — so renaming a heading cannot
+silently drop a diagram.
+
 ## Structured data for other uses
 
 The build also writes machine-readable copies, both languages in one file, for anything else

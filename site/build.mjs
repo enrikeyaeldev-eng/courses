@@ -13,6 +13,7 @@ import { marked } from "marked";
 import { LANGS, loadCourses, frontMatter, stripLangSwitch } from "./lib/sources.mjs";
 import { UI } from "./lib/ui.mjs";
 import { scanForLeaks } from "./lib/leaks.mjs";
+import { FIGURES, PLACEMENTS } from "./lib/figures.mjs";
 
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(SITE, "..");
@@ -140,6 +141,41 @@ function renderMarkdown(md, fromSrcRepoRel, lang, site) {
     .parse(md, { renderer: r, gfm: true })
     .replace(/<table>/g, '<div class="table-wrap"><table>')
     .replace(/<\/table>/g, "</table></div>");
+}
+
+// ---------------------------------------------------------------- figures
+// Figures are attached to pages here rather than written into the course Markdown, so the
+// courses stay readable as plain Markdown on GitHub and keep working with their own builders.
+const figureUse = new Map(); // "site|figure" -> how many times it actually landed
+
+function applyFigures(html, site, lang) {
+  for (const pl of PLACEMENTS.filter((x) => x.site === site)) {
+    const draw = FIGURES[pl.figure];
+    if (!draw) continue;
+    const svg = draw(lang);
+    const key = `${site}|${pl.figure}`;
+    let placed = false;
+
+    if (typeof pl.replaceMermaid === "number") {
+      let n = -1;
+      html = html.replace(/<pre class="mermaid">[\s\S]*?<\/pre>/g, (m) => {
+        n++;
+        if (n !== pl.replaceMermaid) return m;
+        placed = true;
+        return svg;
+      });
+    } else if (pl.afterHeading) {
+      html = html.replace(/<(h[2-4])\b[^>]*>([\s\S]*?)<\/\1>/g, (m, tag, inner) => {
+        if (placed) return m;
+        const text = inner.replace(/<[^>]+>/g, "").trim();
+        if (!pl.afterHeading.test(text)) return m;
+        placed = true;
+        return m + svg;
+      });
+    }
+    figureUse.set(`${key}|${lang}`, placed ? 1 : 0);
+  }
+  return html;
 }
 
 // ---------------------------------------------------------------- navigation
@@ -400,7 +436,7 @@ function markdownBody(lang, site, page) {
   if (page.slug === "" ) b += `<p class="crumb">${lang === "es" ? "Curso" : "Course"} ${c.order} ${lang === "es" ? "de" : "of"} 3</p>`;
   if (fallback) b += `<p class="banner">${esc(t.untranslated)}</p>`;
   if (c.status === "partial" && page.group === "about") b += `<p class="banner warn">${esc(t.partialShort)}</p>`;
-  b += renderMarkdown(clean, path.posix.join(c.repoDir, file), lang, site);
+  b += applyFigures(renderMarkdown(clean, path.posix.join(c.repoDir, file), lang, site), site, lang);
   // link to the module's quiz when one exists
   if (page.quizModule && c.quiz.some((q) => q.module === page.quizModule)) {
     b += `<p class="cta"><a class="button" href="${rel(lang, site, lang, `${site}/quiz`)}">${t.quiz} →</a></p>`;
@@ -464,6 +500,19 @@ fs.writeFileSync(
 );
 fs.writeFileSync(path.join(DIST, "robots.txt"), "User-agent: *\nAllow: /\n");
 
+// A placement that matched nothing is a silent loss of a figure, so say so.
+const unplaced = [];
+for (const pl of PLACEMENTS) {
+  for (const lang of LANGS) {
+    if (!(figureUse.get(`${pl.site}|${pl.figure}|${lang}`) > 0)) unplaced.push(`${pl.figure} → ${lang}/${pl.site} (${pl.afterHeading ?? `mermaid #${pl.replaceMermaid}`})`);
+  }
+}
+if (unplaced.length) {
+  console.error("\nFigures that found no anchor (check the heading text in BOTH languages, or the mermaid index):");
+  for (const u of unplaced) console.error(`  ${u}`);
+  process.exit(1);
+}
+
 // Refuse to publish anything secret- or solution-shaped.
 const leaks = scanForLeaks(DIST);
 if (leaks.length) {
@@ -481,5 +530,6 @@ console.log(
   `\nBuilt ${count} pages (${count / LANGS.length} per language × ${LANGS.length}) into ${path.relative(process.cwd(), DIST) || "dist"}/\n` +
     `  courses: ${courses.map((c) => `${c.id}(${c.pages.filter((p) => !p.hidden).length} pages)`).join(", ")}\n` +
     `  data: ${allQuiz.length} questions, ${allCards.length} flashcards, ${allGloss.length} glossary terms\n` +
+    `  figures: ${[...figureUse.values()].reduce((a, b) => a + b, 0)} placed across ${new Set(PLACEMENTS.map((p) => p.site)).size} pages (${LANGS.length} languages)\n` +
     `  leak scan: clean`,
 );

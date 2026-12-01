@@ -183,3 +183,58 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
 }
 @media (min-width: 861px) { .menu { display: none; } }
 @media print { .top, #side, .btn, .button { display: none; } main { max-width: none; } }
+
+/* ---------------------------------------------------------------- figures
+   Hand-drawn SVG (lib/figures.mjs). Strokes and text inherit the page colour, so the
+   same drawing reads in light and dark; one accent hue carries the meaning. */
+.fig { margin: 1.8em 0; padding: 0; }
+.fig svg { display: block; width: 100%; max-width: 100%; height: auto; color: var(--fg); }
+.fig figcaption {
+  margin-top: .7em; font-size: 15px; line-height: 1.55; color: var(--muted);
+  border-left: 3px solid var(--line); padding-left: 12px;
+}
+.fig figcaption b { color: var(--fg); }
+.fig figcaption code { font-size: .88em; }
+
+/* strokes */
+.f-line { stroke: currentColor; fill: none; stroke-width: 1.4; opacity: .75; }
+.f-line-warn { stroke: var(--bad); fill: none; stroke-width: 1.8; }
+.f-thick { stroke-width: 2.2; }
+.f-dash { stroke-dasharray: 5 4; }
+.f-faint { opacity: .3; }
+.f-none { stroke: none; fill: none; }
+.f-head { fill: currentColor; opacity: .75; }
+.f-head-warn { fill: var(--bad); }
+
+/* fills */
+.f-window { fill: none; stroke: currentColor; stroke-width: 2; }
+.f-seg { fill: var(--code-bg); stroke: currentColor; stroke-width: 1; stroke-opacity: .35; }
+.f-seg-out { fill: var(--banner-warn); stroke: var(--bad); stroke-width: 1.4; }
+.f-ghost { fill: var(--code-bg); stroke: currentColor; stroke-width: 1; stroke-opacity: .25; opacity: .55; }
+.f-drop { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 4 3; opacity: .45; }
+.f-chunk { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.f-overlap { fill: var(--accent); opacity: .3; stroke: none; }
+.f-sentence { fill: var(--banner-warn); stroke: var(--bad); stroke-width: 1.4; }
+.f-gate { fill: var(--code-bg); stroke: currentColor; stroke-width: 1.2; stroke-opacity: .4; }
+.f-gate-key { stroke: var(--bad); stroke-opacity: 1; stroke-width: 1.8; }
+.f-provider { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+.f-tag { fill: var(--accent); stroke: none; }
+.f-tag + text, .f-tag ~ text { fill: currentColor; }
+.f-venn { fill: var(--accent); fill-opacity: .13; stroke: var(--accent); stroke-width: 1.6; }
+.f-venn-bad { fill: var(--bad); fill-opacity: .3; stroke: var(--bad); stroke-width: 2; }
+
+/* text */
+.f-t  { fill: currentColor; font: 650 14px var(--font); }
+.f-ts { fill: currentColor; font: 13px var(--font); }
+.f-tx { fill: currentColor; font: 11.5px var(--font); }
+.f-muted { fill: var(--muted); }
+.f-warn-t { fill: var(--bad); font-weight: 600; }
+.f-bad-t { fill: var(--bad); font-weight: 700; }
+
+/* On a phone an 11.5px label inside a 760-wide viewBox scaled to ~330px is unreadable,
+   so the widest figures scroll instead of shrinking below legibility. */
+@media (max-width: 560px) {
+  .fig { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .fig svg { width: 560px; max-width: none; }
+  .fig figcaption { position: sticky; left: 0; }
+}

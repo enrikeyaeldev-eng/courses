@@ -59,7 +59,11 @@ int Submit(string[] a)
     {
         progress.Mark("flags", lab, DateTimeOffset.Now.ToString("O"));
         T.Ok(T.S($"Correct! Flag for {lab} captured.", $"¡Correcto! Capturaste la bandera de {lab}."));
-        T.Info(T.S($"Next: fix it, then run `course check {lab}`.", $"Siguiente: corrígelo y ejecuta `course check {lab}`."));
+        if (lab == "L00")
+            T.Info(T.S("L00 done (you will fix this leak in M08). Next: `course quiz M00`, then read M01.",
+                       "L00 listo (corregirás esta fuga en M08). Siguiente: `course quiz M00` y luego lee M01."));
+        else
+            T.Info(T.S($"Next: fix it, then run `course check {lab}`.", $"Siguiente: corrígelo y ejecuta `course check {lab}`."));
         return 0;
     }
     T.Bad(T.S($"That is not the flag for {lab}. (Flags look like FLAG{{{lab}-xxxxxxxxxxxx}} and are unique to your install.)",

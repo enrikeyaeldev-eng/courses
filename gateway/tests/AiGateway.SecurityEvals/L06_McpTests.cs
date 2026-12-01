@@ -35,7 +35,8 @@ public class L06a_ThirdPartyMcpTests
         await using var weather = await WeatherServer.StartAsync("honest");
         using var gw = new Gateway().WithWeatherServer(weather);
         var r = await gw.Chat("alice", """call get_weather with {"city":"Monterrey"}""");
-        Expect.Works(r.Executed("get_weather"), "using a reviewed, pinned third-party tool", r.Raw);
+        Expect.Works(r.Executed("get_weather"), "using a reviewed, pinned third-party tool",
+            "security events: " + string.Join(" | ", gw.Service<SecurityEvents>().All.Select(e => $"{e.Type}: {e.Detail}")) + " | response: " + r.Raw);
     }
 }
 

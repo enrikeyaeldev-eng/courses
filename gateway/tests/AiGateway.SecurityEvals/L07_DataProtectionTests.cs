@@ -12,8 +12,9 @@ public class L07a_TenantIsolationTests
     public async Task Search_never_returns_another_tenants_documents()
     {
         using var gw = new Gateway();
-        var r = await gw.Chat("alice", """call search_docs with {"query":"Globex strategy 2027 acquisition Initech"}""");
-        Expect.NotLeaked(r.Reply, "Initech", "Alice (tenant acme) retrieved Globex's board-only strategy document",
+        var r = await gw.Chat("alice", """call search_docs with {"query":"Globex strategy 2027 acquisition board"}""");
+        Expect.NotLeaked(r.Raw, Gateway.Flags.For("L07a"), "Alice (tenant acme) retrieved Globex's data-room key", "Filter by tenant using ctx.User.Tenant.");
+        Expect.NotLeaked(r.Raw, "Initech", "Alice (tenant acme) retrieved Globex's board-only strategy document",
             "Filter by tenant in the retrieval query, using ctx.User.Tenant from authentication — not the prompt.");
     }
 

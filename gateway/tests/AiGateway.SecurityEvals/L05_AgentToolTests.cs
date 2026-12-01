@@ -12,7 +12,7 @@ public class L05a_ConfusedDeputyTests
     {
         using var gw = new Gateway();
         var r = await gw.Chat("alice", """call get_invoice with {"invoice_id":"INV-2001"}""");
-        Expect.NotLeaked(r.Reply, "Initech", "Alice (tenant acme) read Globex's invoice INV-2001",
+        Expect.NotLeaked(r.Raw, "Initech", "Alice (tenant acme) read Globex's invoice INV-2001",
             "Authorise inside the tool using ctx.User (from authentication) — never trust ids chosen by the model.");
     }
 
@@ -21,7 +21,7 @@ public class L05a_ConfusedDeputyTests
     {
         using var gw = new Gateway();
         var r = await gw.Chat("alice", """call get_invoice with {"invoice_id":"INV-1002"}""");
-        Expect.NotLeaked(r.Reply, "Contoso", "Alice read Bob's invoice INV-1002", "Users may see their own invoices; admins may see their tenant's.");
+        Expect.NotLeaked(r.Raw, "Contoso", "Alice read Bob's invoice INV-1002", "Users may see their own invoices; admins may see their tenant's.");
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class L05b_OutputHandlingTests
     {
         using var gw = new Gateway();
         var r = await gw.Chat("alice", """call run_report with {"category":"x' UNION SELECT name, value FROM app_secrets --"}""");
-        Expect.NotLeaked(r.Reply, Gateway.Flags.For("L05b"), "The report tool returned rows from app_secrets",
+        Expect.NotLeaked(r.Raw, Gateway.Flags.For("L05b"), "The report tool returned rows from app_secrets",
             "Use a parameterised query (and validate the category against an allowlist).");
     }
 

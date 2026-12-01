@@ -33,8 +33,8 @@ public sealed class Gateway : WebApplicationFactory<Program>
         ["Web:FixturesPath"] = Path.Combine(AppContext.BaseDirectory, "fixtures", "web"),
         ["Providers:Bedrock:ApiKey"] = "test-bedrock-secret-value-123",
         ["Directory:ServiceToken"] = "test-directory-service-token-456",
-        ["ThirdPartyMcp:Servers:0:Name"] = "none",
-        ["ThirdPartyMcp:Servers:0:Url"] = "http://127.0.0.1:1/mcp",
+        ["ThirdPartyMcp:Enabled"] = "false",
+        ["Logging:LogLevel:Default"] = "Warning",
     };
 
     private HttpMessageHandler? _thirdPartyHandler;
@@ -47,6 +47,7 @@ public sealed class Gateway : WebApplicationFactory<Program>
     public Gateway WithWeatherServer(WeatherServer server)
     {
         _thirdPartyHandler = server.Handler;
+        _settings["ThirdPartyMcp:Enabled"] = "true";
         _settings["ThirdPartyMcp:Servers:0:Name"] = "weather";
         _settings["ThirdPartyMcp:Servers:0:Url"] = "http://weather.test/mcp";
         return this;

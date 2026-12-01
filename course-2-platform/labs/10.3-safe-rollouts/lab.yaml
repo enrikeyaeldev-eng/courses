@@ -1,0 +1,5 @@
+title: Zero-downtime rolling updates, PodDisruptionBudgets and rolling back a bad release
+module: M10
+hours: 1.5
+minimum_path: true
+page: content/en/10-operate.md#lab-103

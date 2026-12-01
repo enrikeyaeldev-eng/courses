@@ -1,0 +1,6 @@
+title: Golden path — onboard a second service with the platform's chart, CI template and Terraform module
+module: M11
+hours: 2.0
+minimum_path: true
+gate_for: M11
+page: content/en/11-platform.md#lab-111

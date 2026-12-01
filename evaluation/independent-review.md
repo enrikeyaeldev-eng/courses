@@ -1,6 +1,6 @@
 # Independent review — all three courses
 
-Reviewed: 2026-12-01. Reviewer did not build any of the three courses.
+Reviewed: 2026-12-01. **Revised the same day** — see the note directly below. Reviewer did not build any of the three courses.
 Scope: `course-1-ai-engineering/`, `course-2-platform/`, `course-3-security/`, and the new unified reading site at `site/`.
 
 **Review mode: static.** By the requester's instruction, no course command, lab, test or checker was executed.
@@ -8,6 +8,19 @@ Every finding below is either **verified by reading** (source compared against s
 **verified by query** (package registry or release API called directly from this session), or
 **verified in a browser** (the new reading site only, rendered with Playwright).
 Nothing was guessed. Section 2 lists what could not be checked and why.
+
+> ## Revision note — Course 2 was completed mid-review
+>
+> This review was first written against a Course 2 that had 25 labs and no reading material.
+> While it was being written, `origin/main` gained bilingual lesson pages for all 13 modules,
+> quizzes, flashcards, a README, a CAPSTONE contract, and labs 5.3, 6.5, 8.1–8.5, 9.1–9.4,
+> 10.1–10.4, 11.1–11.2 and the capstone — **43 labs in total**.
+>
+> **Issues B2, B3 and most of B4 are therefore resolved** and are kept below only so the record
+> is honest about what was found and when. Section 4 marks each one. The Course 2 verdict,
+> its scores, and the teaching and time sections have been rewritten against the current tree.
+> What I verified after the merge is listed in B4′. Nothing else in this review changed:
+> the capstone-contract blocker (B1) and every fact-check result still stand.
 
 ---
 
@@ -18,13 +31,12 @@ fully bilingual, has a real automated grader behind every lab, a clean clone-to-
 and a minimum path that fits the learner's 4-week window. One capstone-contract problem (issue B1)
 and two minor currency nits are the whole list.
 
-**Course 2 — Deploy and run it: no, not yet.** Not because it is wrong — its research is the most
-rigorous of the three and every version claim in it checks out — but because **it is roughly half a
-course**. There is no README, no lesson text of any kind, no quizzes, no flashcards, no diagnostic,
-no site, no self-check, and modules M8–M11 plus the capstone do not exist. The 25 labs and their
-checkers that do exist are good work; a learner simply cannot follow them, because
-`course start <lab>` points at a lesson file that was never written. Finish the content, or ship
-it explicitly as a lab pack.
+**Course 2 — Deploy and run it: yes, with one gap.** Now complete: 13 bilingual lesson pages,
+43 labs with checkers, 109 retrieval questions, 82 flashcards, a README and a CAPSTONE contract.
+Its research report is the most rigorous of the three and every version claim in it checks out.
+The one remaining gap is verification: it has **no `evaluation/` record and no CI workflow**, so
+unlike Courses 1 and 3 nothing proves its 43 checkers still fail on the starter and pass on the
+solution. `bin/course selftest` exists to do exactly that — wire it into CI (B4′).
 
 **Course 3 — Attack and secure it: yes, with two small fixes.** The strongest assessment design of
 the three: a worst-case model simulator makes security tests deterministic, and a generated
@@ -63,11 +75,11 @@ Everything else below was checked directly.
 | Technical accuracy | 5 | 5 | 4 | 24 claims checked; one wrong (C3-1). C2's research table matched reality on every item I queried |
 | Currency | 5 | 5 | 4 | Every pinned NuGet package is the current stable release. C3 carries one stale version claim; both sites pin `marked` a minor behind |
 | Evidence-based design | 5 | 5 | 5 | All three cite learning research by principle number and tie format decisions to it |
-| Hands-on practice | 5 | 4 | 5 | C2's labs are excellent but 20 of its 45 planned labs do not exist |
-| Assessment quality | 5 | 4 | 5 | C3's worst-case-model design is the best of the three. C2 has checkers but no retrieval practice at all |
-| Runs as written | 4 | 1 | 4 | C2: **every** `course start` prints a path to a missing file. C1/C3 not executed, so capped at 4 |
-| Fit for this learner | 5 | 4 | 5 | None re-teaches C#/HTTP/SQL. C2 would fit if its reading existed |
-| Speed and scope | 5 | 4 | 5 | All three minimum paths are arithmetically correct and fit 4–6 weeks. C2's cannot be walked |
+| Hands-on practice | 5 | 5 | 5 | All 43 of C2's planned labs now exist, each with `starter/`, `solution/` and `check.sh` |
+| Assessment quality | 5 | 3 | 5 | C3's worst-case-model design is the best of the three. C2 now has retrieval practice, but **nothing verifies its checkers** — no CI, no verification record (B4′) |
+| Runs as written | 4 | 4 | 4 | C2's lesson pages and lab anchors now resolve. Nothing executed in this review, so all three are capped at 4 |
+| Fit for this learner | 5 | 5 | 5 | None re-teaches C#, OOP, async, HTTP or SQL |
+| Speed and scope | 5 | 5 | 5 | All three minimum paths are arithmetically correct and fit 4–6 weeks |
 | Job-market relevance | — | — | — | **Not scored.** Could not verify against postings (§2) |
 | Capstone continuity | 2 | 3 | 3 | Contract declared in C1 is not what C1 builds, and not what C2/C3 consume |
 | Safety, cost and privacy | 5 | 5 | 5 | No secrets committed; attacks target only `*.example` and localhost; paid steps carry estimates and budget advice |
@@ -107,7 +119,7 @@ to rewrite the promptfoo provider block, which is honest but concedes the contra
 > that course reads, and a `capstone/contract-test` that any of the three gateways can be pointed at
 > to prove it conforms. Update `course-3-security/content/{en,es}/own-gateway.md` once (3) is done.
 
-### B2 — BLOCKER (Course 2) · every lab sends the learner to a file that does not exist
+### B2 — ~~BLOCKER~~ **RESOLVED** (Course 2) · every lab sent the learner to a file that did not exist
 
 **Where:** all 25 of `course-2-platform/labs/*/lab.yaml` (`page:` field); `course-2-platform/bin/course:98`.
 **Verified by reading** — all 25 `page:` values collected; `course-2-platform/content/` does not exist.
@@ -118,7 +130,11 @@ to rewrite the promptfoo provider block, which is honest but concedes the contra
 The course has **no reading material at all**: no lesson text, no quizzes, no flashcards, no Anki deck,
 no diagnostic — all of which `design.md` §1, §3 and §7 promise.
 
-> **Fix:** Write `course-2-platform/content/{en,es}/00-start-here.md` through `07-gitlab-ci.md`, one page
+> **Resolved on `main`.** All 13 lesson pages now exist in both languages with the `#lab-NN`
+> anchors the lab files reference, plus `content/data/quizzes.json` and `content/data/flashcards.json`.
+> The unified site now publishes them directly; the placeholder generator was removed.
+>
+> *Original fix, kept for the record:* Write `course-2-platform/content/{en,es}/00-start-here.md` through `07-gitlab-ci.md`, one page
 > per module, each with the anchors the lab files already reference (`#lab-11`, `#lab-12`, …). Follow
 > the shape Course 3 uses: front matter (`title:`, `nav:`), a "why it matters" incident, short concept
 > reading, then the lab, then retrieval questions. Add `content/data/quizzes.json` and
@@ -128,7 +144,7 @@ no diagnostic — all of which `design.md` §1, §3 and §7 promise.
 > from lab metadata. Until the pages exist, change the `page:` field to a path that does exist, or have
 > `course start` say plainly that the lesson page is not written yet instead of printing a dead path.
 
-### B3 — MAJOR (Course 2) · five of twelve modules and the capstone do not exist
+### B3 — ~~MAJOR~~ **RESOLVED** (Course 2) · five of twelve modules and the capstone did not exist
 
 **Where:** `course-2-platform/design.md` §2 (objectives O26–O38) and §4 (module map) vs `course-2-platform/labs/`.
 **Verified by reading** — directory listing compared to the design's lab table.
@@ -138,13 +154,16 @@ Built: 25 labs across M0–M7. Missing: 5.3, 6.5, **8.1–8.5 (Terraform), 9.1�
 13 of 38 learning objectives. `design.md` says "done" means a Terraform-declared, observable
 deployment verified by `course check capstone`; none of that is buildable today.
 
-> **Fix:** Either build M8, M10, M11 and the capstone (M9/AWS is optional and paid, so it can stay
+> **Resolved on `main`.** Labs 5.3, 6.5, 8.1–8.5, 9.1–9.4, 10.1–10.4, 11.1–11.2 and 12.1 (capstone)
+> now exist — 43 labs, each with `starter/`, `solution/` and `check.sh`. All 38 objectives are covered.
+>
+> *Original fix, kept for the record:* Either build M8, M10, M11 and the capstone (M9/AWS is optional and paid, so it can stay
 > last), or publish a scoped version: retitle the course to what M0–M7 actually deliver
 > ("containers to CI"), cut objectives O26–O38 from `design.md`, restate the minimum path as the
 > 36 h those modules really cost, and say in the README which modules are planned but not written.
 > Do not leave `design.md` promising a capstone the repository cannot produce.
 
-### B4 — MAJOR (Course 2) · no README, no CAPSTONE.md, no site, no self-check, no CI
+### B4 — ~~MAJOR~~ **MOSTLY RESOLVED** (Course 2) · no README, no CAPSTONE.md, no self-check, no CI
 
 **Where:** `course-2-platform/design.md` §8 (repository layout) vs the folder.
 **Verified by reading.**
@@ -155,12 +174,38 @@ only `charts/` and `kind/`. `bin/course aws` dispatches to `platform/aws/aws.sh`
 so the command fails outright. There is no `.github/workflows/course-2-*.yml`, so nothing keeps the
 course honest the way Courses 1 and 3 are kept honest.
 
-> **Fix:** Add `course-2-platform/README.md` (clone → first lab in under 15 minutes, as Courses 1 and 3
+> **Mostly resolved on `main`.** `README.md`, `README.es.md`, `CAPSTONE.md` and `CAPSTONE.es.md` now
+> exist; `platform/` now holds `aws/`, `observability/`, `golden-path/`, `guardrails/` and `course1/`
+> alongside `charts/` and `kind/`, so `course aws` resolves. See **B4′** below for what is still open.
+>
+> *Original fix, kept for the record:* Add `course-2-platform/README.md` (clone → first lab in under 15 minutes, as Courses 1 and 3
 > have), add a `CAPSTONE.md` that points at the shared contract rather than duplicating it, add
 > `evaluation/self-check.md` recording what was actually run, and add
 > `.github/workflows/course-2-ci.yml` that runs `bin/course selftest` on every push. Either implement
 > `platform/aws/aws.sh` or remove the `aws` command from `bin/course` until M9 exists. Correct the
 > `platform/` description in `design.md` §8 to what is there.
+
+### B4′ — MAJOR (Course 2) · nothing verifies that its 43 checkers actually work
+
+**Where:** no `course-2-platform/evaluation/`; no `.github/workflows/course-2-*.yml`.
+**Verified by reading** — directory listing and workflow listing, after the merge.
+
+Course 1 proves its labs with `lab.cs verify` and records the result in `evaluation/self-check.md`,
+re-run weekly by `course-1-ci.yml`. Course 3 proves its labs with `course verify-reference` and
+records the result in `evaluation/verify-reference.md`, re-run on every push by `course-3-ci.yml`.
+**Course 2 has neither.** It has 43 `check.sh` files and a `bin/course selftest` command built to
+exercise them, but no recorded run and no CI, so nothing catches the day a Kubernetes or Helm
+release breaks a checker — which, for a course whose whole value is that the checkers are real, is
+the weakest link left in the repository.
+
+> **Fix:** Add `.github/workflows/course-2-ci.yml` that runs `bin/course selftest` on push, on PR
+> and weekly (mirror `course-1-ci.yml`'s schedule block, which already does this). Have `selftest`
+> write its results to `course-2-platform/evaluation/selftest.md` in the shape of
+> `course-3-security/evaluation/verify-reference.md` — one row per lab, "starter must FAIL" and
+> "solution must PASS" — and commit that file so the state is visible without running anything.
+> Then add `course-2-platform/evaluation/self-check.md` recording environment, what was run, fact
+> checks and known gaps, as Course 1 does. Labs that need a live cluster or a paid AWS account
+> should be marked skipped-in-CI rather than silently omitted.
 
 ### C3-1 — MAJOR (Course 3) · outdated package version, contradicting Course 1
 
@@ -309,7 +354,7 @@ What I can report is what exists to be run, and what the builders recorded.
 | Course | Starter/solution evidence | Read-only assessment |
 |---|---|---|
 | C1 | `evaluation/self-check.md` §1 reports `lab.cs verify` = VERIFY OK: every lab step fails on its starter, each lab passes using only earlier labs' solutions, full reference 183 passed / 0 failed, and the review kata catches 4/4 planted defects while the starter test catches 0/4 | 29 solution directories and 33 test files exist; `tools/lab.cs` implements `verify`; `course-1-ci.yml` runs it on push, PR and weekly. The design is right. **Unverified by me** |
-| C2 | None. There is no `evaluation/`, no CI workflow, and no `verify-reference` equivalent | 25 labs each have `check.sh`, `starter/` and `solution/`. I read `labs/1.2-slim-harden/check.sh` in full: it is substantive — it asserts multi-stage structure, a chiseled non-root final image, correct restore-layer caching, and a `.dockerignore` — and would plainly fail on an empty starter. But **nothing proves this across the set**, and no CI keeps it true |
+| C2 | **Still none.** No `evaluation/`, no CI workflow, no `verify-reference` equivalent — the one part of Course 2 the completion pass did not cover | All 43 labs have `check.sh`, `starter/` and `solution/`. I read `labs/1.2-slim-harden/check.sh` in full: it is substantive — it asserts multi-stage structure, a chiseled non-root final image, correct restore-layer caching, and a `.dockerignore` — and would plainly fail on an empty starter. But **nothing proves this across the set**, and no CI keeps it true. See B4′ |
 | C3 | `evaluation/verify-reference.md`, generated 2026-12-01, with a row per lab: starter passes 0–2 of N, solution passes N of N, verdict OK for all 11 rows plus the promptfoo suite (2/12 before, 12/12 after) | The strongest design of the three. Security tests run against `WorstCaseModel`, a simulator that obeys every instruction it sees, so a fix only passes if it holds against a fully fooled model — which removes model randomness from grading. 12 `[Trait("Lab", …)]` groups cover L03–L09. L00/L01/L02/L10/L11 are checked by artifact inspection in `tools/Course.Cli/Checks.cs` instead, which is appropriate for threat models and IR plans. `course-3-ci.yml` runs `verify-reference` on every push. **Unverified by me** |
 
 **Deterministic/mock mode for model-dependent labs:** C1 grades offline against fakes
@@ -328,18 +373,20 @@ as its own taught skill. This is not decoration: C3's M03 is explicitly labelled
 M04 "completion problem", M05 "goal + tiered hints", which is the fading sequence applied on purpose.
 None of the three re-teaches C#, OOP, async, HTTP or SQL.
 
-**Retrieval and spacing.** C1: 63 questions across 12 modules, 54 flashcards, a mixed-review page,
-and now a cross-course one. C3: 57 questions across 13 modules, 57 flashcards, `./course review` for
-spaced review, plus a glossary. **C2: none at all** — no quizzes, no flashcards, no review command —
-although `design.md` §1 principle 3 makes daily spaced review the core of its retention plan.
-That is the single largest teaching gap in the repository.
+**Retrieval and spacing.** All three now carry it. C1: 63 questions across 12 modules, 54 flashcards,
+a mixed-review page. C2: 109 questions (warm-ups *and* end-of-module checks, which is the interleaving
+its `design.md` §1 principle 3 promised) and 82 flashcards, plus `course review` in the CLI. C3: 57
+questions across 13 modules, 57 flashcards, `./course review`, plus a glossary. The unified site now
+interleaves **229 questions and 193 cards across all three courses** in one mixed review — the
+spacing mechanism the series was designed around, finally available end to end.
 
 **Diagnostics (can the learner skip what they know?).** C1: yes — 11 questions mapped to modules,
 and crucially the skip is *proved*, not self-rated ("confirm it by making its lab green in under 30
-minutes"). C3: yes — `./course diagnostic` plus `content/diagnostic.json`. C2: designed well
-(`design.md` §3 specifies performance-based gate labs per module and a `course skip` that refuses
-unless the gate lab passed — and `bin/course` does implement `skip`), but **`course diagnostic` is
-not implemented**, so there is no way to take the diagnostic the design describes.
+minutes"). C3: yes — `./course diagnostic` plus `content/diagnostic.json`. C2: the design is the
+strongest of the three on paper — performance-based gate labs per module, and `course skip` refuses
+to mark a module skipped unless its gate lab's checker passed — and `skip` is implemented. The
+self-screen now lives in `content/{en,es}/00-start-here.md` rather than behind a
+`course diagnostic` command, which is fine; the gate-lab mechanism is what does the real work.
 
 **Difficulty curve.** C1 ramps from a single pure function (`ContextBudget`) to the full RAG and eval
 pipeline over 12 modules, with each lab graded independently so a session can end green — good. C3's
@@ -392,7 +439,7 @@ worth saying because inflated time claims are the usual failure here.
 | Course | Minimum path | Checked sum | Weeks at 12–18 h/week | Claimed | Verdict |
 |---|---|---|---|---|---|
 | C1 | ~53 h | 53.0 h (12 core modules) | 2.9 – 4.4 | "about 4 weeks" | correct, fits the window |
-| C2 | 63 h | 63.0 h (M0–M11 as designed) | 3.5 – 5.2 | "3.5–5.5 weeks" | correct **on paper**; only ~36 h of it exists |
+| C2 | 63 h | 63.0 h (M0–M11 as designed) | 3.5 – 5.2 | "3.5–5.5 weeks" | correct, and now all of it exists |
 | C3 | ~46 h | 46.5 h | 2.6 – 3.9 | "3–4 weeks" | correct |
 | C3 full | ~66 h | 65.0 h | 3.6 – 5.4 | "4–5½ weeks" | correct |
 
@@ -409,13 +456,14 @@ with 2–3 h after work can finish something every time. This is handled well.
 the README's "under 15 minutes" is plausible for a developer who already has Git — the 20-minute
 model pull is correctly deferred to later. C3: the ~2 GB `qwen2.5:3b` pull dominates; "≈ 15 minutes"
 holds only on a fast connection, and the README is honest that the first answer takes 30–60 s on a
-laptop CPU. C2: not estimable — Docker, kind and a cluster bring-up are involved and there is no
-README describing the path.
+laptop CPU. C2: now has a README, but the first lab needs Docker and a kind cluster, so a realistic first
+session is longer than Course 1's — plan a full session for setup rather than 15 minutes.
 
 **What to cut.** Little is wasted. C1's E2 (Python transfer labs, 4 h) and E3 (cloud providers, 2 h)
-are already off the minimum path and correctly marked optional. C2's M9 (AWS, 7.5 h, paid) is
-correctly optional. Nothing teaches C#, HTTP or SQL. The honest answer is that **nothing needs
-cutting — Course 2 needs finishing.**
+are already off the minimum path and correctly marked optional. C2's M9 (AWS, 7.5 h, paid) and 5.3,
+6.4, 6.5 and 8.5 are correctly optional. Nothing teaches C#, HTTP or SQL. **Nothing needs cutting.**
+The series minimum path is 162.5 h; the full set with every optional module is roughly 207 h, and the
+★ marking is consistent enough that a learner can tell the two apart at a glance.
 
 **Does going faster cost retention?** No, by design. All three keep retrieval practice on the minimum
 path even when reading is cut, and C1 and C3 both ship Anki decks so spacing continues after the
@@ -475,26 +523,27 @@ cross-course review, and Course 1 contributes no glossary terms (S-2).
    three courses. Today a learner finishing Course 1 cannot deploy what they built in Course 2 or
    attack it in Course 3 without rewriting endpoints, health paths and configuration. Fix the
    contract, make Course 1 build it, and add a conformance test any of the three gateways can be
-   pointed at. Highest value by a wide margin.
+   pointed at. Highest value by a wide margin, and the one thing the Course 2 completion pass did
+   not touch.
 
-2. **Write Course 2's lesson pages (B2).** Twenty-five good labs with excellent checkers are
-   unreachable because every `course start` prints a path to a file that was never written. This is
-   the difference between half a course and a course.
+2. **Put Course 2's 43 checkers under CI (B4′).** Course 2 is now content-complete, which makes this
+   the weakest link: it is the only course where nothing proves the starters fail and the solutions
+   pass. `bin/course selftest` already exists; it needs a workflow and a committed results file.
+   Without it, the first Kubernetes or Helm release that breaks a checker will be found by the
+   learner, not by the repository.
 
-3. **Give Course 2 retrieval practice (B2, teaching gap in §7).** Its own `design.md` makes daily
-   spaced review the core of its retention plan and then ships none of it. Quizzes and flashcards in
-   the same JSON shape Courses 1 and 3 already use will drop straight into the unified site, the
-   Anki export and the audio-review data — cheap to add, and the highest retention-per-minute item
-   in the design's own research.
+3. **Replace the diagrams that use flowchart syntax for things that are not flows, and give Course 3
+   its missing visuals.** The context window is a shared fixed budget — four boxes pointing at a
+   fifth cannot show that. The lethal trifecta's whole lesson is "remove one leg", which is a Venn
+   claim that three lines to a circle cannot make. Chunk overlap is spatial and to scale. And the
+   single most important idea in Course 3 — that instructions and data arrive in one undifferentiated
+   token stream — has no picture at all across 13 lessons. The sequence diagrams (C1 M03, M04, M05)
+   and the architecture and module maps are good and should stay.
 
-4. **Decide what Course 2 is, and say so (B3, B4).** Either build M8/M10/M11 and the capstone, or
-   scope the course to the containers-to-CI sequence that exists and correct `design.md`, the
-   objective list and the minimum-path hours to match. Leaving a design that promises a capstone the
-   repository cannot produce costs the learner planning time and trust.
+4. **Fix the three stale version claims before they multiply (C3-1, C1-1, S-1).** All three research
+   reports are accurate to the day, which is rare and worth protecting. Course 3 telling learners to
+   pin Microsoft.Extensions.AI 10.x while Course 1 pins 11.0.1 is exactly how that decays.
 
-5. **Keep the currency that is already there from decaying.** All three research reports are
-   accurate to the day — that is rare and worth protecting. Course 1 has `lab.cs outdated` and a
-   weekly scheduled CI run; Course 3 has `verify-reference` in CI; Course 2 has no workflow at all.
-   Add `course-2-ci.yml`, put the new `site-ci.yml` (added with this review) in front of every
-   content change, and fix the three stale version claims in §5 (C3-1, C1-1, S-1) before they
-   multiply.
+5. **Retire the two per-course sites (S-1).** They are superseded by the single site, they pin an
+   older `marked`, and one of them still permits a Node version that went end-of-life in April 2026.
+   Keeping three builders alive means three places for the reading experience to drift apart.

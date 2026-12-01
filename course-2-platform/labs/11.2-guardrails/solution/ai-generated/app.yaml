@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: gateway-api-key
+  namespace: lab-11-2
+stringData:
+  api-key: "sk-demo-1234567890"   # in real life: created out of band (lab 3.3, 9.3), never committed
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-gateway
+  namespace: lab-11-2
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: ai-gateway }
+  template:
+    metadata:
+      labels: { app: ai-gateway }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+      - name: gateway
+        image: localhost:5001/ai-gateway:1.0.0
+        ports:
+        - { name: http, containerPort: 8080 }
+        env:
+        - name: Gateway__Provider
+          value: mock
+        - name: Gateway__ApiKey
+          valueFrom:
+            secretKeyRef: { name: gateway-api-key, key: api-key }
+        readinessProbe:
+          httpGet: { path: /readyz, port: http }
+        resources:
+          requests: { cpu: 50m, memory: 128Mi }
+          limits: { memory: 256Mi }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-gateway
+  namespace: lab-11-2
+spec:
+  selector: { app: ai-gateway }
+  ports:
+  - { name: http, port: 80, targetPort: http }

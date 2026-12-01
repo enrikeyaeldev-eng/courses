@@ -58,7 +58,10 @@ for (const c of courses) {
     pages.push({ course: c.id, site: `${c.id}/review`, kind: "review", scope: c.id });
     for (const m of [...new Set(c.quiz.map((q) => q.module))]) {
       const lesson = c.pages.find((p) => p.quizModule === m);
-      if (lesson) pages.push({ course: c.id, site: `${c.id}/${lesson.slug}/quiz`, kind: "quiz", module: m, lesson: lesson.slug });
+      if (lesson) {
+        const base = lesson.slug ? `${c.id}/${lesson.slug}` : c.id;
+        pages.push({ course: c.id, site: `${base}/quiz`, kind: "quiz", module: m, lesson: lesson.slug });
+      }
     }
   }
   if (c.cards.length) pages.push({ course: c.id, site: `${c.id}/cards`, kind: "cards", scope: c.id });
@@ -337,66 +340,35 @@ function glossaryBody(lang, site, page) {
   return b + `</dl>`;
 }
 
-function c2Home(lang, site) {
-  const t = UI[lang];
-  const c = byId.get("c2");
-  const total = c.labs.reduce((n, l) => n + l.hours, 0);
-  const min = c.labs.filter((l) => l.minimumPath).reduce((n, l) => n + l.hours, 0);
-  let b = `<h1>${esc(c.title[lang])} — ${lang === "es" ? "Curso 2" : "Course 2"}</h1>
-<p class="lede">${esc(c.subtitle[lang])}</p>
-<p class="banner warn">⚠️ ${esc(t.partialWarning)}</p>
-<h2>${t.modules}</h2><div class="table-wrap"><table><thead><tr>
-<th>${lang === "es" ? "Módulo" : "Module"}</th><th>${t.labCount}</th><th>${t.hours}</th></tr></thead><tbody>`;
-  for (const m of c.modules) {
-    const h = m.labs.reduce((n, l) => n + l.hours, 0);
-    b += `<tr><td><a href="${rel(lang, site, lang, `c2/${m.slug}`)}">${m.id} · ${esc(m.title[lang])}</a></td><td>${m.labs.length}</td><td>${h}</td></tr>`;
-  }
-  b += `</tbody></table></div>
-<p class="muted">${c.labs.length} ${t.labCount} · ${min} ${t.hours} ${t.minPath.toLowerCase()} · ${total} ${t.hours} ${lang === "es" ? "en total construido" : "built in total"}</p>
-<h2>${t.about}</h2><ul>
-<li><a href="${rel(lang, site, lang, "c2/design")}">${t.about === "About this course" ? "Course design" : "Diseño del curso"}</a> — ${lang === "es" ? "objetivos, mapa de módulos, evaluación, decisiones" : "objectives, module map, assessment, decisions"}</li>
-<li><a href="${rel(lang, site, lang, "c2/research")}">${lang === "es" ? "Investigación y fuentes" : "Research & sources"}</a> — ${lang === "es" ? "versiones verificadas de cada herramienta" : "verified current version of every tool"}</li>
-<li><a href="${rel(lang, site, lang, "c2/labs")}">${esc(t.labs)}</a></li></ul>
-<p class="muted">${esc(t.labsNote)}</p>`;
-  return b;
-}
-
-function c2Module(lang, site, page) {
-  const t = UI[lang];
-  const m = page.data;
-  let b = `<h1>${m.id} · ${esc(m.title[lang])}</h1>
-<p class="banner warn">${esc(t.partialShort)}</p>
-<p class="muted">${m.labs.length} ${t.labCount} · ${m.labs.reduce((n, l) => n + l.hours, 0)} ${t.hours}</p>`;
-  for (const l of m.labs) {
-    b += `<section class="lab"><h2 id="lab-${l.id.replace(".", "")}">${esc(l.id)} — ${esc(l.title ?? "")}</h2>
-<p class="meta">${l.hours} ${t.labHours} · ${l.minimumPath ? `★ ${t.onMinPath}` : t.optional}${l.gateFor ? ` · ${t.gateLab} (${l.gateFor})` : ""}</p>
-<p class="muted">${t.sourceNote} <a href="${REPO_BLOB}/course-2-platform/labs/${esc(l.dir)}/" target="_blank" rel="noopener"><code>labs/${esc(l.dir)}/</code></a></p>`;
-    const hint = l.hints[lang] ?? l.hints.en;
-    if (hint) {
-      if (lang === "es" && !l.hints.es) b += `<p class="banner">${esc(t.untranslated)}</p>`;
-      for (const sec of hint.split(/^##\s+/m).filter((s) => s.trim())) {
-        const [head, ...rest] = sec.split("\n");
-        b += `<details><summary>${esc(head.trim())}</summary>${renderMarkdown(rest.join("\n"), `course-2-platform/labs/${l.dir}/hints.md`, lang, site)}</details>`;
-      }
-    } else {
-      b += `<p class="muted">${esc(t.noHints)}</p>`;
-    }
-    b += `</section>`;
-  }
-  b += `<p class="muted">${esc(t.hintsIntro)}</p>`;
-  return b;
-}
-
 function c2Labs(lang, site) {
   const t = UI[lang];
   const c = byId.get("c2");
-  const slugOf = (mid) => c.modules.find((m) => m.id === mid)?.slug ?? mid.toLowerCase();
+  // lab.yaml's `page` is "content/en/01-containers.md#lab-11" → the lesson page + anchor
+  const lessonHref = (l) => {
+    const m = /content\/en\/([^.]+)\.md(#.*)?$/.exec(l.page ?? "");
+    if (!m) return null;
+    const slug = m[1] === "00-start-here" ? "" : m[1];
+    return rel(lang, site, lang, slug ? `c2/${slug}` : "c2") + (m[2] ?? "");
+  };
   let b = `<h1>${esc(t.labs)}</h1><p class="muted">${esc(t.labsNote)}</p>
 <div class="table-wrap"><table><thead><tr><th>Lab</th><th>${lang === "es" ? "Título" : "Title"}</th><th>${lang === "es" ? "Mód." : "Mod."}</th><th>${t.hours}</th><th>★</th></tr></thead><tbody>`;
   for (const l of c.labs) {
-    b += `<tr><td><a href="${rel(lang, site, lang, `c2/${slugOf(l.module)}`)}#lab-${l.id.replace(".", "")}"><code>${esc(l.id)}</code></a></td><td>${esc(l.title ?? "")}</td><td>${esc(l.module)}</td><td>${l.hours}</td><td>${l.minimumPath ? "★" : ""}</td></tr>`;
+    const href = lessonHref(l);
+    const cell = href ? `<a href="${esc(href)}"><code>${esc(l.id)}</code></a>` : `<code>${esc(l.id)}</code>`;
+    b += `<tr><td>${cell}</td><td>${esc(l.title ?? "")}</td><td>${esc(l.module ?? "")}</td><td>${l.hours}</td><td>${l.minimumPath ? "★" : ""}</td></tr>`;
   }
-  return b + `</tbody></table></div>`;
+  b += `</tbody></table></div><h2>${esc(t.hints)}</h2><p class="muted">${esc(t.hintsIntro)}</p>`;
+  for (const l of c.labs) {
+    const hint = l.hints[lang] ?? l.hints.en;
+    if (!hint) continue;
+    b += `<h3>${esc(l.id)} — ${esc(l.title ?? "")}</h3>`;
+    if (lang === "es" && !l.hints.es) b += `<p class="banner">${esc(t.untranslated)}</p>`;
+    for (const sec of hint.split(/^##\s+/m).filter((x) => x.trim())) {
+      const [head, ...rest] = sec.split("\n");
+      b += `<details><summary>${esc(head.trim())}</summary>${renderMarkdown(rest.join("\n"), `course-2-platform/labs/${l.dir}/hints.md`, lang, site)}</details>`;
+    }
+  }
+  return b;
 }
 
 function c3Hints(lang, site) {
@@ -472,8 +444,6 @@ for (const lang of LANGS) {
       case "review": body = reviewBody(lang, p.site, p); title = UI[lang].review; break;
       case "cards": body = cardsBody(lang, p.site, p); title = UI[lang].cards; break;
       case "glossary": body = glossaryBody(lang, p.site, p); title = UI[lang].glossary; break;
-      case "c2home": body = c2Home(lang, p.site); title = byId.get("c2").title[lang]; break;
-      case "c2module": body = c2Module(lang, p.site, p); title = `${p.data.id} · ${p.data.title[lang]}`; break;
       case "c2labs": body = c2Labs(lang, p.site); title = UI[lang].labs; break;
       case "c3hints": body = c3Hints(lang, p.site); title = UI[lang].hints; break;
       default: ({ body, title } = markdownBody(lang, p.site, p));

@@ -1,0 +1,30 @@
+# Lab 10.2 — Prometheus rules for the gateway.
+# Metrics (from OpenTelemetry, as Prometheus names them):
+#   gateway_llm_requests_total{service_name, gen_ai_request_model, outcome="ok|error|cancelled"}   counter
+#   gen_ai_client_operation_duration_seconds_bucket{service_name, le, …}                           histogram
+#   gateway_cost_USD_total{service_name, gen_ai_request_model}                                     counter, US dollars
+#   gateway_tokens_total{service_name, gen_ai_token_type="input|output", …}                        counter
+# Validate:   docker run --rm -v "$PWD/rules:/r" --entrypoint promtool prom/prometheus:v3.15.1 check rules /r/gateway-rules.yaml
+# Unit test:  docker run --rm -v "$PWD/rules:/r" -w /r --entrypoint promtool prom/prometheus:v3.15.1 test rules gateway-rules.test.yaml
+groups:
+- name: gateway-golden-signals
+  rules:
+  # Worked example — TRAFFIC: requests per second, per service.
+  - record: gateway:requests:rate5m
+    expr: sum by (service_name) (rate(gateway_llm_requests_total[5m]))
+
+  # TODO 1 — ERRORS: share of requests with outcome="error" (0.0–1.0), per service.
+  #   record: gateway:errors:ratio5m
+
+  # TODO 2 — LATENCY: 95th percentile of the operation duration in seconds, per service.
+  #   record: gateway:latency_seconds:p95_5m        (histogram_quantile over the _bucket series, keep "le")
+
+  # TODO 3 — COST: US dollars per hour, per service (rate is per second).
+  #   record: gateway:cost_usd:per_hour
+
+- name: gateway-alerts
+  rules:
+  # TODO 4 — alert GatewayCostBurn: cost above US$0.50 per hour for 10 minutes.
+  #   labels: severity: page        annotations: summary (include the value with {{ $value }})
+
+  # TODO 5 — alert GatewayHighErrorRate: more than 5 % errors for 5 minutes. labels: severity: ticket

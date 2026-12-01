@@ -1,0 +1,6 @@
+title: Quality gates for infrastructure code — fmt, validate, tflint, trivy and terraform test
+module: M8
+hours: 2.0
+minimum_path: true
+gate_for: M8
+page: content/en/08-terraform.md#lab-84

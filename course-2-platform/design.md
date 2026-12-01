@@ -17,7 +17,7 @@ The learner is an experienced C#/JS developer who has never shipped containers, 
 3. **Retention is paid in small daily installments.** Each session opens with ~10 minutes: FSRS flashcard reviews plus a 3-question warm-up from earlier modules. Spacing research says many short spaced reviews beat a long review at the end.
 4. **Spaced reviews continue after the course** at a low cost. The Anki deck keeps scheduling reviews (a few minutes a day, dropping fast as intervals grow), so finishing in 4–5 weeks does not mean forgetting by week 10.
 
-The **fast pace is the primary schedule**. A day-by-day plan is in [`content/00-start-here.md`](content/00-start-here.md#fast-schedule).
+The **fast pace is the primary schedule**. A day-by-day plan is in [`content/en/00-start-here.md`](content/en/00-start-here.md#fast-schedule).
 
 The course is planned for two paces:
 
@@ -79,7 +79,7 @@ Each objective is measurable and checked by a script, not by multiple choice. Th
 
 ## 3. Diagnostic (skip what you already know)
 
-A self-rating says little about what someone can actually do, so the diagnostic is **performance-based** **[P9]**. It is described in [`content/00-start-here.md`](content/00-start-here.md#diagnostic), and the module page lists what each test covers.
+A self-rating says little about what someone can actually do, so the diagnostic is **performance-based** **[P9]**. It is described in [`content/en/00-start-here.md`](content/en/00-start-here.md#diagnostic), and the module page lists what each test covers.
 
 1. **Five-minute self-screen.** Three "could you do this right now, without looking anything up?" questions per module.
 2. **Prove it, then skip.** If you answer yes to all three for a module, run that module's **gate lab** straight away. That lab is the hardest in the module, with no reading, and you get a 45-minute timebox. If `course check <lab>` passes, mark the module skipped with `course skip <module>`. You still do the module's flashcards, because skipping the practice must not mean skipping the retention **[P3]**.
@@ -245,6 +245,13 @@ Judgment calls, with the reasoning for each.
 
     I did *not* compress the labs themselves. The doer effect and the testing effect are where the learning happens, so removing them would make the course faster but leakier.
 20. **Working with AI coding agents is covered in M11** (lab 11.2). Generated config is treated as untrusted input to be checked by guardrails (schema validation + policy). This reflects "shifting down" and the DORA finding that platforms amplify AI's effect.
+21. **English/Spanish everywhere, switchable at any time.** Every lesson exists in `content/en/` and `content/es/` with identical lab anchors, every lab has `hints.md` and `hints.es.md`, and flashcards and quizzes hold both languages per item. `course lang es|en` switches hints, flashcards and the page links the CLI prints. Commands, file names and tool output stay in English on purpose: that is what the learner will meet at work. The reading site is built by another agent for all three courses, from these structured files (decided by the learner on 2026-12-01).
+22. **Spaced review is built into the CLI.** `course review` uses Leitner boxes (1, 3, 7, 16, 35 days), and only includes modules the learner has reached. `course cards anki` exports the same deck for Anki's FSRS scheduler. This needs no account and no extra tool, and it keeps review at the start of every session (see the learner's goal, Decision 19).
+23. **Guardrails use ValidatingAdmissionPolicy (CEL), not Kyverno or Gatekeeper.** It is built into Kubernetes (GA since 1.30), so there is nothing to install and it applies to every path to the cluster. Kyverno and Gatekeeper are named in the lesson as richer alternatives.
+24. **The gateway gained an `X-Mock-Fail` header.** Error-rate queries, alerts and the telemetry lab need real failed requests. A header keeps that deterministic and per-request, without a chaos sidecar.
+25. **The capstone checks `gateway_tokens_total`.** Both this course's gateway and the Course 1 gateway emit `gateway.tokens`, so the same checker passes for either one (Course 1 has no `gateway.llm.requests` counter). The probe paths and chat route differences are handled by chart values (`probes.*.path`, `tests.chatPath`) and by the checkers' `/v1/chat` fallback.
+26. **The Course 1 swap kit lives in `platform/course1/`.** Course 1 ships no Dockerfile, so this course provides one (chiseled `-extra`, because Course 1 needs ICU) plus Helm values. It was built and started in the sandbox: `/health/live` returned Healthy, and `/health/ready` returned Degraded because no API client was configured.
+27. **Lab numbering for the capstone is `12.1`**, so the CLI treats it like any other lab (`course start 12.1`).
 
 ---
 
@@ -259,7 +266,7 @@ Judgment calls, with the reasoning for each.
 
 ## Appendix B — GitHub Actions mapping
 
-This lives in `content/07-gitlab-ci.md`.
+This lives in `content/en/07-gitlab-ci.md` (and `content/es/`).
 
 ## Appendix C — CKAD domain coverage
 

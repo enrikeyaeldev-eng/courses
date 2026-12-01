@@ -1,0 +1,15 @@
+# Tells Argo CD where charts live. The registry is the course registry as seen from INSIDE the cluster
+# (course-registry:5000), over plain HTTP — fine on a laptop, never in production.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: course-charts
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  name: course-charts
+  type: helm
+  url: course-registry:5000/charts
+  enableOCI: "true"
+  insecureOCIForceHttp: "true"

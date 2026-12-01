@@ -1,0 +1,91 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [test, build, scan, infra, deploy, verify]
+
+variables:
+  IMAGE: localhost:5001/capstone/ai-gateway
+  NUGET_PACKAGES: $CI_PROJECT_DIR/.nuget/packages
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  EDGE: http://course-control-plane:30080   # on a real cluster: the public hostname
+
+unit-tests:
+  stage: test
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  cache:
+    key: { files: [gateway/src/Gateway/Gateway.csproj, gateway/tests/Gateway.Tests/Gateway.Tests.csproj] }
+    paths: [.nuget/packages]
+  script:
+    - dotnet test --project gateway/tests/Gateway.Tests/Gateway.Tests.csproj -c Release
+      --report-xunit-junit --report-xunit-junit-filename junit.xml --results-directory "$CI_PROJECT_DIR/TestResults"
+  artifacts:
+    when: always
+    reports: { junit: TestResults/junit.xml }
+
+build-image:
+  stage: build
+  image: docker:29-cli
+  script:
+    - docker build --build-arg APP_VERSION=$CI_COMMIT_SHORT_SHA --build-arg GIT_COMMIT=$CI_COMMIT_SHA -t $IMAGE:$CI_COMMIT_SHORT_SHA gateway
+    - docker push $IMAGE:$CI_COMMIT_SHORT_SHA
+    - echo "IMAGE_DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' $IMAGE:$CI_COMMIT_SHORT_SHA | cut -d@ -f2)" > image.env
+  artifacts:
+    reports: { dotenv: image.env }
+
+scan-image:
+  stage: scan
+  image: { name: aquasec/trivy:0.76.2, entrypoint: [""] }
+  needs: [build-image]
+  variables: { TRIVY_CACHE_DIR: .trivy-cache }
+  cache: { key: trivy, paths: [.trivy-cache] }
+  script:
+    - trivy image --image-src docker --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress $IMAGE:$CI_COMMIT_SHORT_SHA
+
+infra:
+  stage: infra
+  image: { name: hashicorp/terraform:1.17.2, entrypoint: [""] }
+  needs: []
+  variables:
+    KUBE_CONFIG_PATH: $KUBE_CONFIG
+    TF_VAR_api_key: $GATEWAY_API_KEY
+  resource_group: capstone-infra
+  script:
+    - terraform -chdir=infra init -input=false
+    - terraform -chdir=infra apply -input=false -auto-approve
+
+deploy:
+  stage: deploy
+  image: alpine/k8s:1.37.3
+  needs: [unit-tests, build-image, scan-image, infra]
+  variables:
+    KUBECONFIG: $KUBE_CONFIG
+  environment:
+    name: production
+    url: http://capstone.localhost:8088
+  resource_group: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  script:
+    - helm upgrade --install capstone chart/ai-gateway -n capstone
+      --set image.repository=$IMAGE --set image.digest=$IMAGE_DIGEST
+      --set replicaCount=2 --set podDisruptionBudget.enabled=true
+      --set gateway.apiKeySecret.name=gateway-api-key
+      --set route.enabled=true --set route.hostname=capstone.localhost
+      --set otel.endpoint=http://lgtm.observability.svc.cluster.local:4317 --set otel.serviceName=ai-gateway-capstone
+      --rollback-on-failure --timeout 4m
+
+smoke:
+  stage: verify
+  image: alpine/k8s:1.37.3
+  needs: [deploy]
+  variables:
+    KUBECONFIG: $KUBE_CONFIG
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - helm test capstone -n capstone --timeout 2m
+    - 'code=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: capstone.localhost" -H "Authorization: Bearer $GATEWAY_API_KEY" -H "content-type: application/json" -d "{\"messages\":[{\"role\":\"user\",\"content\":\"smoke test\"}]}" $EDGE/v1/chat/completions)'
+    - echo "chat returned $code"; test "$code" = 200

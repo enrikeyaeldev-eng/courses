@@ -78,11 +78,12 @@ site/
   assets/app.js      menu, quizzes, spaced flashcards, mixed review, glossary filter, progress
 ```
 
-Courses 1 and 3 ship their own lesson Markdown and are published as written.
-**Course 2 has no lesson pages** (its `design.md` plans a `content/` folder that was never
-written), so its module pages are generated from each lab's own `lab.yaml` and `hints.md`,
-with a banner saying exactly that. When the lessons are written, add them to
-`course2()` in `lib/sources.mjs` and the generated pages give way to the real ones.
+All three courses ship their own lesson Markdown and are published as written. Each one keeps
+its own layout, and `lib/sources.mjs` has one loader per course that maps it onto the shared page
+model — Course 1's `course/modules/*/README{,.es}.md`, Course 2's `content/{en,es}/*.md`, and
+Course 3's front-matter'd `content/{en,es}/*.md`. Quizzes and flashcards arrive in three different
+JSON shapes and are normalised in the same place, which is why one mixed review can interleave all
+three.
 
 Progress — modules marked done, quiz scores, flashcard schedule, where you left off — is kept
 in `localStorage` in the reader's own browser. Nothing is sent anywhere, there are no cookies

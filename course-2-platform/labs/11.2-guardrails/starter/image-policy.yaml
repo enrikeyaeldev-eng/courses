@@ -1,0 +1,6 @@
+# TODO: one more guardrail, written by you. AI assistants love ":latest".
+# A ValidatingAdmissionPolicy "course-image-policy" (+ a Binding with the same name, Deny, same
+# namespaceSelector as platform/guardrails/policies.yaml) for Deployments and StatefulSets that rejects
+# containers whose image
+#   (a) has no tag and no digest, or   (b) uses the tag "latest".
+# Message must contain the word "latest".   CEL tip: c.image.endsWith(':latest'), c.image.contains('@')

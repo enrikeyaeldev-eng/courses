@@ -229,3 +229,54 @@ ci_lab74_files() {
   [ -d "$ws/chart/ai-gateway" ] || { mkdir -p "$ws/chart"; cp -R "$COURSE_ROOT/platform/charts/ai-gateway" "$ws/chart/"; }
   ci_kube_vars "$ws"
 }
+
+# ws_chart [DIR] — copy the reference chart into the workspace (labs whose code deploys it by path)
+ws_chart() { local ws="${1:-$WS}"; [ -d "$ws/chart/ai-gateway" ] || { mkdir -p "$ws/chart"; cp -R "$COURSE_ROOT/platform/charts/ai-gateway" "$ws/chart/"; }; }
+
+# tf_in DIR args… — run terraform/tofu in DIR (init on first use)
+tf_in() { local d="$1"; shift; [ -d "$d/.terraform" ] || $TF -chdir="$d" init -input=false >/dev/null 2>&1; $TF -chdir="$d" "$@"; }
+
+# ensure_lgtm — the in-cluster observability stack (Module 10)
+ensure_lgtm() { bash "$COURSE_ROOT/platform/kind/cluster.sh" addons observability >/dev/null; }
+
+# prom_query PROMQL — instant query against the in-cluster Prometheus; prints the JSON result array
+prom_query() {
+  local pf=$(( 19090 + RANDOM % 500 )) pid r
+  k -n observability port-forward svc/lgtm "$pf:9090" >/dev/null 2>&1 & pid=$!
+  wait_until 15 curl -s -o /dev/null "http://127.0.0.1:$pf/-/ready"
+  r=$(curl -s --max-time 15 --data-urlencode "query=$1" "http://127.0.0.1:$pf/api/v1/query" | jq -c '.data.result // []' 2>/dev/null)
+  kill $pid 2>/dev/null; wait $pid 2>/dev/null
+  printf '%s' "${r:-[]}"
+}
+
+# tempo_get PATH — GET against the in-cluster Tempo API (port 3200); prints the body
+tempo_get() {
+  local pf=$(( 13200 + RANDOM % 500 )) pid r
+  k -n observability port-forward svc/lgtm "$pf:3200" >/dev/null 2>&1 & pid=$!
+  wait_until 15 curl -s -o /dev/null "http://127.0.0.1:$pf/ready"
+  r=$(curl -s --max-time 15 "http://127.0.0.1:$pf$1")
+  kill $pid 2>/dev/null; wait $pid 2>/dev/null
+  printf '%s' "$r"
+}
+
+# gp_init — lab 11.1 workspace: a Git repo with the platform's golden path in it (CI includes need it in-repo)
+gp_init() {
+  local ws="${1:-$WS}"
+  mkdir -p "$ws/platform"; [ -d "$ws/platform/golden-path" ] || cp -R "$COURSE_ROOT/platform/golden-path" "$ws/platform/"
+  if [ ! -d "$ws/.git" ]; then
+    ( cd "$ws" && git init -q -b main && git remote add origin https://gitlab.example.com/learner/platform-services.git \
+      && printf '.gitlab-ci-local/\n.gitlab-ci-local-*\n.terraform/\n*.tfstate*\n' > .gitignore \
+      && git add -A && git -c user.name=learner -c user.email=learner@example.com commit -qm "initial import" )
+  fi
+}
+
+# capstone_init — repo with the gateway (or YOUR gateway: see CAPSTONE.md), the chart, and local CI variables:
+#   KUBE_CONFIG (file) and GATEWAY_API_KEY (generated once; on GitLab.com: a masked, protected variable)
+capstone_init() {
+  local ws="${1:-$WS}"
+  ci_repo_init "$ws"; ws_chart "$ws"; ci_kube_vars "$ws"
+  local key_file="$COURSE_ROOT/.course/capstone-api-key"
+  [ -s "$key_file" ] || { mkdir -p "$COURSE_ROOT/.course"; LC_ALL=C tr -dc 'a-f0-9' < /dev/urandom | head -c 32 > "$key_file"; }
+  printf 'GATEWAY_API_KEY: "%s"\n' "$(cat "$key_file")" >> "$ws/.gitlab-ci-local-variables.yml"
+}
+capstone_key() { cat "$COURSE_ROOT/.course/capstone-api-key" 2>/dev/null; }

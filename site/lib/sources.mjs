@@ -118,9 +118,9 @@ function course1(repo) {
 }
 
 // ---------------------------------------------------------------- course 2
-// Course 2 has no lesson pages yet (design.md plans `content/`, which does not exist).
-// We publish what is real — the design, the research, and a generated reference page per
-// module built from each lab's own lab.yaml + hints — and say plainly what is missing.
+// Course 2 ships bilingual lesson pages under content/{en,es}/, plus quizzes and
+// flashcards in content/data/. Its labs carry their own hints, which we publish on a
+// single lab-hints page rather than inside the lessons (the lessons already link the labs).
 function course2(repo) {
   const root = path.join(repo, "course-2-platform");
   const labsDir = path.join(root, "labs");
@@ -145,48 +145,74 @@ function course2(repo) {
       minimumPath: field("minimum_path") === "true",
       gateFor: field("gate_for"),
       hints: { en: hintFile("en"), es: hintFile("es") },
-      plannedPage: field("page"),
+      page: field("page"),
     };
   });
 
-  const modules = [];
-  for (const l of labs) {
-    let m = modules.find((x) => x.id === l.module);
-    if (!m) modules.push((m = { id: l.module, labs: [] }));
-    m.labs.push(l);
+  // One site page per lesson file; the module id comes from the file's own front matter.
+  const enDir = path.join(root, "content", "en");
+  const files = fs.readdirSync(enDir).filter((f) => f.endsWith(".md")).sort();
+  const pages = [];
+  for (const f of files) {
+    const base = f.replace(/\.md$/, "");
+    const en = frontMatter(read(path.join(enDir, f))).meta;
+    const esPath = path.join(root, "content", "es", f);
+    const es = exists(esPath) ? frontMatter(read(esPath)).meta : {};
+    const module = en.module ?? null;
+    const isStart = base === "00-start-here";
+    pages.push({
+      slug: isStart ? "" : base,
+      en: `content/en/${f}`,
+      es: `content/es/${f}`,
+      group: isStart ? "start" : "modules",
+      module,
+      quizModule: module,
+      nav: { en: en.title ?? base, es: es.title ?? en.title ?? base },
+      titleOverride: { en: en.title, es: es.title },
+      minutes: Number(en.minutes ?? 0),
+    });
   }
-  const MODULE_TITLES = {
-    M0: { en: "Start here: setup and study plan", es: "Empieza aquí: instalación y plan de estudio" },
-    M1: { en: "Containers: build, slim, harden, publish", es: "Contenedores: construir, adelgazar, endurecer, publicar" },
-    M2: { en: "Docker Compose: the local AI stack", es: "Docker Compose: el stack de IA local" },
-    M3: { en: "Kubernetes fundamentals", es: "Fundamentos de Kubernetes" },
-    M4: { en: "Reliability: probes, resources, state, Gateway API", es: "Confiabilidad: sondas, recursos, estado, Gateway API" },
-    M5: { en: "AI workloads: streaming and accelerators", es: "Cargas de IA: streaming y aceleradores" },
-    M6: { en: "Packaging and delivery: Helm and Kustomize", es: "Empaquetado y entrega: Helm y Kustomize" },
-    M7: { en: "GitLab CI: build, scan, gate, deploy", es: "GitLab CI: construir, escanear, aprobar, desplegar" },
-  };
-  for (const m of modules) m.title = MODULE_TITLES[m.id] ?? { en: m.id, es: m.id };
-
-  const SLUGS = {
-    M0: "m0-start", M1: "m1-containers", M2: "m2-compose", M3: "m3-kubernetes",
-    M4: "m4-reliability", M5: "m5-ai-workloads", M6: "m6-packaging", M7: "m7-gitlab-ci",
-  };
-  for (const m of modules) m.slug = SLUGS[m.id] ?? `m${m.id.slice(1)}`;
-
-  const pages = [
-    { slug: "", group: "start", kind: "c2home", nav: { en: "Overview", es: "Resumen" } },
-    ...modules.map((m) => ({
-      slug: m.slug,
-      group: "modules",
-      kind: "c2module",
-      module: m.id,
-      data: m,
-      nav: { en: `${m.id} · ${m.title.en}`, es: `${m.id} · ${m.title.es}` },
-    })),
+  pages.push(
     { slug: "labs", group: "start", kind: "c2labs", nav: { en: "All labs & hints", es: "Todos los labs y pistas" } },
+    { slug: "capstone", en: "CAPSTONE.md", group: "start", nav: { en: "Capstone contract", es: "Contrato del proyecto" } },
     { slug: "design", en: "design.md", group: "about", nav: { en: "Course design", es: "Diseño del curso" } },
     { slug: "research", en: "research/report.md", group: "about", nav: { en: "Research & sources", es: "Investigación y fuentes" } },
-  ];
+  );
+
+  // quizzes.json: { pages: [{ page, module, warmup: [...], check: [{ id, en:{q,a}, es:{q,a} }] }] }
+  const quiz = [];
+  const qf = path.join(root, "content", "data", "quizzes.json");
+  if (exists(qf)) {
+    for (const pg of JSON.parse(read(qf)).pages ?? []) {
+      for (const [kind, list] of [["warmup", pg.warmup], ["check", pg.check]]) {
+        for (const q of list ?? []) {
+          quiz.push({
+            id: `c2-${q.id ?? `${pg.page}-${kind}-${quiz.length}`}`,
+            course: "c2",
+            module: pg.module,
+            type: "recall",
+            en: { question: q.en?.q ?? "", answer: q.en?.a ?? "" },
+            es: { question: q.es?.q ?? q.en?.q ?? "", answer: q.es?.a ?? q.en?.a ?? "" },
+          });
+        }
+      }
+    }
+  }
+
+  // flashcards.json: { cards: [{ id, module, en:{q,a}, es:{q,a} }] }
+  const cards = [];
+  const ff = path.join(root, "content", "data", "flashcards.json");
+  if (exists(ff)) {
+    for (const c of JSON.parse(read(ff)).cards ?? []) {
+      cards.push({
+        id: `c2-${c.id}`,
+        course: "c2",
+        module: c.module,
+        en: { front: c.en?.q ?? "", back: c.en?.a ?? "" },
+        es: { front: c.es?.q ?? c.en?.q ?? "", back: c.es?.a ?? c.en?.a ?? "" },
+      });
+    }
+  }
 
   return {
     id: "c2",
@@ -200,14 +226,16 @@ function course2(repo) {
     },
     hours: { min: 63, full: 77 },
     weeks: { en: "3.5–5 weeks", es: "3.5–5 semanas" },
-    status: "partial",
-    modules,
+    status: "ready",
     labs,
     pages,
-    quiz: [],
-    cards: [],
+    quiz,
+    cards,
     glossary: [],
-    pick: (enRel, lang) => pick(root, enRel, lang),
+    pick: (enRel, lang) => {
+      const p = pages.find((x) => x.en === enRel);
+      return pick(root, enRel, lang, p?.es);
+    },
   };
 }
 

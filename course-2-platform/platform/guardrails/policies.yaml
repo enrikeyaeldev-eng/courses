@@ -1,0 +1,65 @@
+# Platform guardrails as Kubernetes ValidatingAdmissionPolicies (built in since 1.30 — no extra tools).
+# They apply to namespaces labelled course.platform/guardrails=enforced.
+# Try a manifest without changing anything:  kubectl apply --dry-run=server -f my.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata: { name: course-workload-basics }
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["apps"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["deployments", "statefulsets"]
+  variables:
+  - name: containers
+    expression: "object.spec.template.spec.containers"
+  validations:
+  - expression: "variables.containers.all(c, has(c.resources) && has(c.resources.requests) && has(c.resources.requests.memory) && has(c.resources.limits) && has(c.resources.limits.memory))"
+    message: "every container needs resources.requests.memory and resources.limits.memory"
+  - expression: "variables.containers.all(c, has(c.readinessProbe))"
+    message: "every container needs a readinessProbe"
+  - expression: "variables.containers.all(c, has(c.securityContext) && has(c.securityContext.allowPrivilegeEscalation) && c.securityContext.allowPrivilegeEscalation == false && (!has(c.securityContext.privileged) || c.securityContext.privileged == false))"
+    message: "containers must set securityContext.allowPrivilegeEscalation: false and must not be privileged"
+  - expression: "has(object.spec.template.spec.securityContext) && has(object.spec.template.spec.securityContext.runAsNonRoot) && object.spec.template.spec.securityContext.runAsNonRoot == true"
+    message: "pods must set securityContext.runAsNonRoot: true"
+  - expression: "!has(object.spec.template.spec.volumes) || object.spec.template.spec.volumes.all(v, !has(v.hostPath))"
+    message: "hostPath volumes are not allowed (they expose the node's filesystem)"
+  - expression: "variables.containers.all(c, !has(c.env) || c.env.all(e, !has(e.value) || !e.name.matches('(?i).*(key|token|password|secret).*')))"
+    message: "secrets must come from a Secret (valueFrom.secretKeyRef), not a literal env value"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: course-workload-basics }
+spec:
+  policyName: course-workload-basics
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels: { course.platform/guardrails: enforced }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata: { name: course-no-public-loadbalancers }
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["services"]
+  validations:
+  - expression: "object.spec.type != 'LoadBalancer' && object.spec.type != 'NodePort'"
+    message: "expose services through the shared Gateway (HTTPRoute), not a LoadBalancer or NodePort Service"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: course-no-public-loadbalancers }
+spec:
+  policyName: course-no-public-loadbalancers
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels: { course.platform/guardrails: enforced }

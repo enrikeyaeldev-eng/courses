@@ -19,7 +19,7 @@ on your own machine.
 | Course | Folder | State | Minimum path |
 |---|---|---|---|
 | 1 — AI engineering in .NET: build the gateway | [`course-1-ai-engineering/`](course-1-ai-engineering/README.md) | Ready: 12 modules + 3 extensions, graded labs, CI | ≈ 53 h · about 4 weeks at 12–18 h/week |
-| 2 — Platform engineering: deploy and run it | [`course-2-platform/`](course-2-platform/) | **Partly built**: 25 labs and checkers for modules M0–M7 work; **no lesson pages, no quizzes, no flashcards, and modules M8–M11 and the capstone are not built** | ≈ 63 h planned · 8 of 12 modules exist |
+| 2 — Platform engineering: deploy and run it | [`course-2-platform/`](course-2-platform/README.md) | Content complete: 13 modules, 43 labs, bilingual lessons, quizzes and flashcards | ≈ 63 h · 3.5–5 weeks at 12–18 h/week |
 | 3 — Securing AI systems: attack and secure it | [`course-3-security/`](course-3-security/README.md) | Ready: 13 modules, 12 labs, deterministic security tests, CI | ≈ 46 h · 3–4 weeks at 12–18 h/week |
 
 An independent review of all three is in [`evaluation/`](evaluation/independent-review.md).

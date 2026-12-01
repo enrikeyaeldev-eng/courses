@@ -237,7 +237,7 @@ static RequestHints ReadHints(HttpContext ctx)
 {
     static int? Header(HttpContext c, string name) =>
         int.TryParse(c.Request.Headers[name].ToString(), out var v) && v >= 0 ? Math.Min(v, 600_000) : null;
-    return new RequestHints(Header(ctx, "X-Mock-Latency-Ms"), Header(ctx, "X-Mock-Stream-Delay-Ms"));
+    return new RequestHints(Header(ctx, "X-Mock-Latency-Ms"), Header(ctx, "X-Mock-Stream-Delay-Ms"), Header(ctx, "X-Mock-Fail"));
 }
 
 static async Task WriteSse(HttpContext ctx, ChatCompletionChunk chunk, CancellationToken ct)

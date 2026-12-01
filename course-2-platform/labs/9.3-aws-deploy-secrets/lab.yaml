@@ -1,0 +1,7 @@
+title: "Deploy the gateway to EKS from ECR, with its API key from Secrets Manager (PAID)"
+module: M9
+hours: 2.5
+minimum_path: false
+page: content/en/09-aws.md#lab-93
+selftest: manual
+selftest_reason: needs an AWS account and costs money (see the cost table on the lesson page)

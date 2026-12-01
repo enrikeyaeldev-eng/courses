@@ -1,0 +1,5 @@
+title: Game day — restore service under several faults at once, then write a blameless incident summary
+module: M10
+hours: 2.0
+minimum_path: true
+page: content/en/10-operate.md#lab-104

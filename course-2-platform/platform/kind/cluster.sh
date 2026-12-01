@@ -108,6 +108,12 @@ addon_gateway() {
   k apply -f "$COURSE_ROOT/platform/kind/gatewayclass.yaml" >/dev/null
 }
 
+addon_observability() {
+  k apply -f "$COURSE_ROOT/platform/observability/lgtm.yaml" >/dev/null
+  info "observability stack (grafana/otel-lgtm) starting — Grafana at http://localhost:3300 (first start ~1 min)…"
+  k -n observability rollout status deploy/lgtm --timeout=240s >/dev/null
+}
+
 case "${1:-status}" in
   up) cluster_up ;;
   down)
@@ -122,10 +128,11 @@ case "${1:-status}" in
     case "${2:-all}" in
       metrics-server) addon_metrics_server ;;
       gateway) addon_gateway ;;
+      observability) addon_observability ;;
       all) addon_metrics_server; addon_gateway ;;
     esac
     pass "add-ons ready" ;;
   registry) registry_up; pass "registry ready at $REGISTRY" ;;
   config) write_config ;;
-  *) echo "usage: course cluster up|down [--all]|status|addons [metrics-server|gateway]"; exit 2 ;;
+  *) echo "usage: course cluster up|down [--all]|status|addons [metrics-server|gateway|observability]"; exit 2 ;;
 esac

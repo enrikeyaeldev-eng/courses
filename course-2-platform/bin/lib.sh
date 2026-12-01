@@ -1,0 +1,193 @@
+# shellcheck shell=bash
+# Shared helpers for lab checkers and setup scripts.
+# Portable to macOS's bash 3.2: no associative arrays, no GNU-only flags, no `timeout`.
+
+COURSE_ROOT="${COURSE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+export COURSE_ROOT
+CLUSTER_NAME="${COURSE_CLUSTER_NAME:-course}"
+KCTX="kind-${CLUSTER_NAME}"
+REGISTRY_NAME="${COURSE_REGISTRY_NAME:-course-registry}"
+REGISTRY_PORT="${COURSE_REGISTRY_PORT:-5001}"
+REGISTRY="localhost:${REGISTRY_PORT}"
+TF="${TF:-terraform}"   # set TF=tofu to use OpenTofu everywhere
+export KCTX REGISTRY TF
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  C_RED=$'\033[31m'; C_GRN=$'\033[32m'; C_YEL=$'\033[33m'; C_DIM=$'\033[2m'; C_B=$'\033[1m'; C_0=$'\033[0m'
+else
+  C_RED=""; C_GRN=""; C_YEL=""; C_DIM=""; C_B=""; C_0=""
+fi
+
+_FAILS=0
+_PASSES=0
+
+# pass "what was verified"
+pass() { _PASSES=$((_PASSES + 1)); printf '  %s✔%s %s\n' "$C_GRN" "$C_0" "$1"; }
+
+# fail "what is wrong" ["how to investigate / fix"]
+fail() {
+  _FAILS=$((_FAILS + 1))
+  printf '  %s✘ %s%s\n' "$C_RED" "$1" "$C_0"
+  if [ -n "${2:-}" ]; then printf '    %s→ %s%s\n' "$C_YEL" "$2" "$C_0"; fi
+}
+
+info() { printf '  %s%s%s\n' "$C_DIM" "$1" "$C_0"; }
+section() { printf '\n%s%s%s\n' "$C_B" "$1" "$C_0"; }
+
+# check "description" "hint if it fails" command [args...]  — runs a command, pass/fail on its exit code
+check() {
+  local desc="$1" hint="$2"; shift 2
+  if "$@" >/dev/null 2>&1; then pass "$desc"; else fail "$desc" "$hint"; fi
+}
+
+# finish — print a summary and exit non-zero if anything failed
+finish() {
+  echo
+  if [ "$_FAILS" -eq 0 ]; then
+    printf '%sPASS%s — %d checks passed.\n' "$C_GRN$C_B" "$C_0" "$_PASSES"
+    exit 0
+  fi
+  printf '%sNOT YET%s — %d of %d checks failed. Fix the first ✘ first; later ones often follow from it.\n' \
+    "$C_RED$C_B" "$C_0" "$_FAILS" "$((_FAILS + _PASSES))"
+  printf 'Stuck? %scourse hint %s%s shows the next hint.\n' "$C_B" "${LAB_ID:-<lab>}" "$C_0"
+  exit 1
+}
+
+# bail "message" — a precondition is missing; stop immediately (counts as a failure)
+bail() { fail "$1" "${2:-}"; finish; }
+
+need() {
+  local c
+  for c in "$@"; do
+    command -v "$c" >/dev/null 2>&1 || bail "'$c' is not installed" "Run 'course doctor' for install instructions."
+  done
+}
+
+# k ... — kubectl against the course cluster only (never your work clusters)
+k() { kubectl --context "$KCTX" "$@"; }
+h() { helm --kube-context "$KCTX" "$@"; }
+
+cluster_running() { k get --raw /readyz >/dev/null 2>&1; }
+need_cluster() {
+  need kubectl kind
+  cluster_running || bail "The course cluster is not running" "Run: course cluster up"
+}
+
+# wait_until SECONDS cmd [args...] — retry a command once a second until it succeeds
+wait_until() {
+  local deadline=$(( $(date +%s) + $1 )); shift
+  while :; do
+    if "$@" >/dev/null 2>&1; then return 0; fi
+    [ "$(date +%s)" -ge "$deadline" ] && return 1
+    sleep 1
+  done
+}
+
+# http_code URL [curl args...] — prints the HTTP status code (000 on connection failure)
+http_code() { local u="$1"; shift; curl -s -o /dev/null -w '%{http_code}' --max-time "${HTTP_TIMEOUT:-10}" "$@" "$u" 2>/dev/null || true; }
+
+# http_body URL [curl args...]
+http_body() { local u="$1"; shift; curl -s --max-time "${HTTP_TIMEOUT:-10}" "$@" "$u" 2>/dev/null || true; }
+
+chat_json() { printf '{"messages":[{"role":"user","content":"%s"}]}' "$1"; }
+
+# free_port — an unused local TCP port (for temporary port-forwards)
+free_port() {
+  local p
+  for p in 18081 18082 18083 18084 18085 18086 18087 18089 18090 18091 18092; do
+    if ! (exec 3<>/dev/tcp/127.0.0.1/$p) 2>/dev/null; then echo "$p"; return; fi
+    exec 3>&- 2>/dev/null || true
+  done
+  echo 18099
+}
+
+# port_forward NAMESPACE TARGET REMOTE_PORT — starts kubectl port-forward in the background,
+# sets PF_PORT and PF_PID, and waits until it accepts connections.
+port_forward() {
+  PF_PORT="$(free_port)"
+  k -n "$1" port-forward "$2" "${PF_PORT}:$3" >/dev/null 2>&1 &
+  PF_PID=$!
+  wait_until 20 curl -s -o /dev/null "http://127.0.0.1:${PF_PORT}/" || true
+}
+stop_port_forward() { [ -n "${PF_PID:-}" ] && kill "$PF_PID" 2>/dev/null; wait "$PF_PID" 2>/dev/null; PF_PID=""; }
+trap 'stop_port_forward 2>/dev/null' EXIT
+
+# registry_has REPO TAG
+registry_has() { [ "$(http_code "http://${REGISTRY}/v2/$1/manifests/$2" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json')" = "200" ]; }
+registry_digest() {
+  curl -sI --max-time 10 -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+    "http://${REGISTRY}/v2/$1/manifests/$2" | tr -d '\r' | awk -F': ' 'tolower($1)=="docker-content-digest"{print $2}'
+}
+
+# ensure_gateway_image TAG — make sure localhost:5001/ai-gateway:TAG exists (built from the ready-made gateway)
+ensure_gateway_image() {
+  local tag="${1:-1.0.0}"
+  registry_has ai-gateway "$tag" && return 0
+  info "Building the reference gateway image ${REGISTRY}/ai-gateway:${tag} (first time only, ~1–2 min)…"
+  docker build -q --build-arg APP_VERSION="$tag" -t "${REGISTRY}/ai-gateway:${tag}" "$COURSE_ROOT/gateway" >/dev/null \
+    && docker push -q "${REGISTRY}/ai-gateway:${tag}" >/dev/null
+}
+
+# file_has FILE REGEX — grep -E on a file
+file_has() { [ -f "$1" ] && grep -Eq -- "$2" "$1"; }
+
+# yaml_to_json FILE — uses kubectl's YAML parser so no extra tool (yq) is needed for Kubernetes YAML
+manifest_json() { k create --dry-run=client -o json -f "$1" 2>/dev/null; }
+
+# ---------- higher-level helpers used by many labs ----------
+
+# ensure_ns NAME — create a namespace if missing
+ensure_ns() { k get ns "$1" >/dev/null 2>&1 || k create ns "$1" >/dev/null; }
+
+# ensure_edge_gateway — the shared Gateway API entry point (you build it yourself in lab 4.4)
+ensure_edge_gateway() {
+  bash "$COURSE_ROOT/platform/kind/cluster.sh" addons gateway >/dev/null
+  k apply -f "$COURSE_ROOT/platform/kind/edge-gateway.yaml" >/dev/null
+  wait_until 60 sh -c "kubectl --context $KCTX -n gateway-system get gateway edge -o jsonpath='{.status.conditions[?(@.type==\"Programmed\")].status}' | grep -q True"
+}
+
+# gw_chat BASE_URL [extra curl args] — POST a chat request; works with this course's gateway
+# (/v1/chat/completions) and the Course 1 gateway (/v1/chat). Prints the HTTP status.
+gw_chat() {
+  local base="$1"; shift
+  local code
+  code=$(http_code "$base/v1/chat/completions" -X POST -H 'content-type: application/json' -d "$(chat_json "course check")" "$@")
+  if [ "$code" = 404 ]; then
+    code=$(http_code "$base/v1/chat" -X POST -H 'content-type: application/json' -d "$(chat_json "course check")" "$@")
+  fi
+  echo "$code"
+}
+
+# gw_ready BASE_URL — HTTP status of /readyz (or Course 1's /health/ready)
+gw_ready() {
+  local c; c=$(http_code "$1/readyz")
+  [ "$c" = 404 ] && c=$(http_code "$1/health/ready")
+  echo "$c"
+}
+
+# deployment_available NS NAME [MIN_READY]
+deployment_available() {
+  local ready; ready=$(k -n "$1" get deploy "$2" -o jsonpath='{.status.readyReplicas}' 2>/dev/null)
+  [ "${ready:-0}" -ge "${3:-1}" ]
+}
+
+# glci [args] — gitlab-ci-local with the course's local settings:
+#   * the host Docker socket (jobs can build images, like a docker:dind service on GitLab.com)
+#   * the "kind" Docker network (deploy jobs can reach the cluster API)
+glci() {
+  # shellcheck disable=SC2086
+  gitlab-ci-local --volume /var/run/docker.sock:/var/run/docker.sock --network kind ${COURSE_GLCI_EXTRA:-} "$@"
+}
+
+# kubeconfig_internal — kubeconfig that works from containers on the "kind" network
+kubeconfig_internal() { kind get kubeconfig --name "$CLUSTER_NAME" --internal; }
+
+# drun — helper containers (hadolint, trivy, promtool); COURSE_DOCKER_EXTRA lets unusual environments add flags
+# shellcheck disable=SC2086
+drun() { docker run --rm ${COURSE_DOCKER_EXTRA:-} "$@"; }
+
+export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$COURSE_ROOT/.course/tf-plugin-cache}"
+mkdir -p "$TF_PLUGIN_CACHE_DIR" 2>/dev/null || true
+
+# delete_ns NAME... — delete namespaces and wait until they are really gone
+delete_ns() { local n; for n in "$@"; do k delete ns "$n" --ignore-not-found --wait=true --timeout=120s >/dev/null 2>&1; done; true; }

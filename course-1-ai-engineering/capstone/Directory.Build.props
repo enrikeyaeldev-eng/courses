@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <!-- Course decision D1: .NET 10 LTS (supported until Nov 2028). -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Starter code intentionally has unused parameters until you finish a lab. -->
+    <NoWarn>$(NoWarn);CS1998;CS9113;CA2007</NoWarn>
+  </PropertyGroup>
+</Project>

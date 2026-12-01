@@ -1,0 +1,21 @@
+{{- if .Values.route.enabled }}
+{{- if not .Values.route.hostname }}{{ fail "route.hostname is required when route.enabled=true" }}{{ end }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "ai-gateway.fullname" . }}
+  labels:
+    {{- include "ai-gateway.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.route.gateway.name }}
+      namespace: {{ .Values.route.gateway.namespace }}
+  hostnames:
+    - {{ .Values.route.hostname | quote }}
+  rules:
+    - backendRefs:
+        - name: {{ include "ai-gateway.fullname" . }}
+          port: {{ .Values.service.port }}
+      timeouts:
+        request: {{ .Values.route.timeout }}
+{{- end }}

@@ -1,0 +1,5 @@
+# Worked example: a Namespace groups related objects (like a folder). Every lab gets its own.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-3-1

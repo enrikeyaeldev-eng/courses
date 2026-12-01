@@ -1,0 +1,21 @@
+# learner state
+workspace/
+.course/
+# build outputs
+**/bin/Debug/
+**/bin/Release/
+**/obj/
+**/TestResults/
+site/dist/
+node_modules/
+# terraform / opentofu
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform.lock.hcl.bak
+crash.log
+# secrets never committed
+.env
+*.pem
+kubeconfig*

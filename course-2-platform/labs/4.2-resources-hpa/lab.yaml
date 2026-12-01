@@ -1,0 +1,5 @@
+title: Requests, limits and a HorizontalPodAutoscaler
+module: M4
+hours: 2.0
+minimum_path: true
+page: content/en/04-reliability.md#lab-42

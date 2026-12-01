@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ai-gateway.fullname" . }}
+  labels:
+    {{- include "ai-gateway.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  minReadySeconds: {{ .Values.minReadySeconds }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: {{ .Values.strategy.maxUnavailable }}
+      maxSurge: {{ .Values.strategy.maxSurge }}
+  selector:
+    matchLabels:
+      {{- include "ai-gateway.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ai-gateway.labels" . | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: gateway
+          image: {{ include "ai-gateway.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - { name: Gateway__Provider, value: {{ .Values.gateway.provider | quote }} }
+            - { name: Gateway__DefaultModel, value: {{ .Values.gateway.defaultModel | quote }} }
+            - { name: Gateway__ShutdownTimeoutSeconds, value: {{ .Values.gateway.shutdownTimeoutSeconds | quote }} }
+            - { name: Mock__LatencyMs, value: {{ .Values.mock.latencyMs | quote }} }
+            {{- if .Values.gateway.apiKeySecret.name }}
+            - name: Gateway__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.gateway.apiKeySecret.name }}
+                  key: {{ .Values.gateway.apiKeySecret.key }}
+            {{- end }}
+            {{- with .Values.ollama.baseUrl }}
+            - { name: Ollama__BaseUrl, value: {{ . | quote }} }
+            {{- end }}
+            {{- with .Values.vectorStore.url }}
+            - { name: VectorStore__Url, value: {{ . | quote }} }
+            {{- end }}
+            {{- if .Values.chaos.startupDelaySeconds }}
+            - { name: Chaos__StartupDelaySeconds, value: {{ .Values.chaos.startupDelaySeconds | quote }} }
+            {{- end }}
+            {{- if .Values.chaos.failReadiness }}
+            - { name: Chaos__FailReadiness, value: "true" }
+            {{- end }}
+            {{- with .Values.otel.endpoint }}
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: {{ . | quote }} }
+            - { name: OTEL_SERVICE_NAME, value: {{ default (include "ai-gateway.fullname" $) $.Values.otel.serviceName | quote }} }
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.probes.startup }}
+          {{- if .enabled }}
+          startupProbe:
+            httpGet: { path: {{ .path }}, port: http }
+            periodSeconds: {{ .periodSeconds }}
+            failureThreshold: {{ .failureThreshold }}
+          {{- end }}
+          {{- end }}
+          {{- with .Values.probes.readiness }}
+          {{- if .enabled }}
+          readinessProbe:
+            httpGet: { path: {{ .path }}, port: http }
+            periodSeconds: {{ .periodSeconds }}
+            failureThreshold: {{ .failureThreshold }}
+          {{- end }}
+          {{- end }}
+          {{- with .Values.probes.liveness }}
+          {{- if .enabled }}
+          livenessProbe:
+            httpGet: { path: {{ .path }}, port: http }
+            periodSeconds: {{ .periodSeconds }}
+            failureThreshold: {{ .failureThreshold }}
+          {{- end }}
+          {{- end }}
+          {{- if .Values.preStopSleepSeconds }}
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: {{ .Values.preStopSleepSeconds }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }

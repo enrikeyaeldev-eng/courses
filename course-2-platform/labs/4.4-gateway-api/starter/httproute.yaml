@@ -1,0 +1,6 @@
+# Lab 4.4 — part 2 (the application team's job): route a hostname to our Service.
+# TODO 3: an HTTPRoute "ai-gateway" in namespace lab-4-4 that
+#   - attaches to Gateway "edge" in namespace "gateway-system" (parentRefs)
+#   - matches hostname lab44.localhost   (*.localhost always resolves to 127.0.0.1)
+#   - sends traffic to Service ai-gateway port 80
+# Test: curl http://lab44.localhost:8088/healthz

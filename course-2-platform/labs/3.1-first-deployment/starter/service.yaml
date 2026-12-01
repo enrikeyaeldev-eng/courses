@@ -1,0 +1,12 @@
+# A Service gives the Pods one stable name and IP, and load-balances across the ready ones.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-gateway
+  namespace: lab-3-1
+spec:
+  selector: {}           # TODO 4: select the gateway Pods by label
+  ports:
+    - name: http
+      port: 80           # the Service's port (what clients call)
+      targetPort: http   # TODO 5 (check): this refers to the *named* container port — is the name right?

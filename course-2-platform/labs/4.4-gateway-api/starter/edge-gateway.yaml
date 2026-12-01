@@ -1,0 +1,5 @@
+# Lab 4.4 — part 1 (the platform team's job): ONE shared entry point for the cluster.
+# TODO 1: a Namespace "gateway-system"
+# TODO 2: a Gateway named "edge" in gateway-system, gatewayClassName "traefik",
+#         one HTTP listener on port 8000 (Traefik's entry point; the kind cluster maps it to localhost:8088)
+#         that accepts routes from ALL namespaces (allowedRoutes.namespaces.from: All)

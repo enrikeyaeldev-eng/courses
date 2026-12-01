@@ -1,0 +1,6 @@
+title: Probes and graceful shutdown for a slow-starting AI service
+module: M4
+hours: 2.0
+minimum_path: true
+gate_for: M4
+page: content/en/04-reliability.md#lab-41

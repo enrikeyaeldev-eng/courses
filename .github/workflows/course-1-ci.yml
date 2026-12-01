@@ -1,0 +1,47 @@
+# Keeps the course honest: starters fail, solutions pass, generated files are in sync, the site builds in both languages.
+# Runs on every push/PR and weekly, so a library release that breaks a lab shows up here before a learner hits it.
+name: course-1-ci
+on:
+  push:
+    paths: ["course-1-ai-engineering/**", ".github/workflows/course-1-ci.yml"]
+  pull_request:
+    paths: ["course-1-ai-engineering/**", ".github/workflows/course-1-ci.yml"]
+  schedule:
+    - cron: "17 9 * * 1" # Mondays 09:17 UTC
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: course-1-ai-engineering
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Generated study material is up to date
+        run: python3 tools/maintainer/build_study_data.py --check
+      - name: Labs — starters fail, solutions pass, review kata catches every defect
+        run: dotnet run tools/lab.cs -- verify
+      - name: Python labs — starters fail, solutions pass
+        working-directory: course-1-ai-engineering/python
+        run: |
+          pip install -r requirements.txt
+          if python -m pytest; then echo "Python starters unexpectedly pass"; exit 1; fi
+          LAB_TARGET=solution python -m pytest
+      - name: Site builds in both languages without leaks
+        working-directory: course-1-ai-engineering/site
+        run: |
+          npm ci
+          npm test
+      - name: Report outdated packages (informational)
+        run: dotnet list capstone/AiGateway.slnx package --outdated || true

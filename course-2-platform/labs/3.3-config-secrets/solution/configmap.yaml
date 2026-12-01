@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: lab-3-3
+data:
+  Gateway__DefaultModel: mock-small
+  Mock__LatencyMs: "50"
+  Mock__StreamDelayMs: "20"

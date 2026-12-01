@@ -1,0 +1,5 @@
+title: The vector database as a StatefulSet with persistent storage
+module: M4
+hours: 1.5
+minimum_path: true
+page: content/en/04-reliability.md#lab-43

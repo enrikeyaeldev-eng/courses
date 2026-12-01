@@ -1,0 +1,5 @@
+title: "Break-fix: the gateway is up but never ready"
+module: M2
+hours: 1.0
+minimum_path: true
+page: content/en/02-compose.md#lab-22

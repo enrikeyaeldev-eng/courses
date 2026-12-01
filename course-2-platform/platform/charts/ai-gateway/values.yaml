@@ -1,0 +1,80 @@
+# Default values for ai-gateway. Override per environment with -f values-<env>.yaml or --set.
+
+replicaCount: 2
+
+image:
+  repository: localhost:5001/ai-gateway
+  tag: ""            # defaults to .Chart.AppVersion
+  digest: ""         # if set (sha256:...), wins over tag: immutable, what production should use
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Application settings → environment variables (see CAPSTONE.md for the contract)
+gateway:
+  provider: mock               # mock | ollama
+  defaultModel: mock-small
+  shutdownTimeoutSeconds: 30   # must be < terminationGracePeriodSeconds
+  apiKeySecret:
+    name: ""                   # existing Secret holding the API key; empty = no auth
+    key: api-key
+ollama:
+  baseUrl: ""
+vectorStore:
+  url: ""                      # e.g. http://qdrant:6333 ; empty = RAG disabled
+mock:
+  latencyMs: 150
+chaos:
+  startupDelaySeconds: 0
+  failReadiness: false
+otel:
+  endpoint: ""                 # e.g. http://lgtm.observability:4317 ; empty = no telemetry export
+  serviceName: ""              # defaults to the release fullname
+extraEnv: []                   # list of {name, value} for anything else
+
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 256Mi }    # no CPU limit on purpose: CPU throttling hurts latency; memory limit prevents node OOM
+
+probes:
+  startup:   { enabled: true, path: /healthz, periodSeconds: 2, failureThreshold: 60 }
+  readiness: { enabled: true, path: /readyz,  periodSeconds: 5, failureThreshold: 2 }
+  liveness:  { enabled: true, path: /healthz, periodSeconds: 10, failureThreshold: 3 }
+
+terminationGracePeriodSeconds: 45
+preStopSleepSeconds: 5          # let the Gateway/endpoints stop routing before shutdown starts
+
+strategy:
+  maxUnavailable: 0
+  maxSurge: 1
+minReadySeconds: 0
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+service:
+  port: 80
+
+route:
+  enabled: false
+  hostname: ""                  # e.g. gateway.localhost
+  timeout: 120s                 # max request duration through the edge (long AI requests!)
+  gateway:
+    name: edge
+    namespace: gateway-system
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile: { type: RuntimeDefault }
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }

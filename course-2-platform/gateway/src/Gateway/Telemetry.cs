@@ -18,6 +18,7 @@ public sealed class GatewayTelemetry : IDisposable
     private readonly Histogram<long> _tokens;
     private readonly Histogram<double> _duration;
     private readonly Counter<double> _cost;
+    private readonly Counter<long> _tokenCount;
     private readonly Counter<long> _requests;
     private readonly IOptionsMonitor<Dictionary<string, ModelPrice>> _prices;
 
@@ -30,8 +31,11 @@ public sealed class GatewayTelemetry : IDisposable
         _duration = _meter.CreateHistogram<double>("gen_ai.client.operation.duration", "s",
             "Duration of model calls in seconds.",
             advice: new InstrumentAdvice<double> { HistogramBucketBoundaries = [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120] });
-        _cost = _meter.CreateCounter<double>("gateway.llm.cost", "{USD}",
+        // Same names and units as the Course 1 gateway, so dashboards and alerts work with either.
+        _cost = _meter.CreateCounter<double>("gateway.cost", "USD",
             "Estimated model cost in US dollars, from the configured price table.");
+        _tokenCount = _meter.CreateCounter<long>("gateway.tokens", "{token}",
+            "Tokens processed by the gateway, by gen_ai.token.type.");
         _requests = _meter.CreateCounter<long>("gateway.llm.requests", "{request}",
             "Model calls, by outcome.");
     }
@@ -58,6 +62,8 @@ public sealed class GatewayTelemetry : IDisposable
         var output = tags; output.Add("gen_ai.token.type", "output");
         _tokens.Record(usage.PromptTokens, input);
         _tokens.Record(usage.CompletionTokens, output);
+        _tokenCount.Add(usage.PromptTokens, input);
+        _tokenCount.Add(usage.CompletionTokens, output);
 
         var cost = EstimateCost(model, usage);
         if (cost > 0) _cost.Add(cost, new TagList { { "gen_ai.request.model", model } });

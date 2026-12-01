@@ -123,9 +123,10 @@ app.MapGet("/", () => Results.Ok(new { service = "ai-gateway", version, endpoint
 
 // Liveness: "the process is alive". Never checks dependencies (a DB outage must not restart every pod).
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "ok" })); // alias used by the Course 1 gateway
 
 // Readiness: "send me traffic". Checks dependencies and shutdown state.
-app.MapGet("/readyz", async (IChatProvider chat, VectorStore store, IOptionsMonitor<ChaosOptions> chaosNow, CancellationToken ct) =>
+var readyHandler = async (IChatProvider chat, VectorStore store, IOptionsMonitor<ChaosOptions> chaosNow, CancellationToken ct) =>
 {
     var checks = new Dictionary<string, string>();
     if (readiness.Stopping) checks["shutdown"] = "draining";
@@ -135,7 +136,9 @@ app.MapGet("/readyz", async (IChatProvider chat, VectorStore store, IOptionsMoni
     return checks.Count == 0
         ? Results.Ok(new { status = "ready" })
         : Results.Json(new { status = "not_ready", problems = checks }, statusCode: StatusCodes.Status503ServiceUnavailable);
-});
+};
+app.MapGet("/readyz", readyHandler);
+app.MapGet("/health/ready", readyHandler); // alias used by the Course 1 gateway
 
 app.MapGet("/version", (IChatProvider chat) => Results.Ok(new { version, commit, provider = chat.Name, model = gatewayOptions.DefaultModel }));
 

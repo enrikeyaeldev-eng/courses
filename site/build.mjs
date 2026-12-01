@@ -218,7 +218,7 @@ function layout({ lang, site, title, body, courseId = null, jsonLd = "" }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(String(title).replace(/`/g, ""))} · ${esc(t.brand)}</title>
+<title>${esc(String(title).replace(/`/g, "")) === esc(t.brand) ? esc(t.brand) : `${esc(String(title).replace(/`/g, ""))} · ${esc(t.brand)}`}</title>
 <meta name="description" content="${esc(t.tagline)}">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="${assetUrl(site, "style.css")}">

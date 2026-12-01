@@ -9,7 +9,9 @@ El Curso 1 lo construye, el Curso 2 lo despliega y opera, el Curso 3 lo ataca y 
 
 Los tres cursos son un solo sitio, en inglés y español, hecho para leerse en el teléfono:
 
-**→ [un solo sitio, los tres cursos](site/)** — `cd site && npm ci && npm test`, despliega `site/` en Vercel.
+**→ [https://ai-gateway-courses.vercel.app](https://ai-gateway-courses.vercel.app)** — los tres cursos, en inglés y español, hecho para el teléfono.
+
+Se redespliega con cada push a `main`. El código está en [`site/`](site/); constrúyelo con `cd site && npm ci && npm test`.
 
 Ahí están las lecciones, los quizzes, las tarjetas, el glosario y las pistas de los labs.
 Los labs mismos corren en tu propia máquina.

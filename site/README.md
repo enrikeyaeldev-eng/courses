@@ -1,5 +1,7 @@
 # The reading site
 
+**Live: https://ai-gateway-courses.vercel.app** — redeploys on every push to `main`.
+
 One static site for **all three courses**, in English and Spanish, built to be read on a phone.
 It replaces the two separate per-course sites: one build command, one deployment, one set of
 navigation, quizzes, flashcards and glossary across the whole series.
@@ -16,8 +18,10 @@ npm run serve
 
 ## Deploying to Vercel
 
-Import the repository and set **Root Directory** to `site`. `vercel.json` already sets the
-install command, build command and output directory, so there is nothing else to configure.
+Already deployed as the Vercel project **`ai-gateway-courses`** (Root Directory `site`,
+production branch `main`). To set it up again elsewhere: import the repository and set
+**Root Directory** to `site`. `vercel.json` already sets the install command, build command and
+output directory, so there is nothing else to configure.
 No environment variables, no secrets, no paid services. Every push to `main` redeploys.
 
 ## What goes in, and what never does

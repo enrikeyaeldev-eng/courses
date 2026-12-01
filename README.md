@@ -9,7 +9,9 @@ Course 1 builds it, Course 2 deploys and operates it, Course 3 attacks and secur
 
 All three courses are one site, in English and Spanish, built to be read on a phone:
 
-**→ [one site, all three courses](site/)** — `cd site && npm ci && npm test`, deploy `site/` to Vercel.
+**→ [https://ai-gateway-courses.vercel.app](https://ai-gateway-courses.vercel.app)** — all three courses, English and Spanish, built for a phone.
+
+It redeploys on every push to `main`. The source is in [`site/`](site/); build it yourself with `cd site && npm ci && npm test`.
 
 Lessons, quizzes, flashcards, the glossary and lab hints are all there. The labs themselves run
 on your own machine.

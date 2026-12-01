@@ -88,6 +88,8 @@ Los módulos saltados igual te dan sus **flashcards**. Saltarte la práctica no 
 | M10 Operación | escribir PromQL para tasa de errores, p95 y costo, y hacer pruebas unitarias de una alerta? | 10.2 |
 | M11 Plataforma | construir un camino pavimentado que otro equipo use sin saber Kubernetes? | 11.1 |
 
+<a id="fast-schedule"></a>
+
 ## La ruta mínima y cuánto tarda
 
 Los labs ★ son la **ruta mínima: unas 63 horas**. A 12–18 horas por semana en sesiones de 2–3 horas, son **de 4 a 5½ semanas**. Los labs opcionales suman unas 14 horas, y el módulo de AWS (con costo) unas 7.5 horas (≈ US$1–2 si destruyes todo después de cada sesión).

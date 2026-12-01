@@ -88,6 +88,8 @@ Skipped modules still give you their **flashcards**. Skipping the practice must 
 | M10 Operate | write PromQL for error ratio, p95 and cost; unit-test an alert? | 10.2 |
 | M11 Platform | build a paved road that another team can use without knowing Kubernetes? | 11.1 |
 
+<a id="fast-schedule"></a>
+
 ## The minimum path and the time it takes
 
 ★ labs are the **minimum path: about 63 hours**. At 12–18 hours a week in 2–3-hour sessions, that is **4 to 5½ weeks**. Optional labs add about 14 hours, and the paid AWS module about 7.5 hours (≈ US$1–2 if you tear down after every session).

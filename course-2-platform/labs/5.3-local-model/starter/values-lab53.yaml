@@ -1,0 +1,10 @@
+# helm upgrade --install lab53 "$COURSE_ROOT/platform/charts/ai-gateway" -n lab-5-3 --create-namespace -f values-lab53.yaml
+image: { tag: 1.2.0 }
+route: { enabled: true, hostname: lab53.localhost, timeout: 300s }
+gateway:
+  provider: mock          # TODO 5: use the real model (provider ollama, default model qwen2.5:0.5b)
+ollama:
+  baseUrl: ""             # TODO 6: the in-cluster Ollama Service URL
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 256Mi }

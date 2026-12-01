@@ -269,3 +269,14 @@ gp_init() {
       && git add -A && git -c user.name=learner -c user.email=learner@example.com commit -qm "initial import" )
   fi
 }
+
+# capstone_init — repo with the gateway (or YOUR gateway: see CAPSTONE.md), the chart, and local CI variables:
+#   KUBE_CONFIG (file) and GATEWAY_API_KEY (generated once; on GitLab.com: a masked, protected variable)
+capstone_init() {
+  local ws="${1:-$WS}"
+  ci_repo_init "$ws"; ws_chart "$ws"; ci_kube_vars "$ws"
+  local key_file="$COURSE_ROOT/.course/capstone-api-key"
+  [ -s "$key_file" ] || { mkdir -p "$COURSE_ROOT/.course"; LC_ALL=C tr -dc 'a-f0-9' < /dev/urandom | head -c 32 > "$key_file"; }
+  printf 'GATEWAY_API_KEY: "%s"\n' "$(cat "$key_file")" >> "$ws/.gitlab-ci-local-variables.yml"
+}
+capstone_key() { cat "$COURSE_ROOT/.course/capstone-api-key" 2>/dev/null; }

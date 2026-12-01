@@ -63,6 +63,9 @@ autoscaling:
 service:
   port: 80
 
+tests:
+  chatPath: /v1/chat/completions  # the Course 1 gateway uses /v1/chat
+
 route:
   enabled: false
   hostname: ""                  # e.g. gateway.localhost

@@ -1,0 +1,13 @@
+# Capstone pipeline — see REQUIREMENTS.md. Variables available locally (.gitlab-ci-local-variables.yml):
+#   KUBE_CONFIG (type file), GATEWAY_API_KEY
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [test, build, scan, infra, deploy, verify]
+
+variables:
+  IMAGE: localhost:5001/capstone/ai-gateway
+
+# TODO: jobs unit-tests, build-image, scan-image, infra, deploy, smoke

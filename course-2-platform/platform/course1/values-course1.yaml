@@ -1,0 +1,37 @@
+# Helm values that run the Course 1 gateway with Course 2's chart.
+#   helm upgrade --install c1 platform/charts/ai-gateway -n course1 --create-namespace -f platform/course1/values-course1.yaml
+# Needs: the image (see Dockerfile here), an in-cluster Ollama with the models pulled (lab 5.3),
+# and a Secret "gateway-api-key" with key "api-key" in the namespace.
+image:
+  repository: localhost:5001/ai-gateway-c1
+  tag: 1.0.0
+
+# Course 1's contract (course-1-ai-engineering/CAPSTONE.md): /health/live, /health/ready, POST /v1/chat
+probes:
+  startup:   { enabled: true, path: /health/live,  periodSeconds: 2,  failureThreshold: 60 }
+  readiness: { enabled: true, path: /health/ready, periodSeconds: 5,  failureThreshold: 2 }
+  liveness:  { enabled: true, path: /health/live,  periodSeconds: 10, failureThreshold: 3 }
+tests:
+  chatPath: /v1/chat
+
+gateway:
+  apiKeySecret:
+    name: gateway-api-key   # used by `helm test`; Course 1 reads client keys from Gateway__Clients__* below
+
+resources:
+  requests: { cpu: 100m, memory: 192Mi }
+  limits: { memory: 512Mi }
+
+extraEnv:
+  # Providers: point all three at the in-cluster Ollama, with small models that fit a laptop
+  - { name: Gateway__Providers__local__Endpoint, value: "http://ollama.ollama.svc.cluster.local:11434" }
+  - { name: Gateway__Providers__local__Model, value: "qwen3:0.6b" }
+  - { name: Gateway__Providers__local-small__Endpoint, value: "http://ollama.ollama.svc.cluster.local:11434" }
+  - { name: Gateway__Providers__local-small__Model, value: "qwen3:0.6b" }
+  - { name: Gateway__Providers__local-embeddings__Endpoint, value: "http://ollama.ollama.svc.cluster.local:11434" }
+  # One API client whose key comes from the Secret (never from values files)
+  - { name: Gateway__Clients__0__Id, value: course2 }
+  - { name: Gateway__Clients__0__RequestsPerMinute, value: "600" }
+  - name: Gateway__Clients__0__ApiKey
+    valueFrom:
+      secretKeyRef: { name: gateway-api-key, key: api-key }

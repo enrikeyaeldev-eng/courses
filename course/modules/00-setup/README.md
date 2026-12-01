@@ -71,6 +71,7 @@ How every lab works:
 2. You open the files with `// TODO LAB NN.N` and replace the `throw new NotImplementedException(...)` (or the unsafe placeholder) with real code. The doc comment above each TODO is the spec.
 3. `dotnet run tools/lab.cs -- check NN.N` runs that step's tests in seconds, offline, with fake models. Green = done.
 4. Optional: `dotnet run tools/lab.cs -- live` runs your code against the real local model.
+5. Do the labs **in order**. Some later tests call the gateway end to end, so they also need the earlier labs (for example, Module 06's cache test sends a real `/v1/chat` request, which needs Lab 02).
 
 Run `dotnet run tools/lab.cs -- progress` now: everything is `todo`. That table is your progress bar.
 

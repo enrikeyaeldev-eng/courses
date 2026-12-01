@@ -71,6 +71,7 @@ Cómo funciona cada lab:
 2. Abres los archivos con `// TODO LAB NN.N` y reemplazas el `throw new NotImplementedException(...)` (o el marcador inseguro) con código real. El comentario de documentación encima de cada TODO es la especificación.
 3. `dotnet run tools/lab.cs -- check NN.N` corre las pruebas de ese paso en segundos, sin conexión, con modelos falsos. Verde = terminado.
 4. Opcional: `dotnet run tools/lab.cs -- live` corre tu código contra el modelo local real.
+5. Haz los labs **en orden**. Algunas pruebas posteriores llaman al gateway de punta a punta y necesitan también los labs anteriores (por ejemplo, la prueba de caché del Módulo 06 hace una petición real a `/v1/chat`, que necesita el Lab 02).
 
 Corre ahora `dotnet run tools/lab.cs -- progress`: todo aparece como `todo`. Esa tabla es tu barra de progreso.
 

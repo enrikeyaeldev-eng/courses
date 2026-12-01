@@ -1,0 +1,31 @@
+# Lab 5.2 — solution
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference
+  namespace: lab-5-2
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: inference }
+  template:
+    metadata:
+      labels: { app: inference }
+    spec:
+      nodeSelector:
+        course.platform/accelerator: fake-gpu
+      tolerations:
+      - key: course.platform/accelerator
+        operator: Equal
+        value: fake-gpu
+        effect: NoSchedule
+      containers:
+      - name: inference
+        image: localhost:5001/ai-gateway:1.0.0
+        env:
+        - { name: Gateway__Provider, value: mock }
+        resources:
+          requests: { cpu: 50m, memory: 64Mi }
+          limits:
+            memory: 256Mi
+            example.com/gpu: 1

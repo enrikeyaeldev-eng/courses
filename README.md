@@ -8,6 +8,8 @@ A self-paced, hands-on course for working C# developers. You build a production-
 
 **Minimum path:** ~53 h → **about 4 weeks** at 2–3 h on most weekdays, or ~10 weeks at 5–8 h/week. It ends in a working gateway. [Study plan](course/study-plan.md) · [Skip what you know](course/diagnostic.md)
 
+**Read it online (phone-friendly, English/Español toggle):** https://ai-gateway-course-1.vercel.app — redeploys automatically on every push to `main`.
+
 **Series:** Course 1 (this one) builds the gateway. Then choose **Course 2** (deploy and run it: Docker, Kubernetes, GitLab CI, Terraform on AWS) or **Course 3** (security specialization: attack and secure it). The contract between them is [CAPSTONE.md](CAPSTONE.md).
 
 ---

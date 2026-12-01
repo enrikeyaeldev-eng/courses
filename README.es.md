@@ -10,6 +10,8 @@ Un curso práctico y a tu ritmo para desarrolladores de C# en activo. Construyes
 
 **Ruta mínima:** ~53 h → **unas 4 semanas** a 2–3 h casi todos los días entre semana, o ~10 semanas a 5–8 h por semana. Termina con un gateway funcionando. [Plan de estudio](course/study-plan.es.md) · [Sáltate lo que ya sabes](course/diagnostic.es.md)
 
+**Léelo en línea (optimizado para celular, botón English/Español):** https://ai-gateway-course-1.vercel.app — se vuelve a publicar automáticamente con cada push a `main`.
+
 **Serie:** el Curso 1 (este) construye el gateway. Después eliges el **Curso 2** (desplegarlo y operarlo: Docker, Kubernetes, GitLab CI, Terraform en AWS) o el **Curso 3** (especialización en seguridad: atacarlo y asegurarlo). El contrato entre los cursos es [CAPSTONE.es.md](CAPSTONE.es.md).
 
 ---

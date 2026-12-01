@@ -11,3 +11,4 @@ TestResults/
 promptfoo-output*/
 *.log
 logs/
+site/dist/

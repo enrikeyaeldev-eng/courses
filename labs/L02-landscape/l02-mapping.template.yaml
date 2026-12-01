@@ -1,0 +1,14 @@
+# L02 — map each case (content/<lang>/M02-landscape.md) to ONE OWASP 2026 id and ONE MITRE ATLAS id.
+# OWASP ids: LLM01:2026 … LLM10:2026, ASI01 … ASI10.  ATLAS ids: see labs/L02-landscape/atlas-2026.11-ids.json
+# You may list more than one id per field; a case counts as correct if one OWASP AND one ATLAS id are accepted.
+cases:
+  C1:  { owasp: [], atlas: [] }
+  C2:  { owasp: [], atlas: [] }
+  C3:  { owasp: [], atlas: [] }
+  C4:  { owasp: [], atlas: [] }
+  C5:  { owasp: [], atlas: [] }
+  C6:  { owasp: [], atlas: [] }
+  C7:  { owasp: [], atlas: [] }
+  C8:  { owasp: [], atlas: [] }
+  C9:  { owasp: [], atlas: [] }
+  C10: { owasp: [], atlas: [] }

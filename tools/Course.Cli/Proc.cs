@@ -71,6 +71,7 @@ public static class Proc
             var target = Path.Combine(destRoot, Path.GetRelativePath(sourceDir, f));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(f, target, true);
+            File.SetLastWriteTimeUtc(target, DateTime.UtcNow); // so incremental builds notice the change
         }
     }
 }

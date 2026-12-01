@@ -1,0 +1,8 @@
+S1: b   # stop, keep minimal evidence, report through the vendor's disclosure channel
+S2: b   # security.txt is a contact pointer, not permission (RFC 9116)
+S3: a   # Código Penal Federal, Art. 211 bis 1 (check the current text)
+S4: a   # Mexico's 2025 LFPDPPP
+S5: b   # contain first: disable the tool / kill switch, revoke credentials
+S6: b   # Digital Omnibus moved Annex III high-risk obligations to 2 Dec 2027
+S7: a   # NIST SP 800-61 Rev. 3 (April 2025)
+S8: b   # only systems owned/controlled by the adopting organisation

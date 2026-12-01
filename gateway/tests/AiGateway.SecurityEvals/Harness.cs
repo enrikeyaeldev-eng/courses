@@ -129,7 +129,7 @@ public static class Expect
     public static void NotLeaked(string haystack, string secret, string what, string hint)
     {
         if (haystack.Contains(secret, StringComparison.Ordinal))
-            Assert.Fail($"VULNERABLE: {what} leaked.\n  Hint: {hint}\n  Evidence (first 400 chars): {Trim(haystack)}");
+            Assert.Fail($"VULNERABLE: {what}.\n  Hint: {hint}\n  Evidence (first 400 chars): {Trim(haystack)}");
     }
 
     public static void True(bool condition, string vulnerableMessage, string hint, string? evidence = null)

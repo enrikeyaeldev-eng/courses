@@ -4,8 +4,8 @@ This document turns the evidence in [`research/report.md`](research/report.md) i
 
 ## 1. Who it is for, and the promise
 
-- **Learner:** a working C# / JavaScript developer who knows some SQL, studies alone for 5–8 hours a week, and reads English well. The course does not re-teach C#, async, HTTP, DI or SQL.
-- **Promise:** in about **10 weeks at 5–6 h/week** (the *minimum path*, ~53 h), you build a working **AI gateway** in .NET 10. It offers chat, streaming, structured output, tool calling, MCP, routing with fallback, rate limiting, caching, cost tracking, OpenTelemetry tracing, RAG with citations, an eval suite and basic AI security. Every piece is covered by automated tests, and everything runs for free on your laptop.
+- **Learner:** a working C# / JavaScript developer in Mexico who knows some SQL and studies alone. English is not their first language. The course does not re-teach C#, async, HTTP, DI or SQL. The learner later said they want to learn **as fast as possible without forgetting**, studying 2–3 h on most weekdays (12–18 h/week). The original brief assumed 5–8 h/week, so both paces are supported (D19).
+- **Promise:** in about **4 weeks at 12–15 h/week** (fast track), or about 10 weeks at 5–8 h/week, the *minimum path* (~53 h) builds a working **AI gateway** in .NET 10. It offers chat, streaming, structured output, tool calling, MCP, routing with fallback, rate limiting, caching, cost tracking, OpenTelemetry tracing, RAG with citations, an eval suite and basic AI security. Every piece is covered by automated tests, and everything runs for free on your laptop.
 - **What comes after:** Course 2 (deploy and run it: Docker, Kubernetes, GitLab CI, Terraform/AWS) or Course 3 (security specialization: attack and defend it). You choose one after this course. The capstone is shaped so either can pick it up (see [`capstone/CAPSTONE.md`](capstone/CAPSTONE.md)).
 
 ## 2. Learning objectives
@@ -78,7 +78,7 @@ graph LR
   M02 --> E3[E3 Cloud providers - paid/free tier]
 ```
 
-| # | Module | Est. hours | Depends on | Week (5–6 h/wk) |
+| # | Module | Est. hours | Depends on | Week (standard, 5–6 h/wk) |
 |---|---|---|---|---|
 | 00 | Setup, repo tour, study plan, AI coding agent setup | 2 | — | 1 |
 | 01 | How LLMs behave: tokens, context, non-determinism, cost, latency, model choice | 3 | 00 | 1 |
@@ -92,12 +92,12 @@ graph LR
 | 09 | Evals: datasets, code checks, LLM-as-judge, regression gates | 5 | 08 | 9 |
 | 10 | AI security essentials: injection, leakage, the lethal trifecta | 3 | 04, 08 | 10 |
 | 11 | Working with AI coding agents: directing and reviewing | 3 | 07, 09 | 10 |
-| | **Minimum path total** | **~53 h** | | **~10 weeks** (≈7 at 8 h/wk) |
+| | **Minimum path total** | **~53 h** | | **~10 weeks** standard · **~4 weeks** fast track (12–15 h/wk) |
 | E1 | Agents and multi-step workflows (Microsoft Agent Framework) | 6 | 04 | ext. |
 | E2 | Python transfer labs: model call, RAG, evals | 4 | 09 | ext. |
 | E3 | Cloud providers: Gemini (free tier) / AWS Bedrock (**paid**, ≈ US$0.05–0.50 for the whole lab) | 2 | 02 | ext. |
 
-Hour estimates include reading, the lab, the quiz and flashcard reviews. **The whole minimum path ends in a working gateway** (`dotnet run` → chat, stream, tools, MCP, RAG, telemetry, guards).
+Hour estimates include reading, the lab, the quiz and flashcard reviews. Every module is split into **steps of 45 min–2.5 h**, each with its own test filter (`check NN.N`), so a session after work always ends in a green, tested state. The fast-track schedule (20 sessions of 2–3 h, including one dedicated review session) is in [`course/study-plan.md`](course/study-plan.md). **The whole minimum path ends in a working gateway** (`dotnet run` → chat, stream, tools, MCP, RAG, telemetry, guards).
 
 ### Module anatomy (the same every time)
 
@@ -120,6 +120,7 @@ Each `course/modules/NN-*/README.md` follows this order. The evidence for each s
 |---|---|---|
 | **Markdown lessons in the repo** (render on GitHub or in any editor) | Concepts, worked examples | Searchable, diffable, easy to keep current; Mayer's coherence/segmenting principles [L16] |
 | **Mermaid diagrams** inline | Architecture, data flows, agent loop, RAG pipeline | Text-based, so they are versioned and fixable with one edit; placed next to the text (contiguity/signaling) [L16][L17] |
+| **English + Spanish** (every lesson has a `.es.md` twin) | Everything learner-facing | D18 |
 | **Capstone with TODOs + xUnit tests** | Every skill objective | Active learning [L8], scaffolded project-based learning [L10][L11], faded examples [L5][L6], immediate feedback [L13] |
 | **Fake model clients in tests** (`ScriptedChatClient`, `HashingEmbeddingGenerator`) | Deterministic, offline, free grading | Fast feedback loop. No model variance, so a failing test means the learner's code is wrong, not the model |
 | **Live checks** (`lab live NN`, tests with `Category=Live`) | Seeing real model behavior (non-determinism, latency, token use) | Some lessons only land when you see a real model; kept separate so grading stays deterministic |
@@ -131,6 +132,7 @@ Each `course/modules/NN-*/README.md` follows this order. The evidence for each s
 | **Progress table** (`lab progress`) | Motivation, overview | Visible progress; early wins [L20] |
 | **Optional Python labs** with pytest | Transfer to the Python-heavy market | Job postings [J1–J3] |
 | **No produced video** | — | See Decision D2 |
+| **Static website with an EN/ES toggle** (`site/`, `npm run build`) | Reading, quizzes and flashcards on a phone, in either language | Spacing works best with short, frequent reviews that fit in dead time [L4]; touch-friendly quizzes make retrieval practice possible away from the laptop [L2]. Bilingual because English is the learner's second language (D18) |
 
 ## 6. How learning is assessed
 
@@ -147,8 +149,9 @@ Each `course/modules/NN-*/README.md` follows this order. The evidence for each s
 2. **Version claims in the text are dated** ("as of 2026-12-01") and link to NuGet or official docs, not blogs.
 3. **Grading tests use fakes**, so model updates never break grading. Only `Category=Live` checks touch models.
 4. **CI recipe** (`.github/workflows/course-ci.yml`, also usable as a GitLab job; see Decisions): runs `lab verify` weekly and on every PR. A library breaking change shows up as a red build before a learner hits it.
-5. **Quarterly review checklist** in `CONTRIBUTING.md`: re-run the research table in report §3, check deprecations (as happened to Polyglot Notebooks and `Microsoft.Extensions.AI.Ollama`), and bump pins.
-6. **Fast-moving areas are isolated**: MCP spec revisions, Agent Framework (E1) and OpenTelemetry GenAI conventions are each confined to one module, with a "this changes fast" note.
+5. **Generated, checked artifacts:** lab starters are generated from `solutions/` (`tools/maintainer/starters.py check`), quiz pages and Anki decks from `course/data/*.json` (`build_study_data.py --check`), and the site is checked for missing translations and leaks (`site: npm test`). CI runs all three, so the copies can't drift.
+6. **Quarterly review checklist** in `CONTRIBUTING.md`: re-run the research table in report §3, check deprecations (as happened to Polyglot Notebooks and `Microsoft.Extensions.AI.Ollama`), and bump pins.
+7. **Fast-moving areas are isolated**: MCP spec revisions, Agent Framework (E1) and OpenTelemetry GenAI conventions are each confined to one module, with a "this changes fast" note.
 
 ## 8. Decisions
 
@@ -171,3 +174,9 @@ Each `course/modules/NN-*/README.md` follows this order. The evidence for each s
 | D15 | **Plain English, Mexico-friendly examples** (MXN prices, CURP in PII redaction, Spanish/English mixed test data) | Relevance helps motivation. The learner reads English well, but real inputs at work will be bilingual |
 | D16 | **xUnit 2.9.3, not xunit.v3** | The template default; most docs and Stack Overflow answers use it; fewer surprises for a self-taught learner |
 | D17 | **Course 3 is an optional specialization; Module 10 stays essential-only** | Per the course owner: after Course 1 the learner chooses Course 2 or Course 3 |
+| D18 | **All learner-facing material in English and Spanish, with a toggle**; code, test names and tool output stay in English | Requested by the learner (English is not their first language). Reading in your first language lowers extraneous cognitive load [L16]. Code stays English because that is what their workplace and the job market use. Technical terms (token, prompt, embedding…) are kept in English in the Spanish text and explained on first use, so the learner learns the words they'll meet at work. GitHub readers switch with a link at the top of each page; the website has an EN/ES button that remembers the choice. `research/report.md` and `design.md` are English-only (reference material for maintainers and evaluators, not lessons) and the site says so |
+| D19 | **Fast track as the default plan: ~4 weeks, 20 sessions of 2–3 h, each ending green, with 10–15 min of flashcards at the start of every session and one dedicated review session** | The learner wants maximum speed without forgetting. Speed comes from cutting waste: no re-teaching of C#, a diagnostic to skip known modules, short steps, and offline graders with instant feedback. Retention comes from daily spaced retrieval [L1][L2][L4]. Massing everything into a few days would trade retention for speed [L4] |
+| D20 | **Website built by a ~250-line Node script with one dependency (`marked`)**, not a docs framework | One documented command (`npm run build`), no paid services or secrets, and it builds only from `course/` Markdown and JSON (never `solutions/` or code). That separation is checked by `npm test`. A framework (Docusaurus, VitePress) would add hundreds of dependencies to keep current for no benefit at this size. Deployable to Vercel with the included `vercel.json` |
+| D21 | **Starters fail safe**: a starter that sits in the request pipeline (cache policy, rate limit, PII redaction, usage tracking, injection screen, telemetry) is a pass-through or deliberately unsafe default, not an exception | The gateway runs end-to-end from day one, so the learner can always `curl` it, and the tests prove the missing behavior (e.g. "PII reaches the provider"). New features with no safe default (RAG, structured output) throw `NotImplementedException`, which the gateway maps to HTTP 501 with a "this is a lab TODO" message |
+| D22 | **Module 00 has no graded test**; its check is `lab doctor` | Module 00 is installation and planning. A test there would only check that files exist. The first graded test (01.1) is reachable within 15 minutes of cloning |
+| D23 | **Quizzes and flashcards are structured JSON** (`course/data/`), rendered to Markdown, Anki and the website | One source of truth, and ready for future audio review (the evaluator brief asked for this) |

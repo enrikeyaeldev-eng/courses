@@ -124,7 +124,7 @@ Versions below were read straight from the NuGet v3 API (`api.nuget.org/v3-flatc
 - Evals and agents/tool use must be in the **core path**, not extras.
 - Observability and cost must be core too. Our gateway modules cover them, and they are what separates a production engineer from a demo builder.
 - Python appears in most postings. → Optional Python versions of three labs (model call, RAG, evals) so the concepts transfer (requested by the course owner; matches J1–J3).
-- Security: OWASP's LLM Top 10 for 2025 ranks prompt injection #1 and sensitive information disclosure #2 [S1]. Indirect prompt injection is well documented [S2]. Willison's "lethal trifecta" gives a simple design rule: an agent with private data + untrusted content + external communication is exploitable, and the fix is to remove one of the three [S3]. → Module 10 covers these essentials. Course 3 goes deep.
+- Security: the OWASP Top 10 for LLM Applications **2026 edition** (published August 4, 2026; found during the build, after the first draft of this report used the 2025 edition) keeps prompt injection #1 and sensitive information disclosure #2. It moves excessive agency up to #3, drops improper output handling to #10, and renames system prompt leakage "hidden context exposure" [S1][S5]. These details come from secondary sources; the official text is at genai.owasp.org. The separate **OWASP Top 10 for Agentic Applications** (December 9, 2025) ranks **ASI01 Agent Goal Hijack** first [S6]. Indirect prompt injection is well documented [S2]. Willison's "lethal trifecta" gives a simple design rule: an agent with private data + untrusted content + external communication is exploitable, and the fix is to remove one of the three [S3]. → Module 10 covers these essentials. Course 3 goes deep.
 
 ---
 
@@ -151,7 +151,7 @@ Versions below were read straight from the NuGet v3 API (`api.nuget.org/v3-flatc
 5. **P5 — Interleave decisions, not syntax.** Mixed "which technique fits?" scenarios (prompting vs. structured output vs. tools vs. RAG vs. agent) appear in quizzes from Module 5 on [L7].
 6. **P6 — Predict first.** Short "predict, then run" prompts before key experiments (tokens, temperature, cache hits). This is a light dose of productive failure [L9].
 7. **P7 — Text, diagrams and code over video.** Mermaid diagrams sit next to the text they explain. No required video [L16][L19].
-8. **P8 — Plan for dropout.** First working lab in under 15 minutes. A minimum path of about 9 weeks. A weekly "when/where" plan [L15]. `lab progress` shows a visible progress table [L20].
+8. **P8 — Plan for dropout, and for speed.** First working lab in under 15 minutes. A minimum path of ~53 h: about 4 weeks for a learner studying 2–3 h on most weekdays (the learner's stated pace), ~10 weeks at 5–8 h/week. A weekly "when/where" plan [L15]. `lab progress` shows a visible progress table [L20].
 9. **P9 — Zero cost by default.** Ollama locally, fakes in tests. Any paid step is labelled with a cost estimate.
 10. **P10 — Built to stay current.** Versions are pinned in one place (`Directory.Packages.props`). An automated "freshness" check lists outdated packages. The course text cites the docs, not blog posts.
 11. **P11 — Market-aligned.** Evals, agents/tools, RAG, observability and security are core. Python transfer labs are optional [J1–J5].
@@ -224,4 +224,6 @@ Versions below were read straight from the NuGet v3 API (`api.nuget.org/v3-flatc
 - [S1] OWASP Top 10 for LLM Applications 2025 (coverage): https://www.hackerone.com/blog/owasp-top-10-llms-2025-how-genai-risks-are-evolving ; project: https://genai.owasp.org/
 - [S2] Greshake et al. (2023). *Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection.* AISec '23. https://arxiv.org/abs/2302.12173
 - [S3] Willison, *The lethal trifecta for AI agents* (Jun 16 2025): https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+- [S5] OWASP Top 10 for LLM Applications 2026 (secondary coverage; official project page genai.owasp.org): https://aembit.io/blog/the-owasp-top-10-for-llm-applications-2026-what-changed-and-why-it-matters/ ; https://cycode.com/blog/owasp-top-10-llm-applications/
+- [S6] OWASP Top 10 for Agentic Applications (Dec 9, 2025): https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/
 - [S4] Zheng et al. (2023). *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.* NeurIPS. https://arxiv.org/abs/2306.05685

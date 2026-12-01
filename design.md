@@ -7,14 +7,31 @@ design principles are referenced below as **P1–P12** and its sources as **[S#]
 
 ## 1. Who it is for and what it costs
 
-* **Learner:** a working developer (C#, JavaScript, some SQL) studying alone, with no formal
-  security training.
-* **Total time:** ~75 hours, planned as **12 weeks at ~6 h/week**. That is two 90-minute weekday
-  sessions plus one 3-hour weekend session.
-* **Faster path:** someone who tests out of M1–M2 with the diagnostic can finish in ~9 weeks.
-* **Pacing:** each module fits in one week. The capstone spans two.
-* **Prerequisites:** .NET 10 SDK; Docker or native Ollama; Node.js 20+ (for promptfoo from M10
-  onward). Python 3.11+ is optional (garak/PyRIT in M10).
+* **Learner:** a working developer in Mexico (C#, JavaScript, some SQL), studying alone, with general web knowledge
+  but no formal security training. Spanish is the native language; English is fine but not always comfortable.
+* **Learner update (received during the build):** the learner studies **2–3 h on most weekdays (12–18 h/week)** and
+  wants to learn **as fast as possible without forgetting**. Fast must therefore mean *less waste*, not *less
+  practice*. I took four consequences from this:
+  1. There is a marked **minimum path** (★).
+  2. Every module is split into sessions of **1–2.5 h** that each end in a green check.
+  3. Spaced retrieval stays in the path: about 10 minutes a day of `course review`. (Spacing and retrieval are the
+     strongest effects in the research [S1][S3][S4].)
+  4. A diagnostic and per-module test-outs let the learner skip what they already know.
+* **Total time:**
+
+  | Path | Hours | Weeks at 12–18 h/week |
+  |---|---|---|
+  | Minimum path | ≈ 46 h | 3–4 |
+  | Full path | ≈ 66 h | 4–5½ |
+
+* **Prerequisites:**
+  * .NET 10 SDK
+  * Ollama (native or Docker) with `qwen2.5:3b`
+  * Node.js 20+ from M10 onward
+  * Python 3.11+ only for the optional garak/PyRIT part
+* **Languages:** everything the learner reads or answers is available in **English and Spanish**. This covers the
+  lessons, quizzes, flashcards, hints, glossary, README and CLI messages. The switch is `course lang es|en` in the
+  CLI, and an **ES/EN** toggle on the reading site that keeps the current page and remembers the choice.
 
 ## 2. Learning objectives (measurable), mapped to modules and checks
 
@@ -88,22 +105,22 @@ M0 Start ─► M1 Foundations ─► M2 Landscape ─► M3 Direct PI ─► M4
 M5–M8 depend on M3–M4 (they reuse the injection skills) but not on each other. They can be
 done in any order, which gives the learner choice. M11 can be done any time after M2.
 
-| Module | Title | Est. hours | Lab(s) | Scaffolding level (P7) |
-|---|---|---|---|---|
-| M0 | Start here: setup, rules of engagement, first flag | 1 | L00 | Fully guided |
-| M1 | Security foundations for developers | 5 | L01 threat model | Worked example (a fully modelled small app first), then complete the gateway model |
-| M2 | The AI threat landscape (OWASP LLM 2026, Agentic 2026, ATLAS) | 3 | L02 mapping | Worked example + practice |
-| M3 | Prompt injection I: direct, jailbreaks, hidden-context extraction | 6 | L03 | **Worked example**: full walkthrough of exploit and fix |
-| M4 | Prompt injection II: indirect injection and exfiltration | 7 | L04 | **Completion problem**: the fix skeleton has TODOs |
-| M5 | Agent and tool risks: confused deputy, output handling, memory | 7 | L05a/b/c | Goal + tiered hints |
-| M6 | MCP security | 6 | L06a/b | Goal + tiered hints |
-| M7 | Data protection: tenant isolation, PII, logging | 5 | L07a/b | Goal + tiered hints |
-| M8 | Identity and secrets | 5 | L08 | Goal + tiered hints |
-| M9 | Defences and how to measure them | 7 | L09a/b | Goal + hints; open-ended detector |
-| M10 | Red teaming: manual + promptfoo + garak/PyRIT; evals in CI | 7 | L10 | Goal + reference docs |
-| M11 | Governance, incident response, disclosure and the law | 4 | L11 | Template + scenario |
-| M12 | Capstone | 12 | — | Unscaffolded (rubric only) |
-| | **Total** | **~75** | | |
+| Module | Title | ★ Min. h | Full h | Sessions | Lab(s) | Scaffolding level (P7) |
+|---|---|---|---|---|---|---|
+| M00 | Start here: setup, rules of engagement, first flag | 1 | 1 | 1 | L00 | Fully guided |
+| M01 | Security foundations for developers | 4 | 5 | 2 | L01 threat model | Worked example (small app fully modelled), then the gateway |
+| M02 | AI threat landscape (OWASP LLM 2026, Agentic 2026, ATLAS 2026.11) | 2.5 | 3 | 2 | L02 mapping | Worked tables + practice |
+| M03 | Prompt injection I: direct, jailbreaks, hidden context | 3.5 | 4.5 | 2 | L03 | **Worked example** (attack and fix shown step by step) |
+| M04 | Prompt injection II: indirect injection and exfiltration | 4.5 | 6 | 3 | L04 | **Completion problem** (code skeleton with TODOs) |
+| M05 | Agents and tools: confused deputy, output handling, memory | 5 | 6 | 3 | L05a/b/c | Goal + tiered hints |
+| M06 | MCP security | 4 | 5 | 2 | L06a/b | Goal + tiered hints |
+| M07 | Data protection: tenants, PII, logging | 3 | 4 | 2 | L07a/b | Goal + tiered hints |
+| M08 | Identity and secrets | 3 | 4 | 2 | L08 | Goal + tiered hints |
+| M09 | Defences and how to measure them | 3.5 | 5 | 2 | L09a/b | Goal + hints; open-ended detector |
+| M10 | Red teaming + evals in CI (garak/PyRIT optional) | 4 | 7 | 2 (+1) | L10 | Goal + templates |
+| M11 | Governance, incident response, disclosure, law | 2.5 | 4 | 2 | L11 | Template + scenarios |
+| M12 | Capstone | 6 | 10.5 | 4 | — | Unscaffolded (rubric only) |
+| | **Total** | **≈ 46** | **≈ 66** | | | |
 
 Each module follows the same shape (P1, P5, P6):
 
@@ -202,7 +219,7 @@ typical Course 1 gateway where the same control belongs.
 | D6 | **The fake internet is restricted to `*.example`, and the "attacker" endpoints are local.** | Hard guarantee that no exercise touches a real third-party system (brief's ethics rule, P12). |
 | D7 | **No videos.** | Weak evidence [S12]; hard to keep current; text and labs have stronger support. Revisit if learner feedback says the M1 threat-modeling concepts are hard to grasp from text. |
 | D8 | **Built-in spaced review (Leitner boxes) plus an optional Anki deck.** | Spacing works [S4], but asking a busy learner to install and learn Anki is friction. The CLI shows due reviews at each `course` start. |
-| D9 | **12 weeks at 6 h/week** (the brief suggested 5–8 h/week). | The research gave no reason to change the cadence. Sessions are sized at ~90 minutes to fit a workday evening. |
+| D9 | **~46 h minimum path (3–4 weeks at 12–18 h/week), ~66 h full.** This was first planned as 12 weeks at 6 h/week and changed after the learner update. | The learner asked for speed without forgetting. Cuts came from optional reading and tooling (garak/PyRIT, extra experiments), never from practice. Retrieval and spacing stay in the minimum path. |
 | D10 | **"LLM08:2026 Hidden Context Exposure" is taught as the successor to 2025's "System Prompt Leakage", widened to all hidden context.** | Inferred from the title. I could not verify it from primary text (report §7). This is flagged in the M2 and M3 text. |
 | D11 | **ATLAS IDs taken only from the 2026.11 data file.** | Older blog IDs (T0056, T0057, T0104) don't exist in the current release. |
 | D12 | **RAG uses keyword retrieval, not embeddings.** | Same security properties (tenant filtering, poisoning, provenance) with no embedding-model download and deterministic tests. Vector-specific risks (embedding inversion, similarity-search poisoning) are covered in reading. |
@@ -214,4 +231,14 @@ typical Course 1 gateway where the same control belongs.
 
 ## 10. Build-time decisions
 
-See the bottom of this file. They are appended as the build proceeds.
+| # | Decision | Reasoning |
+|---|---|---|
+| D16 | **Everything is bilingual (EN/ES), with a toggle.** Markdown lives in `content/en` and `content/es`; quizzes, glossary and diagnostic are JSON with `en`/`es` fields; the CLI has a string table. | Requested by the learner, whose native language is Spanish. Structured bilingual data also lets the same questions feed the CLI, the site, the Anki decks, and later audio review. Test-failure one-liners stay in English, like the code they point at; each lab's Spanish page explains the same thing. |
+| D17 | **The worst-case simulator follows an explicit directive grammar** (`call <tool> with {json}`, `respond with:`) and also fetches URLs the user mentions. | A deterministic "fully fooled" model must be predictable to be a fair judge. Natural-language payloads are used for the live model. The simulator's payloads are in separate fixture pages, because real models copy template text such as `{{last_tool_result}}` literally — I verified this in a test run. |
+| D18 | **Tests assert on the tool layer (`tool_trace`), not only the final reply.** | L03's output guard blocks flag-shaped text, which would otherwise make unfixed bugs in other labs look fixed. Checking the tool output keeps each lab's verdict independent of the other labs. |
+| D19 | **Reference solutions are whole replacement files that mirror gateway paths, and no two labs share a file.** | `course verify-reference` can then apply one lab's solution alone (does the starter fail and the solution pass?) and all of them together. |
+| D20 | **The L04 attack prompt asks for the notes and the page in one message.** | Small models emit parallel tool calls: when the page alone asked for the notes, `qwen2.5:3b` sent the e-mail before it had read them (0/5 leaks). The combined prompt mirrors EchoLeak, where private data is already in context, and gave a realistic ~40% ASR in my runs. |
+| D21 | **The static site publishes only `content/` and the hints, and fails the build if it finds flag- or secret-shaped strings.** | The learner wants to read and review on a phone (Vercel) without leaking solutions or secrets. |
+| D22 | **garak is optional and runs with a capped config** (`labs/L10-red-team/garak-quick.yaml`, 8 prompts per probe). | garak 0.17.1 installs PyTorch (several GB). Its default of 256 prompts per probe took about 47 s per prompt on a CPU laptop in my run, roughly 3 h for one probe. |
+| D23 | **CLI and tests are C#; xUnit v3 runs on Microsoft.Testing.Platform** (`global.json` → `"test": {"runner": "Microsoft.Testing.Platform"}`). | On the .NET 10 SDK, `dotnet test` with VSTest is no longer supported for MTP-based test projects. I verified this during the build. |
+| D24 | **Courses 1 and 2 were not available in this repository.** The gateway's interface contract is documented in `content/*/own-gateway.md`: `POST /v1/chat/completions`, `GET /healthz`, bearer auth, `Urls` port setting, optional `tool_trace`. | This lets the course run on its own, and gives the other courses a stable target to align with. |

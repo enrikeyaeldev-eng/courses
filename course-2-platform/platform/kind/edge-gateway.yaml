@@ -1,0 +1,21 @@
+# The shared "edge" Gateway: one entry point for the whole cluster, owned by the platform team.
+# Application teams attach HTTPRoutes to it from their own namespaces (allowedRoutes: All).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway-system
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: edge
+  namespace: gateway-system
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8000            # Traefik's "web" entry point (NodePort 30080 → localhost:8088)
+      allowedRoutes:
+        namespaces:
+          from: All

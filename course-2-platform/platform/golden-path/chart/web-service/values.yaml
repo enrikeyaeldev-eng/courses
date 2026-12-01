@@ -1,0 +1,15 @@
+image:
+  repository: ""
+  tag: ""
+replicaCount: 2
+containerPort: 8080
+probePath: /
+resources:
+  requests: { cpu: 25m, memory: 32Mi }
+  limits: { memory: 128Mi }
+route:
+  hostname: ""
+  timeout: 60s
+  gateway: { name: edge, namespace: gateway-system }
+podDisruptionBudget:
+  minAvailable: 1

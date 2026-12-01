@@ -258,3 +258,14 @@ tempo_get() {
   kill $pid 2>/dev/null; wait $pid 2>/dev/null
   printf '%s' "$r"
 }
+
+# gp_init — lab 11.1 workspace: a Git repo with the platform's golden path in it (CI includes need it in-repo)
+gp_init() {
+  local ws="${1:-$WS}"
+  mkdir -p "$ws/platform"; [ -d "$ws/platform/golden-path" ] || cp -R "$COURSE_ROOT/platform/golden-path" "$ws/platform/"
+  if [ ! -d "$ws/.git" ]; then
+    ( cd "$ws" && git init -q -b main && git remote add origin https://gitlab.example.com/learner/platform-services.git \
+      && printf '.gitlab-ci-local/\n.gitlab-ci-local-*\n.terraform/\n*.tfstate*\n' > .gitignore \
+      && git add -A && git -c user.name=learner -c user.email=learner@example.com commit -qm "initial import" )
+  fi
+}

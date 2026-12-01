@@ -1,0 +1,62 @@
+{{- if not .Values.image.repository }}{{ fail "image.repository is required" }}{{ end }}
+{{- if not .Values.image.tag }}{{ fail "image.tag is required" }}{{ end }}
+{{- $labels := dict "app.kubernetes.io/name" .Release.Name "app.kubernetes.io/managed-by" .Release.Service "course.platform/golden-path" "web-service" }}
+{{- $selector := dict "app.kubernetes.io/name" .Release.Name }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- toYaml $labels | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector:
+    matchLabels: {{- toYaml $selector | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- toYaml $labels | nindent 8 }}
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports: [{ name: http, containerPort: {{ .Values.containerPort }} }]
+          readinessProbe: { httpGet: { path: {{ .Values.probePath }}, port: http }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: {{ .Values.probePath }}, port: http }, periodSeconds: 10 }
+          lifecycle: { preStop: { sleep: { seconds: 5 } } }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- toYaml $labels | nindent 4 }}
+spec:
+  selector: {{- toYaml $selector | nindent 4 }}
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels: {{- toYaml $selector | nindent 6 }}
+{{- if .Values.route.hostname }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  parentRefs: [{ name: {{ .Values.route.gateway.name }}, namespace: {{ .Values.route.gateway.namespace }} }]
+  hostnames: [{{ .Values.route.hostname | quote }}]
+  rules:
+    - backendRefs: [{ name: {{ .Release.Name }}, port: 80 }]
+      timeouts: { request: {{ .Values.route.timeout }} }
+{{- end }}

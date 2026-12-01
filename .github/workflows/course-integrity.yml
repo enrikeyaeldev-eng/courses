@@ -1,0 +1,26 @@
+# Maintainer CI for the course itself: proves every lab check FAILS on the vulnerable starter and PASSES with the
+# reference solution. Skipped in forks (learners use labs/L10-red-team/workflow.template.yml instead).
+name: course-integrity
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-reference:
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify starter fails / solution passes for every lab
+        run: ./course verify-reference
+      - name: Build the reading site
+        run: cd site && npm ci && npm run build

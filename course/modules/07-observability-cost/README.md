@@ -1,5 +1,7 @@
 # Module 07 — Observability, cost tracking and secrets
 
+**English** · [Español](README.es.md)
+
 **Time:** ~4 h (two sessions) · **Steps:** 07.1 usage and cost tracking (≈2 h) · 07.2 telemetry privacy and secret redaction (≈1.5 h)
 
 ## Warm-up
@@ -68,6 +70,12 @@ Then `curl -s localhost:5080/v1/usage -H "Authorization: Bearer dev-key-change-m
 ## Agent drill 07
 
 Ask your agent to *"add a daily cost report endpoint"*. Review it specifically for: data scoping (can client A see client B?), whether it logs prompt text, and whether cost uses `decimal`. Discard afterwards.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m07` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

@@ -1,5 +1,7 @@
 # Module 11 — Working with AI coding agents: directing and reviewing
 
+**English** · [Español](README.es.md)
+
 **Time:** ~3 h (one or two sessions) · **Steps:** 11.1 a review checklist in AGENTS.md (≈45 min) · 11.2 review kata: catch the agent's bugs (≈2 h)
 
 ## Warm-up
@@ -77,6 +79,12 @@ Pick a real improvement to *your* gateway, for example: token-per-minute limits,
 2. Ask for a plan, and review the plan.
 3. Let it implement. Review with your checklist. Run `lab progress` and the live evals.
 4. Write 3 lines in your notes: what it got right, what it got wrong, what you'd specify differently next time.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m11` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

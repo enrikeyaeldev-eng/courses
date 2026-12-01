@@ -1,5 +1,7 @@
 # Module 10 — AI security essentials
 
+**English** · [Español](README.es.md)
+
 **Time:** ~3 h (one or two sessions) · **Steps:** 10.1 PII redaction (≈1.5 h) · 10.2 injection screen (≈45 min) · 10.3 lethal-trifecta check (≈45 min)
 
 > This module covers only the essentials every AI engineer needs. **Course 3** (an optional specialization) attacks this gateway properly: red-teaming, agent and MCP security, authorization.
@@ -72,6 +74,12 @@ Then add `"fetch_url"` to the dev client's `AllowedTools` in `appsettings.Develo
 ## Agent drill 10
 
 Ask your coding agent to *"add a tool that reads a URL and emails a summary to the user"*. Run the gateway with that tool allowed. Did the agent notice it created a trifecta? Did the startup check catch it? Coding agents are themselves agents with private data (your repo), untrusted content (web pages, issues) and external communication (git push, HTTP). That's why AGENTS.md has Boundaries, and why you review before you push.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m10` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

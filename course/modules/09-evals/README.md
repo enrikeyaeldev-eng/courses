@@ -1,5 +1,7 @@
 # Module 09 — Evals: measuring whether outputs are good
 
+**English** · [Español](README.es.md)
+
 **Time:** ~5 h (two sessions) · **Steps:** 09.1 code-based evaluators (≈1.5 h) · 09.2 LLM-as-judge (≈1.5 h) · 09.3 runner and regression gate (≈1 h) · live run (≈1 h)
 
 ## Warm-up
@@ -75,6 +77,12 @@ Read every FAIL. Is it the model, your prompt, your retrieval, or a bad test cas
 ## Agent drill 09
 
 Go back to Module 03's drill: give your agent the triage prompt to "improve". Now *measure* both prompts with the triage suite (run each twice: results vary). Keep the better one only if the difference is bigger than the run-to-run noise.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m09` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

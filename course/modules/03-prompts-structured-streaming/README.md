@@ -1,5 +1,7 @@
 # Module 03 — Prompt design, structured output and streaming
 
+**English** · [Español](README.es.md)
+
 **Time:** ~6 h (three sessions) · **Steps:** 03.1 prompt templates (≈1 h) · 03.2 structured extraction with repair (≈2.5 h) · 03.3 SSE streaming (≈1.5 h)
 
 ## Warm-up
@@ -88,6 +90,12 @@ When this course was built, the triage call above returned a correct category an
 ## Agent drill 03
 
 Give your agent the triage prompt and ask it to *"improve this prompt"*. Before accepting its version, write down how you would know it is better. (You can't yet. You need the eval suite from Module 09. Come back then and measure both.)
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m03` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

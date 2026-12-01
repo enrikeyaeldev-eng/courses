@@ -1,5 +1,7 @@
 # Module 02 — Calling models behind `IChatClient`
 
+**English** · [Español](README.es.md)
+
 **Time:** ~5 h (two or three sessions) · **Steps:** 02.1 provider factory (≈1.5 h) · 02.2 model router (≈1 h) · 02.3 chat endpoint mapping (≈1.5 h)
 
 ## Warm-up
@@ -112,6 +114,12 @@ curl -s localhost:5080/v1/chat -H "Authorization: Bearer dev-key-change-me" -H "
 Ask your agent to *"add support for a provider type `azure-openai` to ChatClientFactory"*. Don't merge it. Review it: did it add a package version to a `.csproj` instead of `Directory.Packages.props` (against AGENTS.md)? Did it put a key in a config file? Did it write a test? Throw the change away afterwards (`git restore .`).
 
 *Predict-first answer:* one file (`ChatClientFactory`) plus configuration. Endpoints, middleware and tests don't change.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m02` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

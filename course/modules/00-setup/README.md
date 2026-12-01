@@ -1,5 +1,7 @@
 # Module 00 — Setup, repo tour and study plan
 
+**English** · [Español](README.es.md)
+
 **Time:** ~2 h (one session) · **You finish with:** the toolchain working, a first model call from C#, a study plan, and an AI coding agent that knows the repo.
 
 ## Why it matters
@@ -78,7 +80,7 @@ Open [`course/study-plan.md`](../../study-plan.md). Pick the fast track (2–3 h
 
 If-then plans like these roughly double the follow-through of a simple intention (d = 0.65 across 94 studies; [research L15](../../../research/report.md#11-findings-ranked-by-strength-of-evidence)).
 
-Set up spaced review: install [Anki](https://apps.ankiweb.net/) (free on desktop and Android), turn on **FSRS** in the deck options, and import `course/flashcards/deck.tsv` (File → Import, separator Tab, field 3 → Tags). Each module tells you which tag to unsuspend. Or use the flashcards page of the course website.
+Set up spaced review: install [Anki](https://apps.ankiweb.net/) (free on desktop and Android), turn on **FSRS** in the deck options, and import `course/flashcards/deck.tsv` (or `deck.es.tsv` for Spanish) with File → Import. Then open Browse, select all the new cards, and **Suspend** them. At the end of each module, unsuspend that module's cards (search `tag:m01`, `tag:m02`, …), so you only review what you've learned. Or use the flashcards page of the course website.
 
 ## 5. Point your AI coding agent at the repo (≈ 10 min)
 

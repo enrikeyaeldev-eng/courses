@@ -1,5 +1,7 @@
 # Module 04 — Tool calling and the agent loop
 
+**English** · [Español](README.es.md)
+
 **Time:** ~4 h (two sessions) · **Steps:** 04.1 tool allowlist (≈45 min) · 04.2 the loop by hand (≈2.5 h)
 
 ## Warm-up
@@ -78,6 +80,12 @@ Compare `usage.inputTokens` with a call without `useTools`.
 ## Agent drill 04
 
 Ask your agent: *"Add a tool `get_exchange_rate_date` that returns the date of the demo rates."* Review: did it write a `[Description]` a model can use? Did it register the tool in `BuiltInTools.All()`? Did it think about the allowlist in `appsettings.Development.json`? Should it have one? Discard the change afterwards.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m04` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

@@ -1,612 +1,1246 @@
 [
  {
+  "id": "q00-00",
   "module": "00",
   "type": "recall",
-  "question": "Which command checks that your setup (SDK, Ollama, models) works?",
-  "answer": "dotnet run tools/lab.cs -- doctor"
+  "en": {
+   "question": "Which command checks that your setup (SDK, Ollama, models) works?",
+   "answer": "dotnet run tools/lab.cs -- doctor"
+  },
+  "es": {
+   "question": "¿Qué comando verifica que tu entorno (SDK, Ollama, modelos) funciona?",
+   "answer": "dotnet run tools/lab.cs -- doctor"
+  }
  },
  {
+  "id": "q00-01",
   "module": "00",
   "type": "recall",
-  "question": "How do you know a lab step is done?",
-  "answer": "`dotnet run tools/lab.cs -- check NN.N` is green (all its tests pass)."
+  "en": {
+   "question": "How do you know a lab step is done?",
+   "answer": "`dotnet run tools/lab.cs -- check NN.N` is green (all its tests pass)."
+  },
+  "es": {
+   "question": "¿Cómo sabes que terminaste un paso de laboratorio?",
+   "answer": "`dotnet run tools/lab.cs -- check NN.N` sale en verde (pasan todas sus pruebas)."
+  }
  },
  {
+  "id": "q00-02",
   "module": "00",
   "type": "mcq",
-  "question": "Why does the course ask you to write lab code yourself instead of letting a coding agent do it?",
-  "options": [
-   "Agents can't write C#",
-   "Generating the solution yourself is what builds the skill; agents are practised separately with review as the graded skill",
-   "The tests detect agent-written code"
-  ],
   "answer": 1,
-  "explanation": "Retrieval and generation build durable skill; accepting code builds recognition only."
+  "en": {
+   "question": "Why does the course ask you to write lab code yourself instead of letting a coding agent do it?",
+   "options": [
+    "Agents can't write C#",
+    "Generating the solution yourself is what builds the skill; agents are practised separately with review as the graded skill",
+    "The tests detect agent-written code"
+   ],
+   "explanation": "Retrieval and generation build durable skill; accepting code builds recognition only."
+  },
+  "es": {
+   "question": "¿Por qué el curso te pide escribir tú el código de los labs en lugar de dejar que lo haga un agente?",
+   "options": [
+    "Los agentes no saben escribir C#",
+    "Generar la solución tú mismo es lo que construye la habilidad; con los agentes practicas aparte, y lo que se evalúa es la revisión",
+    "Las pruebas detectan código escrito por agentes"
+   ],
+   "explanation": "Recuperar y generar construye habilidad duradera; aceptar código solo construye reconocimiento."
+  }
  },
  {
+  "id": "q01-03",
   "module": "01",
   "type": "recall",
-  "question": "Rule of thumb: about how many characters per token in English?",
-  "answer": "About 4 (more tokens per character for Spanish, code and emoji)."
+  "en": {
+   "question": "Rule of thumb: about how many characters per token in English?",
+   "answer": "About 4 (more tokens per character for Spanish, code and emoji)."
+  },
+  "es": {
+   "question": "Regla práctica: ¿cuántos caracteres por token, aproximadamente, en inglés?",
+   "answer": "Unos 4 (más tokens por carácter en español, código y emoji)."
+  }
  },
  {
+  "id": "q01-04",
   "module": "01",
   "type": "mcq",
-  "question": "A chat bot 'forgets' the start of a long conversation. Most likely cause?",
-  "options": [
-   "The model's memory was reset",
-   "The history no longer fits in the context window and old turns were dropped",
-   "Temperature is too high"
-  ],
   "answer": 1,
-  "explanation": "Models only see what is sent in the current request."
+  "en": {
+   "question": "A chat bot 'forgets' the start of a long conversation. Most likely cause?",
+   "options": [
+    "The model's memory was reset",
+    "The history no longer fits in the context window and old turns were dropped",
+    "Temperature is too high"
+   ],
+   "explanation": "Models only see what is sent in the current request."
+  },
+  "es": {
+   "question": "Un chatbot \"olvida\" el inicio de una conversación larga. ¿Causa más probable?",
+   "options": [
+    "Se reinició la memoria del modelo",
+    "El historial ya no cabe en la ventana de contexto y se descartaron los turnos viejos",
+    "La temperatura es muy alta"
+   ],
+   "explanation": "El modelo solo ve lo que se envía en la petición actual."
+  }
  },
  {
+  "id": "q01-05",
   "module": "01",
   "type": "mcq",
-  "question": "You send the same prompt 5 times at temperature 0. What should you expect?",
-  "options": [
-   "Always identical output",
-   "Usually similar, but not guaranteed identical",
-   "Five different answers"
-  ],
   "answer": 1,
-  "explanation": "Batching, hardware non-determinism and silent model updates can change outputs even at temperature 0."
+  "en": {
+   "question": "You send the same prompt 5 times at temperature 0. What should you expect?",
+   "options": [
+    "Always identical output",
+    "Usually similar, but not guaranteed identical",
+    "Five different answers"
+   ],
+   "explanation": "Batching, hardware non-determinism and silent model updates can change outputs even at temperature 0."
+  },
+  "es": {
+   "question": "Envías el mismo prompt 5 veces con temperatura 0. ¿Qué debes esperar?",
+   "options": [
+    "Siempre la misma salida",
+    "Normalmente parecida, pero no garantizado que sea idéntica",
+    "Cinco respuestas distintas"
+   ],
+   "explanation": "El batching, el hardware y las actualizaciones silenciosas del modelo pueden cambiar la salida incluso con temperatura 0."
+  }
  },
  {
+  "id": "q01-06",
   "module": "01",
   "type": "mcq",
-  "question": "A response comes back empty with finishReason \"length\" from a thinking model with maxTokens=30. Why?",
-  "options": [
-   "The model crashed",
-   "The output budget was used up by hidden reasoning tokens",
-   "The prompt was too long"
-  ],
   "answer": 1,
-  "explanation": "Thinking tokens count as output tokens."
+  "en": {
+   "question": "A response comes back empty with finishReason \"length\" from a thinking model with maxTokens=30. Why?",
+   "options": [
+    "The model crashed",
+    "The output budget was used up by hidden reasoning tokens",
+    "The prompt was too long"
+   ],
+   "explanation": "Thinking tokens count as output tokens."
+  },
+  "es": {
+   "question": "Un modelo con \"thinking\" y maxTokens=30 devuelve respuesta vacía con finishReason \"length\". ¿Por qué?",
+   "options": [
+    "El modelo falló",
+    "Los tokens de razonamiento ocultos consumieron todo el presupuesto de salida",
+    "El prompt era demasiado largo"
+   ],
+   "explanation": "Los tokens de razonamiento cuentan como tokens de salida."
+  }
  },
  {
+  "id": "q01-07",
   "module": "01",
   "type": "recall",
-  "question": "Cost formula for one request?",
-  "answer": "(input − cached) × input price + cached × cached price + output × output price, per million tokens."
+  "en": {
+   "question": "Cost formula for one request?",
+   "answer": "(input − cached) × input price + cached × cached price + output × output price, per million tokens."
+  },
+  "es": {
+   "question": "¿Fórmula del costo de una petición?",
+   "answer": "(entrada − en caché) × precio de entrada + en caché × precio de caché + salida × precio de salida, por millón de tokens."
+  }
  },
  {
+  "id": "q01-08",
   "module": "01",
   "type": "mcq",
-  "question": "Which usually costs more per token?",
-  "options": [
-   "Input tokens",
-   "Output tokens",
-   "They always cost the same"
-  ],
   "answer": 1,
-  "explanation": "Output tokens typically cost 3–5× input tokens."
+  "en": {
+   "question": "Which usually costs more per token?",
+   "options": [
+    "Input tokens",
+    "Output tokens",
+    "They always cost the same"
+   ],
+   "explanation": "Output tokens typically cost 3–5× input tokens."
+  },
+  "es": {
+   "question": "¿Qué suele costar más por token?",
+   "options": [
+    "Tokens de entrada",
+    "Tokens de salida",
+    "Siempre cuestan lo mismo"
+   ],
+   "explanation": "Los tokens de salida suelen costar de 3 a 5 veces más que los de entrada."
+  }
  },
  {
+  "id": "q02-09",
   "module": "02",
   "type": "recall",
-  "question": "Name the two core Microsoft.Extensions.AI interfaces used in this course.",
-  "answer": "IChatClient and IEmbeddingGenerator<string, Embedding<float>>."
+  "en": {
+   "question": "Name the two core Microsoft.Extensions.AI interfaces used in this course.",
+   "answer": "IChatClient and IEmbeddingGenerator<string, Embedding<float>>."
+  },
+  "es": {
+   "question": "Nombra las dos interfaces centrales de Microsoft.Extensions.AI que usa el curso.",
+   "answer": "IChatClient e IEmbeddingGenerator<string, Embedding<float>>."
+  }
  },
  {
+  "id": "q02-10",
   "module": "02",
   "type": "mcq",
-  "question": "Which package should you use for Ollama with MEAI in late 2026?",
-  "options": [
-   "Microsoft.Extensions.AI.Ollama",
-   "OllamaSharp",
-   "Semantic Kernel"
-  ],
   "answer": 1,
-  "explanation": "Microsoft.Extensions.AI.Ollama is deprecated and points to OllamaSharp."
+  "en": {
+   "question": "Which package should you use for Ollama with MEAI in late 2026?",
+   "options": [
+    "Microsoft.Extensions.AI.Ollama",
+    "OllamaSharp",
+    "Semantic Kernel"
+   ],
+   "explanation": "Microsoft.Extensions.AI.Ollama is deprecated and points to OllamaSharp."
+  },
+  "es": {
+   "question": "¿Qué paquete debes usar para Ollama con MEAI a finales de 2026?",
+   "options": [
+    "Microsoft.Extensions.AI.Ollama",
+    "OllamaSharp",
+    "Semantic Kernel"
+   ],
+   "explanation": "Microsoft.Extensions.AI.Ollama está obsoleto y recomienda OllamaSharp."
+  }
  },
  {
+  "id": "q02-11",
   "module": "02",
   "type": "mcq",
-  "question": "In ChatClientBuilder(inner).UseA().UseB().Build(), which wrapper sees the request first?",
-  "options": [
-   "A",
-   "B",
-   "inner"
-  ],
   "answer": 0,
-  "explanation": "The first Use is outermost."
+  "en": {
+   "question": "In ChatClientBuilder(inner).UseA().UseB().Build(), which wrapper sees the request first?",
+   "options": [
+    "A",
+    "B",
+    "inner"
+   ],
+   "explanation": "The first Use is outermost."
+  },
+  "es": {
+   "question": "En ChatClientBuilder(inner).UseA().UseB().Build(), ¿qué envoltura ve primero la petición?",
+   "options": [
+    "A",
+    "B",
+    "inner"
+   ],
+   "explanation": "El primer Use es el más externo."
+  }
  },
  {
+  "id": "q02-12",
   "module": "02",
   "type": "recall",
-  "question": "How do you set Gateway:Providers:local:Model with an environment variable?",
-  "answer": "Gateway__Providers__local__Model=… (double underscore replaces ':')."
+  "en": {
+   "question": "How do you set Gateway:Providers:local:Model with an environment variable?",
+   "answer": "Gateway__Providers__local__Model=… (double underscore replaces ':')."
+  },
+  "es": {
+   "question": "¿Cómo configuras Gateway:Providers:local:Model con una variable de entorno?",
+   "answer": "Gateway__Providers__local__Model=… (el doble guion bajo reemplaza a ':')."
+  }
  },
  {
+  "id": "q02-13",
   "module": "02",
   "type": "mcq",
-  "question": "Why is the Prices setting a list instead of a dictionary keyed by model id?",
-  "options": [
-   "Lists are faster",
-   "Model ids like qwen3:1.7b contain ':', the configuration path separator",
-   "JSON doesn't support dictionaries"
-  ],
   "answer": 1,
-  "explanation": "The key would be split into nested sections."
+  "en": {
+   "question": "Why is the Prices setting a list instead of a dictionary keyed by model id?",
+   "options": [
+    "Lists are faster",
+    "Model ids like qwen3:1.7b contain ':', the configuration path separator",
+    "JSON doesn't support dictionaries"
+   ],
+   "explanation": "The key would be split into nested sections."
+  },
+  "es": {
+   "question": "¿Por qué Prices es una lista y no un diccionario indexado por id de modelo?",
+   "options": [
+    "Las listas son más rápidas",
+    "Ids como qwen3:1.7b contienen ':', el separador de rutas de la configuración",
+    "JSON no soporta diccionarios"
+   ],
+   "explanation": "La clave se partiría en secciones anidadas."
+  }
  },
  {
+  "id": "q02-14",
   "module": "02",
   "type": "mcq",
-  "question": "Why does the gateway reject client messages with role 'tool'?",
-  "options": [
-   "Tools are disabled",
-   "Clients could forge tool results and inject instructions",
-   "The model doesn't understand that role"
-  ],
   "answer": 1,
-  "explanation": "Tool results must come from the gateway itself."
+  "en": {
+   "question": "Why does the gateway reject client messages with role 'tool'?",
+   "options": [
+    "Tools are disabled",
+    "Clients could forge tool results and inject instructions",
+    "The model doesn't understand that role"
+   ],
+   "explanation": "Tool results must come from the gateway itself."
+  },
+  "es": {
+   "question": "¿Por qué el gateway rechaza mensajes del cliente con rol 'tool'?",
+   "options": [
+    "Las herramientas están desactivadas",
+    "El cliente podría falsificar resultados de herramientas e inyectar instrucciones",
+    "El modelo no entiende ese rol"
+   ],
+   "explanation": "Los resultados de herramientas solo los produce el gateway."
+  }
  },
  {
+  "id": "q03-15",
   "module": "03",
   "type": "mcq",
-  "question": "A JSON schema in the request guarantees…",
-  "options": [
-   "the values are correct",
-   "the output has the right shape (when the provider enforces it), not that it is correct",
-   "nothing at all"
-  ],
   "answer": 1,
-  "explanation": "Shape, not truth: validate business rules in code."
+  "en": {
+   "question": "A JSON schema in the request guarantees…",
+   "options": [
+    "the values are correct",
+    "the output has the right shape (when the provider enforces it), not that it is correct",
+    "nothing at all"
+   ],
+   "explanation": "Shape, not truth: validate business rules in code."
+  },
+  "es": {
+   "question": "Un JSON schema en la petición garantiza…",
+   "options": [
+    "que los valores son correctos",
+    "que la salida tiene la forma correcta (si el proveedor lo aplica), no que sea correcta",
+    "nada en absoluto"
+   ],
+   "explanation": "Forma, no verdad: valida las reglas de negocio en código."
+  }
  },
  {
+  "id": "q03-16",
   "module": "03",
   "type": "recall",
-  "question": "Three steps of robust structured extraction?",
-  "answer": "Ask with a schema at temperature 0, validate business rules in code, repair once with the specific errors, then fail loudly."
+  "en": {
+   "question": "Three steps of robust structured extraction?",
+   "answer": "Ask with a schema at temperature 0, validate business rules in code, repair once with the specific errors, then fail loudly."
+  },
+  "es": {
+   "question": "¿Tres pasos de una extracción estructurada robusta?",
+   "answer": "Pedir con schema y temperatura 0, validar reglas de negocio en código, reparar una vez con los errores concretos y luego fallar de forma visible."
+  }
  },
  {
+  "id": "q03-17",
   "module": "03",
   "type": "recall",
-  "question": "Two headers an SSE response needs?",
-  "answer": "Content-Type: text/event-stream and Cache-Control: no-cache."
+  "en": {
+   "question": "Two headers an SSE response needs?",
+   "answer": "Content-Type: text/event-stream and Cache-Control: no-cache."
+  },
+  "es": {
+   "question": "¿Qué dos cabeceras necesita una respuesta SSE?",
+   "answer": "Content-Type: text/event-stream y Cache-Control: no-cache."
+  }
  },
  {
+  "id": "q03-18",
   "module": "03",
   "type": "mcq",
-  "question": "Why must a prompt template not expand {{x}} inside values?",
-  "options": [
-   "Performance",
-   "A value containing {{secret}} could pull in other variables: an injection hole",
-   "C# doesn't allow it"
-  ],
   "answer": 1,
-  "explanation": "Values are data."
+  "en": {
+   "question": "Why must a prompt template not expand {{x}} inside values?",
+   "options": [
+    "Performance",
+    "A value containing {{secret}} could pull in other variables: an injection hole",
+    "C# doesn't allow it"
+   ],
+   "explanation": "Values are data."
+  },
+  "es": {
+   "question": "¿Por qué una plantilla de prompt no debe expandir {{x}} dentro de los valores?",
+   "options": [
+    "Rendimiento",
+    "Un valor con {{secret}} podría traer otras variables: un hueco de inyección",
+    "C# no lo permite"
+   ],
+   "explanation": "Los valores son datos."
+  }
  },
  {
+  "id": "q03-19",
   "module": "03",
   "type": "mcq",
-  "question": "The client disconnects mid-stream. What should the gateway do?",
-  "options": [
-   "Keep generating and cache it",
-   "Stop quietly; cancelling also stops the upstream model call so you stop paying",
-   "Return 500"
-  ],
   "answer": 1,
-  "explanation": "The request's CancellationToken fires."
+  "en": {
+   "question": "The client disconnects mid-stream. What should the gateway do?",
+   "options": [
+    "Keep generating and cache it",
+    "Stop quietly; cancelling also stops the upstream model call so you stop paying",
+    "Return 500"
+   ],
+   "explanation": "The request's CancellationToken fires."
+  },
+  "es": {
+   "question": "El cliente se desconecta a mitad del streaming. ¿Qué debe hacer el gateway?",
+   "options": [
+    "Seguir generando y guardarlo en caché",
+    "Parar sin errores; al cancelar también se corta la llamada al modelo y dejas de pagar",
+    "Devolver 500"
+   ],
+   "explanation": "Se dispara el CancellationToken de la petición."
+  }
  },
  {
+  "id": "q04-20",
   "module": "04",
   "type": "mcq",
-  "question": "Who executes a tool call?",
-  "options": [
-   "The model",
-   "Your code",
-   "The provider's servers"
-  ],
   "answer": 1,
-  "explanation": "The model only requests calls."
+  "en": {
+   "question": "Who executes a tool call?",
+   "options": [
+    "The model",
+    "Your code",
+    "The provider's servers"
+   ],
+   "explanation": "The model only requests calls."
+  },
+  "es": {
+   "question": "¿Quién ejecuta una llamada a herramienta?",
+   "options": [
+    "El modelo",
+    "Tu código",
+    "Los servidores del proveedor"
+   ],
+   "explanation": "El modelo solo solicita la llamada."
+  }
  },
  {
+  "id": "q04-21",
   "module": "04",
   "type": "mcq",
-  "question": "A tool loop with one tool call makes how many model calls?",
-  "options": [
-   "1",
-   "2",
-   "3"
-  ],
   "answer": 1,
-  "explanation": "One to request the tool, one to answer with the result."
+  "en": {
+   "question": "A tool loop with one tool call makes how many model calls?",
+   "options": [
+    "1",
+    "2",
+    "3"
+   ],
+   "explanation": "One to request the tool, one to answer with the result."
+  },
+  "es": {
+   "question": "Un bucle con una sola llamada a herramienta hace ¿cuántas llamadas al modelo?",
+   "options": [
+    "1",
+    "2",
+    "3"
+   ],
+   "explanation": "Una para pedir la herramienta y otra para responder con el resultado."
+  }
  },
  {
+  "id": "q04-22",
   "module": "04",
   "type": "recall",
-  "question": "Four guard rails for a tool loop?",
-  "answer": "Bound the iterations, default-deny allowlists, report tool errors to the model without stack traces, handle unknown tool names."
+  "en": {
+   "question": "Four guard rails for a tool loop?",
+   "answer": "Bound the iterations, default-deny allowlists, report tool errors to the model without stack traces, handle unknown tool names."
+  },
+  "es": {
+   "question": "¿Cuatro protecciones de un bucle de herramientas?",
+   "answer": "Limitar las iteraciones, listas de permitidos con denegación por defecto, reportar errores al modelo sin stack traces y manejar nombres de herramientas desconocidos."
+  }
  },
  {
+  "id": "q04-23",
   "module": "04",
   "type": "scenario",
-  "question": "A user asks 'What is 250 USD in MXN today?'. Best technique?",
-  "options": [
-   "Better prompt",
-   "Structured output",
-   "Tool call to an exchange-rate function",
-   "RAG over old docs"
-  ],
   "answer": 2,
-  "explanation": "The model can't know today's rate; it needs live data."
+  "en": {
+   "question": "A user asks 'What is 250 USD in MXN today?'. Best technique?",
+   "options": [
+    "Better prompt",
+    "Structured output",
+    "Tool call to an exchange-rate function",
+    "RAG over old docs"
+   ],
+   "explanation": "The model can't know today's rate; it needs live data."
+  },
+  "es": {
+   "question": "Un usuario pregunta \"¿Cuánto son 250 USD en MXN hoy?\". ¿Mejor técnica?",
+   "options": [
+    "Mejor prompt",
+    "Salida estructurada",
+    "Llamada a una herramienta de tipo de cambio",
+    "RAG sobre documentos viejos"
+   ],
+   "explanation": "El modelo no puede saber el tipo de cambio de hoy; necesita datos en vivo."
+  }
  },
  {
+  "id": "q04-24",
   "module": "04",
   "type": "mcq",
-  "question": "Workflow vs agent: which should you start with?",
-  "options": [
-   "Agent: it's more flexible",
-   "Workflow: predictable, testable; use an agent only when steps can't be known in advance"
-  ],
   "answer": 1,
-  "explanation": "Anthropic's guidance."
+  "en": {
+   "question": "Workflow vs agent: which should you start with?",
+   "options": [
+    "Agent: it's more flexible",
+    "Workflow: predictable, testable; use an agent only when steps can't be known in advance"
+   ],
+   "explanation": "Anthropic's guidance."
+  },
+  "es": {
+   "question": "Workflow vs agente: ¿con cuál empiezas?",
+   "options": [
+    "Agente: es más flexible",
+    "Workflow: predecible y testeable; usa un agente solo cuando los pasos no se pueden conocer de antemano"
+   ],
+   "explanation": "Recomendación de Anthropic."
+  }
  },
  {
+  "id": "q05-25",
   "module": "05",
   "type": "recall",
-  "question": "What does MCP standardize?",
-  "answer": "How AI clients discover and call tools (and read resources/prompts) from servers, over JSON-RPC on stdio or Streamable HTTP."
+  "en": {
+   "question": "What does MCP standardize?",
+   "answer": "How AI clients discover and call tools (and read resources/prompts) from servers, over JSON-RPC on stdio or Streamable HTTP."
+  },
+  "es": {
+   "question": "¿Qué estandariza MCP?",
+   "answer": "Cómo los clientes de IA descubren y llaman herramientas (y leen recursos y prompts) de servidores, con JSON-RPC sobre stdio o Streamable HTTP."
+  }
  },
  {
+  "id": "q05-26",
   "module": "05",
   "type": "mcq",
-  "question": "What changed in the MCP spec revision 2026-07-28?",
-  "options": [
-   "It added WebSockets",
-   "It became stateless: no required handshake or session id",
-   "It removed tools"
-  ],
   "answer": 1,
-  "explanation": "Roots, Sampling, Logging and HTTP+SSE were deprecated too."
+  "en": {
+   "question": "What changed in the MCP spec revision 2026-07-28?",
+   "options": [
+    "It added WebSockets",
+    "It became stateless: no required handshake or session id",
+    "It removed tools"
+   ],
+   "explanation": "Roots, Sampling, Logging and HTTP+SSE were deprecated too."
+  },
+  "es": {
+   "question": "¿Qué cambió en la revisión 2026-07-28 de la especificación MCP?",
+   "options": [
+    "Agregó WebSockets",
+    "Se volvió sin estado: sin handshake obligatorio ni id de sesión",
+    "Eliminó las herramientas"
+   ],
+   "explanation": "También quedaron obsoletos Roots, Sampling, Logging y HTTP+SSE."
+  }
  },
  {
+  "id": "q05-27",
   "module": "05",
   "type": "recall",
-  "question": "Command to scaffold an HTTP MCP server with the .NET 10 SDK?",
-  "answer": "dotnet new mcpserver -n Name --transport remote"
+  "en": {
+   "question": "Command to scaffold an HTTP MCP server with the .NET 10 SDK?",
+   "answer": "dotnet new mcpserver -n Name --transport remote"
+  },
+  "es": {
+   "question": "¿Comando para generar un servidor MCP HTTP con el SDK de .NET 10?",
+   "answer": "dotnet new mcpserver -n Nombre --transport remote"
+  }
  },
  {
+  "id": "q05-28",
   "module": "05",
   "type": "mcq",
-  "question": "Why does McpToolSource mark third-party tools as ReadsUntrustedContent?",
-  "options": [
-   "They are slow",
-   "You don't control what another server returns, so it's untrusted input to your model",
-   "MCP requires it"
-  ],
   "answer": 1,
-  "explanation": "Feeds the trifecta check."
+  "en": {
+   "question": "Why does McpToolSource mark third-party tools as ReadsUntrustedContent?",
+   "options": [
+    "They are slow",
+    "You don't control what another server returns, so it's untrusted input to your model",
+    "MCP requires it"
+   ],
+   "explanation": "Feeds the trifecta check."
+  },
+  "es": {
+   "question": "¿Por qué McpToolSource marca las herramientas de terceros como ReadsUntrustedContent?",
+   "options": [
+    "Son lentas",
+    "No controlas lo que devuelve otro servidor, así que es entrada no confiable para tu modelo",
+    "MCP lo exige"
+   ],
+   "explanation": "Alimenta la verificación del trifecta."
+  }
  },
  {
+  "id": "q05-29",
   "module": "05",
   "type": "mcq",
-  "question": "get_my_usage returns every client's usage. What kind of bug is that?",
-  "options": [
-   "Performance",
-   "Data leak between tenants (missing scoping)",
-   "Cosmetic"
-  ],
   "answer": 1,
-  "explanation": "Always scope to the caller."
+  "en": {
+   "question": "get_my_usage returns every client's usage. What kind of bug is that?",
+   "options": [
+    "Performance",
+    "Data leak between tenants (missing scoping)",
+    "Cosmetic"
+   ],
+   "explanation": "Always scope to the caller."
+  },
+  "es": {
+   "question": "get_my_usage devuelve el uso de todos los clientes. ¿Qué tipo de bug es?",
+   "options": [
+    "De rendimiento",
+    "Fuga de datos entre clientes (falta de aislamiento)",
+    "Cosmético"
+   ],
+   "explanation": "Siempre limita los datos al cliente que llama."
+  }
  },
  {
+  "id": "q06-30",
   "module": "06",
   "type": "mcq",
-  "question": "Provider A returns HTTP 400. Fall back to provider B?",
-  "options": [
-   "Yes",
-   "No: client errors fail everywhere; fall back only on transient errors (no connection, 408, 429, 5xx, timeouts)"
-  ],
   "answer": 1,
-  "explanation": "Retrying only multiplies cost."
+  "en": {
+   "question": "Provider A returns HTTP 400. Fall back to provider B?",
+   "options": [
+    "Yes",
+    "No: client errors fail everywhere; fall back only on transient errors (no connection, 408, 429, 5xx, timeouts)"
+   ],
+   "explanation": "Retrying only multiplies cost."
+  },
+  "es": {
+   "question": "El proveedor A devuelve HTTP 400. ¿Pasas al proveedor B?",
+   "options": [
+    "Sí",
+    "No: los errores del cliente fallan en todas partes; solo hay fallback en errores transitorios (sin conexión, 408, 429, 5xx, timeouts)"
+   ],
+   "explanation": "Reintentar solo multiplica el costo."
+  }
  },
  {
+  "id": "q06-31",
   "module": "06",
   "type": "mcq",
-  "question": "When is fallback safe for a streaming response?",
-  "options": [
-   "Any time",
-   "Only before the first chunk has been sent to the client",
-   "Never"
-  ],
   "answer": 1,
-  "explanation": "After that the client has seen part of an answer."
+  "en": {
+   "question": "When is fallback safe for a streaming response?",
+   "options": [
+    "Any time",
+    "Only before the first chunk has been sent to the client",
+    "Never"
+   ],
+   "explanation": "After that the client has seen part of an answer."
+  },
+  "es": {
+   "question": "¿Cuándo es seguro el fallback en una respuesta en streaming?",
+   "options": [
+    "En cualquier momento",
+    "Solo antes de enviar el primer fragmento al cliente",
+    "Nunca"
+   ],
+   "explanation": "Después, el cliente ya vio parte de una respuesta."
+  }
  },
  {
+  "id": "q06-32",
   "module": "06",
   "type": "recall",
-  "question": "How does a token bucket limit requests?",
-  "answer": "It holds N tokens (burst size); each request takes one; tokens refill at a steady rate (the average limit). Empty → 429 with Retry-After."
+  "en": {
+   "question": "How does a token bucket limit requests?",
+   "answer": "It holds N tokens (burst size); each request takes one; tokens refill at a steady rate (the average limit). Empty → 429 with Retry-After."
+  },
+  "es": {
+   "question": "¿Cómo limita peticiones un token bucket?",
+   "answer": "Tiene N fichas (tamaño de ráfaga); cada petición toma una; se rellenan a ritmo constante (el límite promedio). Vacío → 429 con Retry-After."
+  }
  },
  {
+  "id": "q06-33",
   "module": "06",
   "type": "recall",
-  "question": "Four rules for caching a chat response here?",
-  "answer": "Temperature exactly 0, no tools, text-only messages, no opt-out flag. Plus: keyed per client."
+  "en": {
+   "question": "Four rules for caching a chat response here?",
+   "answer": "Temperature exactly 0, no tools, text-only messages, no opt-out flag. Plus: keyed per client."
+  },
+  "es": {
+   "question": "¿Cuatro reglas para guardar en caché una respuesta aquí?",
+   "answer": "Temperatura exactamente 0, sin herramientas, mensajes solo de texto y sin bandera de exclusión. Además: clave por cliente."
+  }
  },
  {
+  "id": "q06-34",
   "module": "06",
   "type": "scenario",
-  "question": "Two customers ask the same question at temperature 0. Can customer B get A's cached answer?",
-  "options": [
-   "Yes, it saves money",
-   "No, the cache is partitioned per client to prevent leaks"
-  ],
   "answer": 1,
-  "explanation": "Cross-tenant caches leak data."
+  "en": {
+   "question": "Two customers ask the same question at temperature 0. Can customer B get A's cached answer?",
+   "options": [
+    "Yes, it saves money",
+    "No, the cache is partitioned per client to prevent leaks"
+   ],
+   "explanation": "Cross-tenant caches leak data."
+  },
+  "es": {
+   "question": "Dos clientes hacen la misma pregunta con temperatura 0. ¿Puede el cliente B recibir la respuesta en caché de A?",
+   "options": [
+    "Sí, ahorra dinero",
+    "No, la caché está separada por cliente para evitar fugas"
+   ],
+   "explanation": "Las cachés compartidas entre clientes filtran datos."
+  }
  },
  {
+  "id": "q07-35",
   "module": "07",
   "type": "mcq",
-  "question": "Why does usage tracking sit inside the cache in the pipeline?",
-  "options": [
-   "So cache hits aren't billed",
-   "So it runs first",
-   "It doesn't matter"
-  ],
   "answer": 0,
-  "explanation": "Only real provider calls cost money."
+  "en": {
+   "question": "Why does usage tracking sit inside the cache in the pipeline?",
+   "options": [
+    "So cache hits aren't billed",
+    "So it runs first",
+    "It doesn't matter"
+   ],
+   "explanation": "Only real provider calls cost money."
+  },
+  "es": {
+   "question": "¿Por qué el registro de uso va dentro de la caché en el pipeline?",
+   "options": [
+    "Para no cobrar los aciertos de caché",
+    "Para que corra primero",
+    "No importa"
+   ],
+   "explanation": "Solo las llamadas reales al proveedor cuestan dinero."
+  }
  },
  {
+  "id": "q07-36",
   "module": "07",
   "type": "recall",
-  "question": "Three pillars of observability?",
-  "answer": "Traces, metrics, logs (correlated by trace id)."
+  "en": {
+   "question": "Three pillars of observability?",
+   "answer": "Traces, metrics, logs (correlated by trace id)."
+  },
+  "es": {
+   "question": "¿Los tres pilares de la observabilidad?",
+   "answer": "Trazas, métricas y logs (correlacionados por trace id)."
+  }
  },
  {
+  "id": "q07-37",
   "module": "07",
   "type": "mcq",
-  "question": "Safe default for recording prompt/response text in traces?",
-  "options": [
-   "On, for debugging",
-   "Off; enable temporarily in development only",
-   "On in production only"
-  ],
   "answer": 1,
-  "explanation": "Traces are long-lived and widely readable; prompts contain personal data."
+  "en": {
+   "question": "Safe default for recording prompt/response text in traces?",
+   "options": [
+    "On, for debugging",
+    "Off; enable temporarily in development only",
+    "On in production only"
+   ],
+   "explanation": "Traces are long-lived and widely readable; prompts contain personal data."
+  },
+  "es": {
+   "question": "¿Valor por defecto seguro para guardar el texto de prompts y respuestas en las trazas?",
+   "options": [
+    "Activado, para depurar",
+    "Desactivado; actívalo temporalmente solo en desarrollo",
+    "Activado solo en producción"
+   ],
+   "explanation": "Las trazas viven mucho tiempo y mucha gente las lee; los prompts contienen datos personales."
+  }
  },
  {
+  "id": "q07-38",
   "module": "07",
   "type": "mcq",
-  "question": "What is the status of the OpenTelemetry GenAI semantic conventions (late 2026)?",
-  "options": [
-   "Stable",
-   "Development (not stable), moved to their own repo in 2026",
-   "Deprecated"
-  ],
   "answer": 1,
-  "explanation": "Pin dashboards to the version you tested."
+  "en": {
+   "question": "What is the status of the OpenTelemetry GenAI semantic conventions (late 2026)?",
+   "options": [
+    "Stable",
+    "Development (not stable), moved to their own repo in 2026",
+    "Deprecated"
+   ],
+   "explanation": "Pin dashboards to the version you tested."
+  },
+  "es": {
+   "question": "¿Estado de las convenciones semánticas GenAI de OpenTelemetry (finales de 2026)?",
+   "options": [
+    "Estables",
+    "En desarrollo (no estables); se movieron a su propio repositorio en 2026",
+    "Obsoletas"
+   ],
+   "explanation": "Fija tus dashboards a la versión que probaste."
+  }
  },
  {
+  "id": "q07-39",
   "module": "07",
   "type": "recall",
-  "question": "Where should API keys live locally and in production?",
-  "answer": "Locally: environment variables or dotnet user-secrets. Production: a secret store (AWS Secrets Manager / Azure Key Vault). Never in appsettings or Git."
+  "en": {
+   "question": "Where should API keys live locally and in production?",
+   "answer": "Locally: environment variables or dotnet user-secrets. Production: a secret store (AWS Secrets Manager / Azure Key Vault). Never in appsettings or Git."
+  },
+  "es": {
+   "question": "¿Dónde deben vivir las API keys en local y en producción?",
+   "answer": "En local: variables de entorno o dotnet user-secrets. En producción: un almacén de secretos (AWS Secrets Manager / Azure Key Vault). Nunca en appsettings ni en Git."
+  }
  },
  {
+  "id": "q08-40",
   "module": "08",
   "type": "recall",
-  "question": "What is an embedding?",
-  "answer": "A vector representing a text's meaning; similar meanings point in similar directions."
+  "en": {
+   "question": "What is an embedding?",
+   "answer": "A vector representing a text's meaning; similar meanings point in similar directions."
+  },
+  "es": {
+   "question": "¿Qué es un embedding?",
+   "answer": "Un vector que representa el significado de un texto; los significados parecidos apuntan en direcciones parecidas."
+  }
  },
  {
+  "id": "q08-41",
   "module": "08",
   "type": "recall",
-  "question": "Cosine similarity formula?",
-  "answer": "dot(a,b) / (|a| × |b|), from −1 to 1."
+  "en": {
+   "question": "Cosine similarity formula?",
+   "answer": "dot(a,b) / (|a| × |b|), from −1 to 1."
+  },
+  "es": {
+   "question": "¿Fórmula de la similitud coseno?",
+   "answer": "producto punto(a,b) / (|a| × |b|), de −1 a 1."
+  }
  },
  {
+  "id": "q08-42",
   "module": "08",
   "type": "mcq",
-  "question": "Why keep the heading path with each chunk?",
-  "options": [
-   "It's required by the vector DB",
-   "It adds context to the embedding and makes citations readable",
-   "To make chunks longer"
-  ],
   "answer": 1,
-  "explanation": ""
+  "en": {
+   "question": "Why keep the heading path with each chunk?",
+   "options": [
+    "It's required by the vector DB",
+    "It adds context to the embedding and makes citations readable",
+    "To make chunks longer"
+   ],
+   "explanation": ""
+  },
+  "es": {
+   "question": "¿Por qué guardar la ruta de encabezados con cada chunk?",
+   "options": [
+    "La base vectorial lo exige",
+    "Da contexto al embedding y hace legibles las citas",
+    "Para hacer los chunks más largos"
+   ],
+   "explanation": ""
+  }
  },
  {
+  "id": "q08-43",
   "module": "08",
   "type": "mcq",
-  "question": "Retrieval finds nothing above the threshold. What should the RAG service do?",
-  "options": [
-   "Ask the model anyway",
-   "Return 'not found' without calling the model",
-   "Lower the threshold to zero"
-  ],
   "answer": 1,
-  "explanation": "Saves money and removes the chance to hallucinate."
+  "en": {
+   "question": "Retrieval finds nothing above the threshold. What should the RAG service do?",
+   "options": [
+    "Ask the model anyway",
+    "Return 'not found' without calling the model",
+    "Lower the threshold to zero"
+   ],
+   "explanation": "Saves money and removes the chance to hallucinate."
+  },
+  "es": {
+   "question": "La búsqueda no encuentra nada sobre el umbral. ¿Qué debe hacer el servicio RAG?",
+   "options": [
+    "Preguntarle al modelo de todos modos",
+    "Responder \"no encontrado\" sin llamar al modelo",
+    "Bajar el umbral a cero"
+   ],
+   "explanation": "Ahorra dinero y elimina la oportunidad de alucinar."
+  }
  },
  {
+  "id": "q08-44",
   "module": "08",
   "type": "mcq",
-  "question": "The answer cites [7] but you sent 4 sources. What is it?",
-  "options": [
-   "A rounding error",
-   "A hallucinated citation you can detect in code",
-   "Fine"
-  ],
   "answer": 1,
-  "explanation": ""
+  "en": {
+   "question": "The answer cites [7] but you sent 4 sources. What is it?",
+   "options": [
+    "A rounding error",
+    "A hallucinated citation you can detect in code",
+    "Fine"
+   ],
+   "explanation": ""
+  },
+  "es": {
+   "question": "La respuesta cita [7] pero enviaste 4 fuentes. ¿Qué es?",
+   "options": [
+    "Un error de redondeo",
+    "Una cita alucinada que puedes detectar en código",
+    "Está bien"
+   ],
+   "explanation": ""
+  }
  },
  {
+  "id": "q08-45",
   "module": "08",
   "type": "scenario",
-  "question": "The bot must answer from a 200-page internal handbook that changes monthly. Best approach?",
-  "options": [
-   "Fine-tune a model",
-   "Put the whole handbook in every prompt",
-   "RAG with citations",
-   "A tool that returns the current time"
-  ],
   "answer": 2,
-  "explanation": "Cheaper and current; citations make answers checkable."
+  "en": {
+   "question": "The bot must answer from a 200-page internal handbook that changes monthly. Best approach?",
+   "options": [
+    "Fine-tune a model",
+    "Put the whole handbook in every prompt",
+    "RAG with citations",
+    "A tool that returns the current time"
+   ],
+   "explanation": "Cheaper and current; citations make answers checkable."
+  },
+  "es": {
+   "question": "El bot debe responder con un manual interno de 200 páginas que cambia cada mes. ¿Mejor enfoque?",
+   "options": [
+    "Fine-tuning de un modelo",
+    "Meter todo el manual en cada prompt",
+    "RAG con citas",
+    "Una herramienta que devuelve la hora"
+   ],
+   "explanation": "Más barato y actualizado; las citas hacen verificables las respuestas."
+  }
  },
  {
+  "id": "q08-46",
   "module": "08",
   "type": "mcq",
-  "question": "Where are embeddings weakest, motivating hybrid (keyword + vector) search?",
-  "options": [
-   "Long paragraphs",
-   "Exact terms like error codes, product names, IDs",
-   "Spanish text"
-  ],
   "answer": 1,
-  "explanation": ""
+  "en": {
+   "question": "Where are embeddings weakest, motivating hybrid (keyword + vector) search?",
+   "options": [
+    "Long paragraphs",
+    "Exact terms like error codes, product names, IDs",
+    "Spanish text"
+   ],
+   "explanation": ""
+  },
+  "es": {
+   "question": "¿Dónde son más débiles los embeddings, lo que motiva la búsqueda híbrida (palabras clave + vectores)?",
+   "options": [
+    "Párrafos largos",
+    "Términos exactos como códigos de error, nombres de producto, IDs",
+    "Texto en español"
+   ],
+   "explanation": ""
+  }
  },
  {
+  "id": "q09-47",
   "module": "09",
   "type": "recall",
-  "question": "First step of building evals, according to practitioners?",
-  "answer": "Look at real outputs (error analysis): read 20–50, describe failures in plain words, group them; each group becomes a check."
+  "en": {
+   "question": "First step of building evals, according to practitioners?",
+   "answer": "Look at real outputs (error analysis): read 20–50, describe failures in plain words, group them; each group becomes a check."
+  },
+  "es": {
+   "question": "Según quienes trabajan con evals, ¿cuál es el primer paso para construirlas?",
+   "answer": "Mirar salidas reales (análisis de errores): leer 20–50, describir las fallas en palabras simples y agruparlas; cada grupo se vuelve una verificación."
+  }
  },
  {
+  "id": "q09-48",
   "module": "09",
   "type": "mcq",
-  "question": "Which check should you prefer when it can express the requirement?",
-  "options": [
-   "LLM judge",
-   "Code-based check",
-   "Human review"
-  ],
   "answer": 1,
-  "explanation": "Free, instant, deterministic."
+  "en": {
+   "question": "Which check should you prefer when it can express the requirement?",
+   "options": [
+    "LLM judge",
+    "Code-based check",
+    "Human review"
+   ],
+   "explanation": "Free, instant, deterministic."
+  },
+  "es": {
+   "question": "¿Qué verificación prefieres cuando puede expresar el requisito?",
+   "options": [
+    "Juez LLM",
+    "Verificación en código",
+    "Revisión humana"
+   ],
+   "explanation": "Gratis, instantánea y determinista."
+  }
  },
  {
+  "id": "q09-49",
   "module": "09",
   "type": "recall",
-  "question": "Three known LLM-judge biases (Zheng et al. 2023)?",
-  "answer": "Position bias, verbosity bias, self-preference (self-enhancement)."
+  "en": {
+   "question": "Three known LLM-judge biases (Zheng et al. 2023)?",
+   "answer": "Position bias, verbosity bias, self-preference (self-enhancement)."
+  },
+  "es": {
+   "question": "¿Tres sesgos conocidos del LLM como juez (Zheng et al. 2023)?",
+   "answer": "Sesgo de posición, sesgo de verbosidad y autopreferencia."
+  }
  },
  {
+  "id": "q09-50",
   "module": "09",
   "type": "mcq",
-  "question": "The judge's reply can't be parsed. The case should…",
-  "options": [
-   "pass",
-   "fail (fail closed)",
-   "be skipped"
-  ],
   "answer": 1,
-  "explanation": "An unparseable grade must never count as a pass."
+  "en": {
+   "question": "The judge's reply can't be parsed. The case should…",
+   "options": [
+    "pass",
+    "fail (fail closed)",
+    "be skipped"
+   ],
+   "explanation": "An unparseable grade must never count as a pass."
+  },
+  "es": {
+   "question": "La respuesta del juez no se puede interpretar. El caso debe…",
+   "options": [
+    "pasar",
+    "fallar (falla cerrada)",
+    "omitirse"
+   ],
+   "explanation": "Una calificación ilegible nunca debe contar como aprobada."
+  }
  },
  {
+  "id": "q09-51",
   "module": "09",
   "type": "mcq",
-  "question": "How do you reduce position bias in pairwise judging?",
-  "options": [
-   "Use a bigger model only",
-   "Ask twice with the answers swapped; disagreement = tie",
-   "Always put the best answer first"
-  ],
   "answer": 1,
-  "explanation": ""
+  "en": {
+   "question": "How do you reduce position bias in pairwise judging?",
+   "options": [
+    "Use a bigger model only",
+    "Ask twice with the answers swapped; disagreement = tie",
+    "Always put the best answer first"
+   ],
+   "explanation": ""
+  },
+  "es": {
+   "question": "¿Cómo reduces el sesgo de posición al comparar en pares?",
+   "options": [
+    "Solo con un modelo más grande",
+    "Preguntar dos veces con las respuestas invertidas; si no coinciden = empate",
+    "Poner siempre primero la mejor respuesta"
+   ],
+   "explanation": ""
+  }
  },
  {
+  "id": "q09-52",
   "module": "09",
   "type": "scenario",
-  "question": "Pass rate dropped from 85% to 70% after a model upgrade. First move?",
-  "options": [
-   "Roll back immediately and never upgrade",
-   "Read the failing cases to see what changed, then decide",
-   "Lower the threshold"
-  ],
   "answer": 1,
-  "explanation": "Look at the data before acting."
+  "en": {
+   "question": "Pass rate dropped from 85% to 70% after a model upgrade. First move?",
+   "options": [
+    "Roll back immediately and never upgrade",
+    "Read the failing cases to see what changed, then decide",
+    "Lower the threshold"
+   ],
+   "explanation": "Look at the data before acting."
+  },
+  "es": {
+   "question": "La tasa de aprobación bajó de 85% a 70% tras actualizar el modelo. ¿Primer paso?",
+   "options": [
+    "Revertir y no actualizar nunca",
+    "Leer los casos que fallan para ver qué cambió y luego decidir",
+    "Bajar el umbral"
+   ],
+   "explanation": "Mira los datos antes de actuar."
+  }
  },
  {
+  "id": "q10-53",
   "module": "10",
   "type": "recall",
-  "question": "Direct vs indirect prompt injection?",
-  "answer": "Direct: the user types the attack. Indirect: the attack hides in content the model reads (web pages, documents, tool/MCP results)."
+  "en": {
+   "question": "Direct vs indirect prompt injection?",
+   "answer": "Direct: the user types the attack. Indirect: the attack hides in content the model reads (web pages, documents, tool/MCP results)."
+  },
+  "es": {
+   "question": "¿Inyección de prompt directa vs indirecta?",
+   "answer": "Directa: el usuario escribe el ataque. Indirecta: el ataque se esconde en contenido que el modelo lee (páginas web, documentos, resultados de herramientas o MCP)."
+  }
  },
  {
+  "id": "q10-54",
   "module": "10",
   "type": "recall",
-  "question": "The three legs of the lethal trifecta?",
-  "answer": "Access to private data, exposure to untrusted content, ability to communicate externally. Remove one leg."
+  "en": {
+   "question": "The three legs of the lethal trifecta?",
+   "answer": "Access to private data, exposure to untrusted content, ability to communicate externally. Remove one leg."
+  },
+  "es": {
+   "question": "¿Las tres patas del \"lethal trifecta\"?",
+   "answer": "Acceso a datos privados, exposición a contenido no confiable y capacidad de comunicarse hacia afuera. Quita una pata."
+  }
  },
  {
+  "id": "q10-55",
   "module": "10",
   "type": "mcq",
-  "question": "Can a regex/classifier filter reliably stop prompt injection?",
-  "options": [
-   "Yes",
-   "No: defense must be architectural (least privilege, no trifecta, human approval, untrusted output)"
-  ],
   "answer": 1,
-  "explanation": ""
+  "en": {
+   "question": "Can a regex/classifier filter reliably stop prompt injection?",
+   "options": [
+    "Yes",
+    "No: defense must be architectural (least privilege, no trifecta, human approval, untrusted output)"
+   ],
+   "explanation": ""
+  },
+  "es": {
+   "question": "¿Puede un filtro de regex o un clasificador detener la inyección de prompt de forma fiable?",
+   "options": [
+    "Sí",
+    "No: la defensa tiene que ser de arquitectura (mínimo privilegio, sin trifecta, aprobación humana, salida no confiable)"
+   ],
+   "explanation": ""
+  }
  },
  {
+  "id": "q10-56",
   "module": "10",
   "type": "mcq",
-  "question": "Why validate card numbers with Luhn before redacting?",
-  "options": [
-   "Speed",
-   "So order numbers and IDs that aren't cards are not redacted",
-   "PCI requires it"
-  ],
   "answer": 1,
-  "explanation": ""
+  "en": {
+   "question": "Why validate card numbers with Luhn before redacting?",
+   "options": [
+    "Speed",
+    "So order numbers and IDs that aren't cards are not redacted",
+    "PCI requires it"
+   ],
+   "explanation": ""
+  },
+  "es": {
+   "question": "¿Por qué validar con Luhn antes de ocultar números de tarjeta?",
+   "options": [
+    "Velocidad",
+    "Para no ocultar números de pedido o IDs que no son tarjetas",
+    "PCI lo exige"
+   ],
+   "explanation": ""
+  }
  },
  {
+  "id": "q10-57",
   "module": "10",
   "type": "recall",
-  "question": "What ranks #1 and #2 in the OWASP Top 10 for LLM Applications (2026 edition)?",
-  "answer": "Prompt Injection, then Sensitive Information Disclosure."
+  "en": {
+   "question": "What ranks #1 and #2 in the OWASP Top 10 for LLM Applications (2026 edition)?",
+   "answer": "Prompt Injection, then Sensitive Information Disclosure."
+  },
+  "es": {
+   "question": "¿Qué ocupa el #1 y el #2 del OWASP Top 10 para aplicaciones LLM (edición 2026)?",
+   "answer": "Prompt Injection y después Sensitive Information Disclosure."
+  }
  },
  {
+  "id": "q10-58",
   "module": "10",
   "type": "scenario",
-  "question": "An assistant reads the user's inbox and can send HTTP requests. Safest fix?",
-  "options": [
-   "Better system prompt",
-   "Regex screen on emails",
-   "Remove the ability to communicate externally (or require human approval)"
-  ],
   "answer": 2,
-  "explanation": "Cut a leg of the trifecta."
+  "en": {
+   "question": "An assistant reads the user's inbox and can send HTTP requests. Safest fix?",
+   "options": [
+    "Better system prompt",
+    "Regex screen on emails",
+    "Remove the ability to communicate externally (or require human approval)"
+   ],
+   "explanation": "Cut a leg of the trifecta."
+  },
+  "es": {
+   "question": "Un asistente lee la bandeja del usuario y puede hacer peticiones HTTP. ¿Arreglo más seguro?",
+   "options": [
+    "Mejor system prompt",
+    "Filtro de regex sobre los correos",
+    "Quitar la capacidad de comunicarse hacia afuera (o exigir aprobación humana)"
+   ],
+   "explanation": "Corta una pata del trifecta."
+  }
  },
  {
+  "id": "q11-59",
   "module": "11",
   "type": "recall",
-  "question": "Three sections every AGENTS.md should have?",
-  "answer": "Commands (build/test), Conventions, Boundaries (what never to touch). Plus a review checklist."
+  "en": {
+   "question": "Three sections every AGENTS.md should have?",
+   "answer": "Commands (build/test), Conventions, Boundaries (what never to touch). Plus a review checklist."
+  },
+  "es": {
+   "question": "¿Tres secciones que todo AGENTS.md debe tener?",
+   "answer": "Comandos (build/test), convenciones y límites (lo que nunca se toca). Más una lista de revisión."
+  }
  },
  {
+  "id": "q11-60",
   "module": "11",
   "type": "mcq",
-  "question": "Best way to review agent-written code?",
-  "options": [
-   "Read the code and trust its tests",
-   "Write tests from the spec first, independent of the implementation",
-   "Ask the agent if it's correct"
-  ],
   "answer": 1,
-  "explanation": "Tests from the spec are independent checks."
+  "en": {
+   "question": "Best way to review agent-written code?",
+   "options": [
+    "Read the code and trust its tests",
+    "Write tests from the spec first, independent of the implementation",
+    "Ask the agent if it's correct"
+   ],
+   "explanation": "Tests from the spec are independent checks."
+  },
+  "es": {
+   "question": "¿Mejor forma de revisar código escrito por un agente?",
+   "options": [
+    "Leer el código y confiar en sus pruebas",
+    "Escribir primero pruebas desde la especificación, independientes de la implementación",
+    "Preguntarle al agente si está bien"
+   ],
+   "explanation": "Las pruebas desde la especificación son verificaciones independientes."
+  }
  },
  {
+  "id": "q11-61",
   "module": "11",
   "type": "recall",
-  "question": "Common places agent bugs cluster?",
-  "answer": "Boundaries (< vs <=), fail-open defaults, time zones, tenancy/scoping, tests written from the implementation, weakened tests, cost and secrets."
+  "en": {
+   "question": "Common places agent bugs cluster?",
+   "answer": "Boundaries (< vs <=), fail-open defaults, time zones, tenancy/scoping, tests written from the implementation, weakened tests, cost and secrets."
+  },
+  "es": {
+   "question": "¿Dónde se concentran los bugs típicos de los agentes?",
+   "answer": "Límites (< vs <=), valores por defecto que dejan pasar todo, zonas horarias, aislamiento entre clientes, pruebas escritas desde la implementación, pruebas debilitadas, costo y secretos."
+  }
  },
  {
+  "id": "q11-62",
   "module": "11",
   "type": "mcq",
-  "question": "What does mutation testing measure?",
-  "options": [
-   "Code speed",
-   "Whether your tests detect deliberately planted bugs",
-   "Test coverage lines"
-  ],
   "answer": 1,
-  "explanation": ""
+  "en": {
+   "question": "What does mutation testing measure?",
+   "options": [
+    "Code speed",
+    "Whether your tests detect deliberately planted bugs",
+    "Test coverage lines"
+   ],
+   "explanation": ""
+  },
+  "es": {
+   "question": "¿Qué mide el mutation testing?",
+   "options": [
+    "La velocidad del código",
+    "Si tus pruebas detectan bugs sembrados a propósito",
+    "Las líneas cubiertas"
+   ],
+   "explanation": ""
+  }
  }
 ]

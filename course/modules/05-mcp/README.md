@@ -1,5 +1,7 @@
 # Module 05 — MCP: build and consume a server
 
+**English** · [Español](README.es.md)
+
 **Time:** ~4 h (two sessions) · **Steps:** 05.1 gateway as an MCP server (≈2 h) · 05.2 gateway as an MCP client (≈1.5 h)
 
 ## Warm-up
@@ -86,6 +88,12 @@ Choose "Streamable HTTP", URL `http://localhost:5080/mcp`, add the header, then 
 ## Agent drill 05
 
 Connect your own coding agent to the gateway's MCP server (most agents accept an HTTP MCP server URL plus headers). Ask it: *"Which model aliases does the gateway serve, and what did I spend this week?"* Check its answer against `GET /v1/usage`. This is the same integration your org's agents use against an internal gateway.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m05` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

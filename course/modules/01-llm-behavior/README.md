@@ -1,5 +1,7 @@
 # Module 01 — How LLMs behave in practice
 
+**English** · [Español](README.es.md)
+
 **Time:** ~3 h (two sessions) · **Steps:** 01.1 context budget (≈1 h) · 01.2 cost calculator (≈45 min) · experiment (≈45 min)
 
 ## Warm-up (from Module 00)
@@ -115,9 +117,11 @@ Compare with your predictions. Write one sentence in your notes about what surpr
 
 Ask your coding agent: *"Estimate how many tokens `capstone/data/handbook/api-usage-policy.md` has, and explain your method."* Then check the answer with `ApproximateTokenCounter` (characters ÷ 4). Did the agent show its method or just state a number? Ask it to account for the difference.
 
-## Retrieval check
+## Retrieval check and flashcards
 
-Answer on paper first. Then check the interactive quiz (website) or [quiz.md](quiz.md).
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m01` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

@@ -1,5 +1,7 @@
 # Module 06 — Gateway core: routing, fallback, rate limiting, caching
 
+**English** · [Español](README.es.md)
+
 **Time:** ~7 h (three sessions) · **Steps:** 06.1 fallback (≈2.5 h) · 06.2 per-client rate limiting (≈2 h) · 06.3 cache policy (≈1.5 h)
 
 ## Warm-up
@@ -76,6 +78,12 @@ Rate limit: the dev client allows 30 requests/minute. Send 35 quickly (`for i in
 ## Agent drill 06
 
 Ask your agent: *"Add a per-client token budget per minute to the rate limiter."* Review it with the Module 11 checklist (it's in `solutions/11.1/AGENTS.md` if you want a preview). The usual failure: it counts tokens *after* the call, so one huge request still goes through. Is that acceptable? Write down your decision and the reason.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m06` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

@@ -1,5 +1,7 @@
 # Extension E2 — Python transfer labs (model call, RAG, evals)
 
+**English** · [Español](README.es.md)
+
 **Time:** ~4 h · **Prerequisite:** Module 09 · **Needs:** Python 3.11+
 
 ## Why

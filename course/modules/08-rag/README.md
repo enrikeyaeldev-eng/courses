@@ -1,5 +1,7 @@
 # Module 08 — RAG: chunking, embeddings, vector search, citations
 
+**English** · [Español](README.es.md)
+
 **Time:** ~7 h (three sessions) · **Steps:** 08.1 chunker (≈2.5 h) · 08.2 vector index (≈1.5 h) · 08.3 RAG service with citations (≈2.5 h)
 
 ## Warm-up
@@ -78,6 +80,12 @@ When this course was built, that returned an answer citing `[1]` → `api-usage-
 ## Agent drill 08
 
 Ask your agent: *"Find questions about the handbook that our RAG answers wrongly."* A good agent writes candidate questions and runs them. A weak one just reasons about the code. Turn the 2 best failures it finds into new cases in `capstone/evals/AiGateway.Evals/datasets/rag.jsonl`. They're your input for Module 09.
+
+## Retrieval check and flashcards
+
+- Answer the questions in [quiz.md](quiz.md) from memory before opening the answers (or use the quiz on the course website).
+- Add this module's flashcards: in Anki, search `tag:m08` in the imported deck and unsuspend, or review them on the website.
+- Next session, start with the warm-up questions of the next module: they revisit this one.
 
 ## Going further
 

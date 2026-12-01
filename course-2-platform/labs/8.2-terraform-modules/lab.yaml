@@ -1,0 +1,6 @@
+title: A reusable Terraform module with validated inputs, used by two environments
+module: M8
+hours: 2.0
+minimum_path: true
+gate_for: M8
+page: content/en/08-terraform.md#lab-82

@@ -1,0 +1,2 @@
+# TODO: never commit state or provider downloads. Add the patterns for:
+#   the .terraform/ folders, terraform.tfstate, terraform.tfstate.backup (and any *.tfstate*), crash logs

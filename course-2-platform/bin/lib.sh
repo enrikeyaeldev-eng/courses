@@ -229,3 +229,9 @@ ci_lab74_files() {
   [ -d "$ws/chart/ai-gateway" ] || { mkdir -p "$ws/chart"; cp -R "$COURSE_ROOT/platform/charts/ai-gateway" "$ws/chart/"; }
   ci_kube_vars "$ws"
 }
+
+# ws_chart [DIR] — copy the reference chart into the workspace (labs whose code deploys it by path)
+ws_chart() { local ws="${1:-$WS}"; [ -d "$ws/chart/ai-gateway" ] || { mkdir -p "$ws/chart"; cp -R "$COURSE_ROOT/platform/charts/ai-gateway" "$ws/chart/"; }; }
+
+# tf_in DIR args… — run terraform/tofu in DIR (init on first use)
+tf_in() { local d="$1"; shift; [ -d "$d/.terraform" ] || $TF -chdir="$d" init -input=false >/dev/null 2>&1; $TF -chdir="$d" "$@"; }

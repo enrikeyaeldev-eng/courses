@@ -21,8 +21,10 @@ const srv = http.createServer((req, res) => {
   let overflow = [];
   for (const u of urls) {
     await page.goto('http://localhost:8765' + u);
-    const w = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
-    if (w[0] > w[1] + 1) overflow.push(`${u} ${w}`);
+    // Compare with the device width, not innerWidth: a too-wide page makes a phone zoom out, so innerWidth grows with it.
+    const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    const device = devices['iPhone 13'].viewport.width;
+    if (w > device + 1) overflow.push(`${u} ${w}>${device}`);
   }
   // toggle works
   await page.goto('http://localhost:8765/en/modules/06-gateway-core/');

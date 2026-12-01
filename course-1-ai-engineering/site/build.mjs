@@ -16,13 +16,13 @@ const LANGS = ["en", "es"];
 const UI = {
   en: {
     home: "Home", plan: "Study plan", diagnostic: "Diagnostic", flashcards: "Flashcards", review: "Mixed review", capstone: "Capstone",
-    quiz: "Retrieval quiz", modules: "Modules", other: "Español", otherShort: "ES", untranslated: "This page has not been translated to English yet.",
+    quiz: "Retrieval quiz", modules: "Modules", brand: "AI Gateway · Course 1", other: "Español", otherShort: "ES", untranslated: "This page has not been translated to English yet.",
     englishOnly: "Esta página solo está en inglés por ahora.", quizIntro: "Answer from memory first — then check. Wrong answers now mean better memory later.",
     lab: "The lab is done on your computer: see the module's Lab section.", skip: "Skip to content",
   },
   es: {
     home: "Inicio", plan: "Plan de estudio", diagnostic: "Diagnóstico", flashcards: "Tarjetas", review: "Repaso mixto", capstone: "Proyecto final",
-    quiz: "Práctica de recuperación", modules: "Módulos", other: "English", otherShort: "EN", untranslated: "Esta página aún no está traducida al español. Se muestra la versión en inglés.",
+    quiz: "Práctica de recuperación", modules: "Módulos", brand: "AI Gateway · Curso 1", other: "English", otherShort: "EN", untranslated: "Esta página aún no está traducida al español. Se muestra la versión en inglés.",
     englishOnly: "This page is only available in English for now.", quizIntro: "Responde primero de memoria y después comprueba. Equivocarte ahora significa recordar mejor después.",
     lab: "El laboratorio se hace en tu computadora: ve la sección Lab del módulo.", skip: "Saltar al contenido",
   },
@@ -112,7 +112,7 @@ function nav(lang, slug) {
   const mods = moduleDirs
     .map((d) => {
       const title = moduleTitle(d, lang);
-      return `<li>${link(`modules/${d}`, esc(title))}</li>`;
+      return `<li>${link(`modules/${d}`, esc(title).replace(/`([^`]+)`/g, "<code>$1</code>"))}</li>`;
     })
     .join("");
   return `<nav class="side" aria-label="${t.modules}"><ul>
@@ -149,7 +149,7 @@ function layout({ lang, slug, title, body, extraHead = "" }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · AI Gateway Course</title>
+<title>${esc(title.replace(/`/g, ""))} · ${UI[lang].brand}</title>
 <link rel="stylesheet" href="${assets(slug)}style.css">
 <script>try{localStorage.setItem("course.lang","${lang}")}catch(e){}</script>
 ${extraHead}
@@ -158,7 +158,7 @@ ${extraHead}
 <a class="skip" href="#main">${t.skip}</a>
 <header class="top">
   <button class="menu" aria-expanded="false" aria-controls="side" type="button">☰</button>
-  <a class="brand" href="${rel(lang, slug, lang, "")}">AI Gateway · Course 1</a>
+  <a class="brand" href="${rel(lang, slug, lang, "")}">${UI[lang].brand}</a>
   <a class="lang" href="${rel(lang, slug, other, slug)}" hreflang="${other}" data-lang="${other}" aria-label="${t.other}">${t.otherShort}</a>
 </header>
 <div class="wrap">

@@ -6,7 +6,7 @@ This document turns the evidence in [`research/report.md`](research/report.md) i
 
 - **Learner:** a working C# / JavaScript developer in Mexico who knows some SQL and studies alone. English is not their first language. The course does not re-teach C#, async, HTTP, DI or SQL. The learner later said they want to learn **as fast as possible without forgetting**, studying 2–3 h on most weekdays (12–18 h/week). The original brief assumed 5–8 h/week, so both paces are supported (D19).
 - **Promise:** in about **4 weeks at 12–15 h/week** (fast track), or about 10 weeks at 5–8 h/week, the *minimum path* (~53 h) builds a working **AI gateway** in .NET 10. It offers chat, streaming, structured output, tool calling, MCP, routing with fallback, rate limiting, caching, cost tracking, OpenTelemetry tracing, RAG with citations, an eval suite and basic AI security. Every piece is covered by automated tests, and everything runs for free on your laptop.
-- **What comes after:** Course 2 (deploy and run it: Docker, Kubernetes, GitLab CI, Terraform/AWS) or Course 3 (security specialization: attack and defend it). You choose one after this course. The capstone is shaped so either can pick it up (see [`capstone/CAPSTONE.md`](capstone/CAPSTONE.md)).
+- **What comes after:** Course 2 (deploy and run it: Docker, Kubernetes, GitLab CI, Terraform/AWS) or Course 3 (security specialization: attack and defend it). You choose one after this course. The capstone is shaped so either can pick it up (see [`CAPSTONE.md`](CAPSTONE.md)).
 
 ## 2. Learning objectives
 

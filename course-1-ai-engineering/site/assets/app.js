@@ -74,7 +74,8 @@
     var items = data("quiz-data"), right = 0, answered = 0;
     var score = el("p", { class: "muted", "aria-live": "polite" });
     items.forEach(function (q, i) {
-      quiz.appendChild(renderQuestion(q, i + 1, tq, function (ok) { answered++; if (ok) right++; score.textContent = tq.score + ": " + right + "/" + answered + " (" + items.length + ")"; }));
+      quiz.appendChild(renderQuestion(q, i + 1, tq, function (ok) { answered++; if (ok) right++; score.textContent = tq.score + ": " + right + "/" + answered + " (" + items.length + ")";
+        if (window.courseProgress) window.courseProgress.quiz(right, answered, items.length); }));
     });
     quiz.appendChild(score);
   }
@@ -162,4 +163,87 @@
     }
     show();
   }
+
+  // Progress: which modules are done, last page visited, latest quiz score. Stored only in this browser.
+  (function () {
+    var P = {
+      en: { mark: "Mark module as done", done: "✓ Module done (click to undo)", title: "Your progress", list: "All modules", of: "modules done", cont: "Continue where you left off:",
+        start: "Start with Module 00", quiz: "latest quiz", exp: "Copy progress code", imp: "Paste progress code", copied: "Copied. Paste it on your other device with \"Paste progress code\".",
+        ask: "Paste your progress code:", bad: "That code isn't valid.", ok: "Progress restored.", note: "Saved only in this browser. Clearing site data erases it, so copy the code now and then as a backup." },
+      es: { mark: "Marcar módulo como terminado", done: "✓ Módulo terminado (clic para deshacer)", title: "Tu progreso", list: "Todos los módulos", of: "módulos terminados", cont: "Continúa donde te quedaste:",
+        start: "Empieza con el Módulo 00", quiz: "último quiz", exp: "Copiar código de progreso", imp: "Pegar código de progreso", copied: "Copiado. Pégalo en tu otro dispositivo con \"Pegar código de progreso\".",
+        ask: "Pega tu código de progreso:", bad: "Ese código no es válido.", ok: "Progreso restaurado.", note: "Se guarda solo en este navegador. Si borras los datos del sitio se pierde, así que copia el código de vez en cuando como respaldo." }
+    };
+    var KEY = "course1.progress";
+    function load() { var v = store.get(KEY, null); return v && typeof v === "object" ? { done: v.done || {}, quiz: v.quiz || {}, last: v.last || null } : { done: {}, quiz: {}, last: null }; }
+    function save(v) { store.set(KEY, v); }
+    function parse(href) { var m = /\/(en|es)\/(.*?)\/?(?:index\.html)?$/.exec(new URL(href, location.href).pathname); return m ? { lang: m[1], rest: m[2] } : null; }
+    var here = parse(location.href); if (!here) return;
+    var lang = here.lang, t = P[lang] || P.en, state = load();
+    var mod = /^modules\/([^/]+)(\/quiz)?$/.exec(here.rest);
+    var h1 = document.querySelector("main h1");
+    if (here.rest) { state.last = { rest: here.rest, title: { en: null, es: null }, at: Date.now() }; state.last.title[lang] = h1 ? h1.textContent : here.rest; save(state); }
+    window.courseProgress = { quiz: function (r, a, n) { if (!mod) return; var s = load(); s.quiz[mod[1]] = r + "/" + n; save(s); } };
+
+    function markSidebar() {
+      document.querySelectorAll("#side a").forEach(function (a) {
+        var p = parse(a.href), m = p && /^modules\/([^/]+)$/.exec(p.rest);
+        if (m) a.classList.toggle("is-done", !!state.done[m[1]]);
+      });
+    }
+    markSidebar();
+
+    if (mod && !mod[2]) {
+      var id = mod[1];
+      var btn = el("button", { class: "btn done-toggle", type: "button" });
+      var paint = function () { var d = !!state.done[id]; btn.textContent = d ? t.done : t.mark; btn.classList.toggle("secondary", d); btn.setAttribute("aria-pressed", String(d)); };
+      btn.addEventListener("click", function () { state = load(); if (state.done[id]) delete state.done[id]; else state.done[id] = new Date().toISOString().slice(0, 10); save(state); paint(); markSidebar(); });
+      paint();
+      document.querySelector("main").appendChild(el("div", { class: "progress-row" }, [btn]));
+    }
+
+    if (here.rest === "") {
+      var links = [].slice.call(document.querySelectorAll("#side a")).map(function (a) { var p = parse(a.href), m = p && /^modules\/([^/]+)$/.exec(p.rest); return m ? { id: m[1], a: a } : null; }).filter(Boolean);
+      var core = links.filter(function (x) { return /^\d/.test(x.id); });
+      var nDone = core.filter(function (x) { return state.done[x.id]; }).length;
+      var card = el("section", { class: "progress-card", "aria-label": t.title }, [el("h2", { text: t.title })]);
+      var bar = el("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(core.length), "aria-valuenow": String(nDone) }, [el("span")]);
+      bar.firstChild.style.width = (core.length ? Math.round(100 * nDone / core.length) : 0) + "%";
+      card.appendChild(el("p", { text: nDone + " / " + core.length + " " + t.of })); card.appendChild(bar);
+      var prev = load().last;
+      // the home visit itself does not overwrite "last" (rest is empty), so this is the previous page
+      if (prev && prev.rest) {
+        var navMatch = [].slice.call(document.querySelectorAll("#side a")).filter(function (a) { var p = parse(a.href); return p && p.rest === prev.rest.replace(/\/quiz$/, ""); })[0];
+        var title = prev.title && prev.title[lang] || (navMatch ? navMatch.textContent + (/\/quiz$/.test(prev.rest) ? " — " + (lang === "es" ? "Práctica de recuperación" : "Retrieval quiz") : "") : null) || prev.title && (prev.title.en || prev.title.es) || prev.rest;
+        card.appendChild(el("p", {}, [document.createTextNode(t.cont + " "), el("a", { href: "./" + prev.rest + "/", text: title })]));
+      } else if (core[0]) {
+        card.appendChild(el("p", {}, [el("a", { href: core[0].a.getAttribute("href"), text: t.start + " →" })]));
+      }
+      var ul = el("ul", { class: "progress-list" });
+      links.forEach(function (x) {
+        var q = state.quiz[x.id];
+        ul.appendChild(el("li", { class: state.done[x.id] ? "is-done" : "" }, [el("a", { href: x.a.getAttribute("href"), text: x.a.textContent }), q ? el("span", { class: "muted", text: " · " + t.quiz + " " + q }) : null]));
+      });
+      var det = el("details", {}, [el("summary", { text: t.list }), ul]);
+      card.appendChild(det);
+      var msg = el("p", { class: "muted", "aria-live": "polite" });
+      var ex = el("button", { class: "btn secondary", type: "button", text: t.exp });
+      ex.addEventListener("click", function () {
+        var code = btoa(unescape(encodeURIComponent(JSON.stringify(load()))));
+        var okCopy = function () { msg.textContent = t.copied; };
+        if (navigator.clipboard) navigator.clipboard.writeText(code).then(okCopy, function () { window.prompt(t.exp, code); });
+        else window.prompt(t.exp, code);
+      });
+      var im = el("button", { class: "btn secondary", type: "button", text: t.imp });
+      im.addEventListener("click", function () {
+        var code = window.prompt(t.ask); if (!code) return;
+        try { var v = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!v || typeof v.done !== "object") throw 0; save(v); msg.textContent = t.ok; setTimeout(function () { location.reload(); }, 600); }
+        catch (e) { msg.textContent = t.bad; }
+      });
+      card.appendChild(el("div", { class: "row" }, [ex, im])); card.appendChild(msg);
+      card.appendChild(el("p", { class: "muted small", text: t.note }));
+      var main = document.querySelector("main"), first = main.querySelector("h1");
+      main.insertBefore(card, first ? first.nextSibling : main.firstChild);
+    }
+  })();
 })();

@@ -13,7 +13,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--font); }
-a { color: var(--accent); }
+a { color: var(--accent); overflow-wrap: anywhere; }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: var(--bg); padding: 4px 8px; z-index: 10; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 650; text-decoration: none; color: var(--fg); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -48,6 +48,7 @@ img { max-width: 100%; }
 .q { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 16px 0; }
 .q h3 { margin-top: 0; }
 .opts { display: grid; gap: 10px; }
+.q h3, .opt, .feedback { overflow-wrap: anywhere; }
 .opt { text-align: left; min-height: 48px; padding: 10px 14px; border-radius: var(--radius); border: 2px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
 .opt.right { border-color: var(--ok); } .opt.wrong { border-color: var(--bad); }
 .feedback { margin-top: 10px; } .feedback.ok { color: var(--ok); } .feedback.bad { color: var(--bad); }
@@ -65,3 +66,13 @@ img { max-width: 100%; }
   h1 { font-size: 1.45rem; }
 }
 @media (min-width: 861px) { .menu { display: none; } }
+
+/* Progress */
+#side li a.is-done::after, .progress-list li.is-done > a::after { content: " ✓"; color: var(--ok); font-weight: 700; }
+.progress-row { margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.progress-card { border: 2px solid var(--accent); border-radius: var(--radius); padding: 4px 16px 12px; margin: 16px 0 24px; }
+.progress-card h2 { margin-top: 12px; }
+.progress-card .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar { height: 10px; background: var(--code-bg); border-radius: 999px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--ok); }
+.progress-list { padding-left: 20px; } .small { font-size: 14px; }

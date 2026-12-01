@@ -90,6 +90,7 @@ Crea `experiment.cs` y córrelo con `dotnet run experiment.cs` (el código es el
 
 ```csharp
 #:package OllamaSharp@5.5.2
+#:property PublishAot=false
 using System.Diagnostics;
 using Microsoft.Extensions.AI;
 using OllamaSharp;

@@ -83,6 +83,18 @@ ollama pull all-minilm
 | E2 | *Extension:* [Python transfer labs](course/modules/e2-python/README.md) | 4 |
 | E3 | *Extension:* [Cloud providers (Gemini free tier / Bedrock, paid)](course/modules/e3-cloud-providers/README.md) | 2 |
 
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `Reflection-based serialization has been disabled` when running a single `.cs` file | Add `#:property PublishAot=false` under the `#:package` line (file-based apps default to Native AOT settings). |
+| A live call fails after ~100 s with `TaskCanceledException` | The first call loads the model into memory, and slow CPUs or a busy machine can exceed OllamaSharp's 100 s HTTP timeout. Close heavy apps, retry (the second call is faster), or use `qwen3:0.6b`. |
+| Answers are very slow or very long | qwen3 "thinks" by default. Add `/no_think` to the prompt (Module 01 explains why). |
+| `check` prints `The code does not compile` | Fix the compiler errors it lists. Each `TODO LAB` must still return the declared type. |
+| Port 5080 already in use | `ASPNETCORE_URLS=http://localhost:5090 dotnet run --project capstone/src/AiGateway` |
+| Gateway refuses to start: "lethal trifecta" | A client's `AllowedTools` combines private data, untrusted content and external communication. That's on purpose: see Module 10. |
+| `401` from the gateway | Send `Authorization: Bearer dev-key-change-me`, and run with the `http` launch profile (Development) so the demo client exists. |
+
 ## Cost
 
 **Free by default.** Local models via Ollama. Graded tests use fakes and need no network. The only paid step is optional Extension E3 Option B (AWS Bedrock, estimated **US$0.05–0.50** in total). It says so where it appears.

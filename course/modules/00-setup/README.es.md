@@ -33,6 +33,7 @@ Crea `hello.cs` en cualquier carpeta (es una *aplicación de un solo archivo* de
 
 ```csharp
 #:package OllamaSharp@5.5.2
+#:property PublishAot=false
 using Microsoft.Extensions.AI;
 using OllamaSharp;
 
@@ -45,6 +46,8 @@ Console.WriteLine($"Tokens: {response.Usage?.InputTokenCount} in, {response.Usag
 ```bash
 dotnet run hello.cs
 ```
+
+> La línea `#:property PublishAot=false` importa: las aplicaciones de un solo archivo usan por defecto la configuración de Native AOT, que desactiva el JSON basado en reflexión que usa OllamaSharp. Sin ella aparece *"Reflection-based serialization has been disabled"*. (Lo encontramos al probar este curso.)
 
 **Predice primero:** antes de correrlo, anota cuántos tokens de salida esperas para una sola oración. Luego compara. (Si el número te sorprende, bien: el Módulo 01 lo explica.)
 

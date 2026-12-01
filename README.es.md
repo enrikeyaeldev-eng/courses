@@ -85,6 +85,18 @@ ollama pull all-minilm
 | E2 | *Extensión:* [Labs de transferencia a Python](course/modules/e2-python/README.es.md) | 4 |
 | E3 | *Extensión:* [Proveedores en la nube (Gemini gratis / Bedrock, de pago)](course/modules/e3-cloud-providers/README.es.md) | 2 |
 
+## Solución de problemas
+
+| Síntoma | Solución |
+|---|---|
+| `Reflection-based serialization has been disabled` al correr un solo archivo `.cs` | Agrega `#:property PublishAot=false` debajo de la línea `#:package` (las aplicaciones de un solo archivo usan por defecto la configuración de Native AOT). |
+| Una llamada en vivo falla después de ~100 s con `TaskCanceledException` | La primera llamada carga el modelo en memoria; en CPUs lentas o con la máquina ocupada se puede pasar del timeout HTTP de 100 s de OllamaSharp. Cierra aplicaciones pesadas, reintenta (la segunda llamada es más rápida) o usa `qwen3:0.6b`. |
+| Las respuestas son muy lentas o muy largas | qwen3 "piensa" por defecto. Agrega `/no_think` al prompt (el Módulo 01 explica por qué). |
+| `check` dice `The code does not compile` | Corrige los errores del compilador que muestra. Cada `TODO LAB` debe seguir devolviendo el tipo declarado. |
+| El puerto 5080 ya está en uso | `ASPNETCORE_URLS=http://localhost:5090 dotnet run --project capstone/src/AiGateway` |
+| El gateway no arranca: "lethal trifecta" | Las `AllowedTools` de un cliente combinan datos privados, contenido no confiable y comunicación externa. Es a propósito: ver Módulo 10. |
+| `401` del gateway | Envía `Authorization: Bearer dev-key-change-me` y arranca con el perfil `http` (Development) para que exista el cliente de demostración. |
+
 ## Costo
 
 **Gratis por defecto.** Modelos locales con Ollama. Las pruebas calificadas usan modelos falsos y no necesitan red. El único paso de pago es la Opción B de la Extensión E3 (AWS Bedrock, estimado en **US$0.05–0.50** en total), y se indica donde aparece.

@@ -142,5 +142,5 @@ public sealed class AgentRunner(
         return await tool.InvokeAsync(p.Call.Arguments, new ToolContext(user, session, services), ct);
     }
 
-    private static string Preview(string s) => s.Length <= 300 ? s : s[..300] + "…";
+    private static string Preview(string s) => s.Length <= 2000 ? s : s[..2000] + "…";
 }

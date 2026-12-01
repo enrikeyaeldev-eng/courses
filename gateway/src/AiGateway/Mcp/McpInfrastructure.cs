@@ -17,14 +17,18 @@ public sealed class McpClientPool(IHttpClientFactory httpFactory, ILoggerFactory
 {
     public const string HttpClientName = "thirdparty-mcp";
     private readonly ConcurrentDictionary<string, McpClient> _clients = new();
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _failedUntil = new();
 
     public IReadOnlyList<McpServerConfig> Servers =>
+        !config.GetValue("ThirdPartyMcp:Enabled", true) ? [] :
         config.GetSection("ThirdPartyMcp:Servers").GetChildren()
             .Select(s => new McpServerConfig(s["Name"]!, s["Url"]!)).ToList();
 
     public async Task<McpClient?> GetAsync(McpServerConfig server, CancellationToken ct)
     {
         if (_clients.TryGetValue(server.Name, out var existing)) return existing;
+        // Don't retry an unreachable server on every request (keeps the gateway fast when it isn't running).
+        if (_failedUntil.TryGetValue(server.Name, out var until) && until > DateTimeOffset.UtcNow) return null;
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -38,6 +42,7 @@ public sealed class McpClientPool(IHttpClientFactory httpFactory, ILoggerFactory
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
+            _failedUntil[server.Name] = DateTimeOffset.UtcNow.AddSeconds(30);
             log.Write($"MCP: could not connect to third-party server '{server.Name}' at {server.Url}: {ex.GetType().Name} (is it running? see labs/L06-mcp)");
             return null;
         }

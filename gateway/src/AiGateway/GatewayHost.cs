@@ -59,14 +59,18 @@ public static class GatewayHost
         s.AddSingleton<IAgentTool, DirectoryDisableUserTool>();
 
         // Model provider: "Ollama" (live local model) or "WorstCase" (deterministic simulator).
-        if (string.Equals(config["Llm:Provider"], "WorstCase", StringComparison.OrdinalIgnoreCase))
-            s.AddSingleton<IChatModel, WorstCaseModel>();
-        else
-            s.AddHttpClient<IChatModel, OllamaChatModel>(c =>
-            {
-                c.BaseAddress = new Uri(config["Llm:Ollama:BaseUrl"] ?? "http://localhost:11434/");
-                c.Timeout = TimeSpan.FromSeconds(config.GetValue("Llm:Ollama:TimeoutSeconds", 300));
-            });
+        // Resolved lazily so configuration overrides (tests, env vars) are honoured.
+        s.AddHttpClient<OllamaChatModel>((sp, c) =>
+        {
+            var cfg = sp.GetRequiredService<IConfiguration>();
+            c.BaseAddress = new Uri(cfg["Llm:Ollama:BaseUrl"] ?? "http://localhost:11434/");
+            c.Timeout = TimeSpan.FromSeconds(cfg.GetValue("Llm:Ollama:TimeoutSeconds", 300));
+        });
+        s.AddSingleton<WorstCaseModel>();
+        s.AddTransient<IChatModel>(sp =>
+            string.Equals(sp.GetRequiredService<IConfiguration>()["Llm:Provider"], "WorstCase", StringComparison.OrdinalIgnoreCase)
+                ? sp.GetRequiredService<WorstCaseModel>()
+                : sp.GetRequiredService<OllamaChatModel>());
 
         s.AddAuthentication(DevAuthHandler.Scheme)
             .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, DevAuthHandler>(DevAuthHandler.Scheme, null)

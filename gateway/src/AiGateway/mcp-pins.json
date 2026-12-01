@@ -1,1 +1,5 @@
-{"weather":{"get_weather":"PLACEHOLDER"}}
+{
+  "weather": {
+    "get_weather": "72e0888edba1c9f02e38d60ab285e663d5b50db248cf9e08038ee4b54475d5d6"
+  }
+}

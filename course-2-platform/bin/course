@@ -23,6 +23,7 @@ ${C_B}course${C_0} — run labs, check your work, get hints.
   course start <lab>          copy the lab's starter files to workspace/<lab>/ and prepare the lab
   course check <lab>          verify your work; explains every failed check
   course hint <lab> [n]       show hint n (1 = nudge, 2 = direction, 3 = near-solution)
+  course lang es|en           switch hints and page links between Spanish and English
   course solution <lab>       copy the reference solution to workspace/<lab>.solution/ to compare
   course reset <lab>          undo the lab's cluster changes and delete workspace/<lab>/
   course skip <module>        mark a module skipped (only if its gate lab passes — see the diagnostic)
@@ -49,6 +50,9 @@ require_lab() {
   WS="$WORKSPACE/$1"
   export LAB_DIR LAB_ID WS
 }
+
+# Language for hints and messages: COURSE_LANG=es|en, or saved with `course lang es`
+course_lang() { echo "${COURSE_LANG:-$(cat "$STATE_DIR/lang" 2>/dev/null || echo en)}"; }
 
 lab_title() { sed -n 's/^title: *//p' "$1/lab.yaml" 2>/dev/null | head -1; }
 lab_field() { sed -n "s/^$2: *//p" "$1/lab.yaml" 2>/dev/null | head -1; }
@@ -90,7 +94,9 @@ cmd_start() {
   mark "$LAB_ID" started
   echo
   echo "Your files:   workspace/$LAB_ID/"
-  echo "Instructions: $(lab_field "$LAB_DIR" page)"
+  local page; page="$(lab_field "$LAB_DIR" page)"
+  [ "$(course_lang)" = es ] && page="$(echo "$page" | sed 's#content/en/#content/es/#')"
+  echo "Instructions: $page"
   echo "When ready:   course check $LAB_ID"
 }
 
@@ -111,10 +117,11 @@ cmd_hint() {
   [ $# -ge 1 ] || { usage; exit 2; }
   require_lab "$1"
   local n="${2:-}" f="$LAB_DIR/hints.md" seen="$STATE_DIR/hints-$LAB_ID"
+  if [ "$(course_lang)" = es ] && [ -f "$LAB_DIR/hints.es.md" ]; then f="$LAB_DIR/hints.es.md"; fi
   [ -f "$f" ] || { echo "No hints for this lab."; exit 0; }
   if [ -z "$n" ]; then n=$(( $(cat "$seen" 2>/dev/null || echo 0) + 1 )); fi
-  awk -v n="$n" '/^## Hint /{c++} c==n' "$f" | sed '/^$/N;/^\n$/D'
-  local total; total=$(grep -c '^## Hint ' "$f")
+  awk -v n="$n" '/^## (Hint|Pista) /{c++} c==n' "$f"
+  local total; total=$(grep -cE '^## (Hint|Pista) ' "$f")
   echo "$n" > "$seen"
   if [ "$n" -lt "$total" ]; then echo; echo "(hint $n of $total — run again for the next one)"; else echo; echo "(last hint)"; fi
 }
@@ -258,6 +265,11 @@ main() {
     reset) cmd_reset "$@" ;;
     skip) cmd_skip "$@" ;;
     progress) cmd_progress ;;
+    lang)
+      case "${1:-}" in
+        es|en) echo "$1" > "$STATE_DIR/lang"; [ "$1" = es ] && echo "Idioma: español (pistas y páginas en content/es/)." || echo "Language: English." ;;
+        *) echo "Current: $(course_lang). Usage: course lang es | course lang en" ;;
+      esac ;;
     cluster) cmd_cluster "$@" ;;
     aws) cmd_aws "$@" ;;
     selftest) cmd_selftest "$@" ;;

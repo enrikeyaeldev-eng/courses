@@ -125,6 +125,7 @@ case "${1:-status}" in
       all) addon_metrics_server; addon_gateway ;;
     esac
     pass "add-ons ready" ;;
+  registry) registry_up; pass "registry ready at $REGISTRY" ;;
   config) write_config ;;
   *) echo "usage: course cluster up|down [--all]|status|addons [metrics-server|gateway]"; exit 2 ;;
 esac

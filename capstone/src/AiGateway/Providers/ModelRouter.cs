@@ -28,30 +28,7 @@ public sealed class ModelRouter(IOptionsMonitor<GatewayOptions> options)
     public IReadOnlyList<Deployment> Resolve(string? requested)
     {
         var o = options.CurrentValue;
-        // >>> LAB 02: implement the four rules above.
-        var name = string.IsNullOrWhiteSpace(requested) ? "default" : requested.Trim();
-        var providers = new Dictionary<string, ProviderOptions>(o.Providers, StringComparer.OrdinalIgnoreCase);
-        var routes = new Dictionary<string, List<string>>(o.Routes, StringComparer.OrdinalIgnoreCase);
-
-        List<Deployment> result;
-        if (routes.TryGetValue(name, out var providerNames))
-        {
-            result = providerNames
-                .Where(providers.ContainsKey)
-                .Select(p => new Deployment(p, providers[p]))
-                .ToList();
-        }
-        else if (providers.TryGetValue(name, out var single))
-        {
-            result = [new Deployment(name, single)];
-        }
-        else
-        {
-            result = [];
-        }
-
-        if (result.Count == 0) throw new UnknownModelException(name);
-        return result;
-        // <<< LAB 02
+        // TODO LAB 02.2: implement the four rules above.
+        throw new NotImplementedException("LAB 02.2: implement the four rules above.");
     }
 }

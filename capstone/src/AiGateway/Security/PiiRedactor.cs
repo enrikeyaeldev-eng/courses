@@ -28,21 +28,8 @@ public static partial class PiiRedactor
     /// </summary>
     public static RedactionResult Redact(string text)
     {
-        // >>> LAB 10.1: apply the four patterns in order and count replacements.
-        var count = 0;
-        text = Email().Replace(text, _ => { count++; return "[EMAIL]"; });
-        text = Curp().Replace(text, _ => { count++; return "[CURP]"; });
-        text = CardCandidate().Replace(text, m =>
-        {
-            if (!PassesLuhn(m.Value)) return m.Value;
-            count++;
-            return "[CARD]";
-        });
-        text = Phone().Replace(text, _ => { count++; return "[PHONE]"; });
-        return new RedactionResult(text, count);
-        // === STARTER
-        // return new RedactionResult(text, 0); // ⚠ personal data goes straight to the provider
-        // <<< LAB 10.1
+        // TODO LAB 10.1: apply the four patterns in order and count replacements.
+        return new RedactionResult(text, 0); // ⚠ personal data goes straight to the provider
     }
 
     /// <summary>
@@ -51,21 +38,7 @@ public static partial class PiiRedactor
     /// </summary>
     public static bool PassesLuhn(string number)
     {
-        // >>> LAB 10.1: implement Luhn.
-        var digits = number.Where(char.IsDigit).Select(c => c - '0').ToArray();
-        if (digits.Length < 13) return false;
-        var sum = 0;
-        for (var i = 0; i < digits.Length; i++)
-        {
-            var d = digits[digits.Length - 1 - i];
-            if (i % 2 == 1)
-            {
-                d *= 2;
-                if (d > 9) d -= 9;
-            }
-            sum += d;
-        }
-        return sum % 10 == 0;
-        // <<< LAB 10.1
+        // TODO LAB 10.1: implement Luhn.
+        throw new NotImplementedException("LAB 10.1: implement Luhn.");
     }
 }

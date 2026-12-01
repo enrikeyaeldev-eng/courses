@@ -24,17 +24,7 @@ public static partial class SecretRedactor
     /// </summary>
     public static string Redact(string text, IEnumerable<string>? knownSecrets = null)
     {
-        // >>> LAB 07.2: apply the four replacements.
-        if (string.IsNullOrEmpty(text)) return text;
-        foreach (var secret in knownSecrets ?? [])
-            if (!string.IsNullOrEmpty(secret) && secret.Length >= 8)
-                text = text.Replace(secret, Mask, StringComparison.Ordinal);
-        text = BearerToken().Replace(text, "Bearer " + Mask);
-        text = OpenAiStyleKey().Replace(text, "sk-" + Mask);
-        text = AwsAccessKeyId().Replace(text, m => m.Groups[1].Value + Mask);
+        // TODO LAB 07.2: apply the four replacements.
         return text;
-        // === STARTER
-        // return text;
-        // <<< LAB 07.2
     }
 }

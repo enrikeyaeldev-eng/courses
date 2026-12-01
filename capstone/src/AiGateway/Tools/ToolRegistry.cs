@@ -36,11 +36,7 @@ public sealed class ToolRegistry
     /// </summary>
     public IReadOnlyList<GatewayTool> GetToolsFor(ClientOptions client)
     {
-        // >>> LAB 04.1: filter All by the client's allowlist.
-        var allowed = new HashSet<string>(client.AllowedTools, StringComparer.OrdinalIgnoreCase);
-        return All.Where(t => allowed.Contains(t.Name)).ToList();
-        // === STARTER
-        // return All; // ⚠ allows every tool for every client
-        // <<< LAB 04.1
+        // TODO LAB 04.1: filter All by the client's allowlist.
+        return All; // ⚠ allows every tool for every client
     }
 }

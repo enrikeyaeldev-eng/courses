@@ -28,18 +28,8 @@ public sealed class InMemoryVectorIndex
     /// </summary>
     public static float CosineSimilarity(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
     {
-        // >>> LAB 08.2: compute cosine similarity by hand.
-        if (a.Length != b.Length) throw new ArgumentException("Vectors must have the same dimensions.");
-        double dot = 0, na = 0, nb = 0;
-        for (var i = 0; i < a.Length; i++)
-        {
-            dot += a[i] * b[i];
-            na += a[i] * a[i];
-            nb += b[i] * b[i];
-        }
-        if (na == 0 || nb == 0) return 0;
-        return (float)(dot / (Math.Sqrt(na) * Math.Sqrt(nb)));
-        // <<< LAB 08.2
+        // TODO LAB 08.2: compute cosine similarity by hand.
+        throw new NotImplementedException("LAB 08.2: compute cosine similarity by hand.");
     }
 
     /// <summary>
@@ -50,13 +40,7 @@ public sealed class InMemoryVectorIndex
     {
         List<(DocumentChunk Chunk, float[] Vector)> snapshot;
         lock (_gate) snapshot = _items.ToList();
-        // >>> LAB 08.2: score every item, filter, sort descending, take topK.
-        return snapshot
-            .Select(i => new SearchHit(i.Chunk, CosineSimilarity(query.Span, i.Vector)))
-            .Where(h => h.Score >= minScore)
-            .OrderByDescending(h => h.Score)
-            .Take(topK)
-            .ToList();
-        // <<< LAB 08.2
+        // TODO LAB 08.2: score every item, filter, sort descending, take topK.
+        throw new NotImplementedException("LAB 08.2: score every item, filter, sort descending, take topK.");
     }
 }

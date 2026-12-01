@@ -29,29 +29,7 @@ public sealed class BriefingWorkflow(IChatClient chatClient, int maxRounds = 3)
     /// </summary>
     public async Task<BriefingResult> RunAsync(string topic, CancellationToken cancellationToken = default)
     {
-        // >>> LAB E1: build the agents and run the bounded loop.
-        AIAgent planner = chatClient.AsAIAgent(instructions: PlannerInstructions, name: "planner");
-        AIAgent writer = chatClient.AsAIAgent(instructions: WriterInstructions, name: "writer");
-        AIAgent reviewer = chatClient.AsAIAgent(instructions: ReviewerInstructions, name: "reviewer");
-
-        var plan = (await planner.RunAsync($"Topic: {topic}", cancellationToken: cancellationToken)).Text;
-        var feedback = new List<string>();
-        var draft = "";
-
-        for (var round = 1; round <= maxRounds; round++)
-        {
-            var prompt = round == 1
-                ? $"Outline:\n{plan}"
-                : $"Outline:\n{plan}\n\nPrevious draft:\n{draft}\n\nReviewer feedback:\n{feedback[^1]}";
-            draft = (await writer.RunAsync(prompt, cancellationToken: cancellationToken)).Text;
-
-            var review = (await reviewer.RunAsync($"Outline:\n{plan}\n\nBriefing:\n{draft}", cancellationToken: cancellationToken)).Text;
-            if (review.Trim().StartsWith("APPROVED", StringComparison.OrdinalIgnoreCase))
-                return new BriefingResult(plan, draft, true, round, feedback);
-            feedback.Add(review);
-        }
-
-        return new BriefingResult(plan, draft, false, maxRounds, feedback);
-        // <<< LAB E1
+        // TODO LAB E1: build the agents and run the bounded loop.
+        throw new NotImplementedException("LAB E1: build the agents and run the bounded loop.");
     }
 }

@@ -23,17 +23,8 @@ public sealed class FallbackChatClient(IReadOnlyList<(string Name, IChatClient C
     /// </summary>
     public static bool IsTransient(Exception ex, CancellationToken callerToken)
     {
-        // >>> LAB 06.1: classify the exception.
-        static bool TransientStatus(int code) => code is 408 or 429 || code >= 500;
-        return ex switch
-        {
-            HttpRequestException h => h.StatusCode is null || TransientStatus((int)h.StatusCode),
-            ClientResultException c => TransientStatus(c.Status),
-            TimeoutException => true,
-            TaskCanceledException => !callerToken.IsCancellationRequested,
-            _ => false,
-        };
-        // <<< LAB 06.1
+        // TODO LAB 06.1: classify the exception.
+        throw new NotImplementedException("LAB 06.1: classify the exception.");
     }
 
     /// <summary>
@@ -42,23 +33,8 @@ public sealed class FallbackChatClient(IReadOnlyList<(string Name, IChatClient C
     /// </summary>
     public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
     {
-        // >>> LAB 06.1: loop over providers with IsTransient.
-        var list = messages as IList<ChatMessage> ?? messages.ToList();
-        var failures = new List<Exception>();
-        foreach (var (name, client) in providers)
-        {
-            try
-            {
-                return await client.GetResponseAsync(list, options, cancellationToken);
-            }
-            catch (Exception ex) when (IsTransient(ex, cancellationToken))
-            {
-                logger?.LogWarning(ex, "Provider {Provider} failed with a transient error; trying the next one.", name);
-                failures.Add(ex);
-            }
-        }
-        throw new AllProvidersFailedException(failures);
-        // <<< LAB 06.1
+        // TODO LAB 06.1: loop over providers with IsTransient.
+        throw new NotImplementedException("LAB 06.1: loop over providers with IsTransient.");
     }
 
     /// <summary>

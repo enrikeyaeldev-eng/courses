@@ -20,21 +20,7 @@ public static class TrifectaCheck
     /// </summary>
     public static TrifectaResult Evaluate(IEnumerable<GatewayTool> tools, ToolCapabilities contextCapabilities = ToolCapabilities.None)
     {
-        // >>> LAB 10.3: OR the flags together and explain which tools contribute.
-        var list = tools.ToList();
-        var combined = list.Aggregate(contextCapabilities, (acc, t) => acc | t.Capabilities);
-        var explanation = new List<string>();
-        foreach (var flag in new[] { ToolCapabilities.ReadsPrivateData, ToolCapabilities.ReadsUntrustedContent, ToolCapabilities.CommunicatesExternally })
-        {
-            if (!combined.HasFlag(flag)) continue;
-            var names = list.Where(t => t.Capabilities.HasFlag(flag)).Select(t => t.Name).ToList();
-            if (contextCapabilities.HasFlag(flag)) names.Insert(0, "context");
-            explanation.Add($"{flag}: {string.Join(", ", names)}");
-        }
-        const ToolCapabilities all = ToolCapabilities.ReadsPrivateData | ToolCapabilities.ReadsUntrustedContent | ToolCapabilities.CommunicatesExternally;
-        return new TrifectaResult((combined & all) == all, combined, explanation);
-        // === STARTER
-        // return new TrifectaResult(false, ToolCapabilities.None, []);
-        // <<< LAB 10.3
+        // TODO LAB 10.3: OR the flags together and explain which tools contribute.
+        return new TrifectaResult(false, ToolCapabilities.None, []);
     }
 }

@@ -21,13 +21,8 @@ public static partial class PromptTemplate
     /// </summary>
     public static string Render(string template, IReadOnlyDictionary<string, string> values)
     {
-        // >>> LAB 03.1: use Placeholder().Replace with a MatchEvaluator.
-        return Placeholder().Replace(template, m =>
-        {
-            var name = m.Groups[1].Value;
-            return values.TryGetValue(name, out var v) ? v : throw new MissingPromptVariableException(name);
-        });
-        // <<< LAB 03.1
+        // TODO LAB 03.1: use Placeholder().Replace with a MatchEvaluator.
+        throw new NotImplementedException("LAB 03.1: use Placeholder().Replace with a MatchEvaluator.");
     }
 
     /// <summary>Loads a template from the Prompts folder next to the app. Provided.</summary>

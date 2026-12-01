@@ -16,22 +16,13 @@ public sealed class MonthlyBudgetGuard(IUsageStore store, IReadOnlyDictionary<st
 {
     public bool CanSpend(string clientId, decimal estimatedCostUsd)
     {
-        // >>> LAB 11.2: the code below is the fixed version.
+        // TODO LAB 11.2: review this agent-written code, write tests that expose its defects, then fix it.
         ArgumentOutOfRangeException.ThrowIfNegative(estimatedCostUsd);
-        if (!monthlyBudgetsUsd.TryGetValue(clientId, out var budget)) return false;
+        if (!monthlyBudgetsUsd.TryGetValue(clientId, out var budget)) return true;
 
-        var now = time.GetUtcNow();
-        var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
-        var spent = store.Records(clientId, monthStart).Sum(r => r.CostUsd ?? 0m);
-        return spent + estimatedCostUsd <= budget;
-        // === STARTER
-        // ArgumentOutOfRangeException.ThrowIfNegative(estimatedCostUsd);
-        // if (!monthlyBudgetsUsd.TryGetValue(clientId, out var budget)) return true;
-        //
-        // var now = time.GetLocalNow();
-        // var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, now.Offset);
-        // var spent = store.Records(since: monthStart).Sum(r => r.CostUsd ?? 0m);
-        // return spent + estimatedCostUsd < budget;
-        // <<< LAB 11.2
+        var now = time.GetLocalNow();
+        var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, now.Offset);
+        var spent = store.Records(since: monthStart).Sum(r => r.CostUsd ?? 0m);
+        return spent + estimatedCostUsd < budget;
     }
 }

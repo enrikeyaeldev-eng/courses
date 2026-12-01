@@ -44,42 +44,7 @@ public sealed partial class RagService(
     /// </summary>
     public async Task<RagAnswer> AskAsync(string question, CancellationToken cancellationToken = default)
     {
-        // >>> LAB 08.3: retrieve, prompt with numbered sources, call the model, check the citations.
-        var queryVector = await embeddings.GenerateVectorAsync(question, cancellationToken: cancellationToken);
-        var hits = index.Search(queryVector, topK, minScore);
-        if (hits.Count == 0) return new RagAnswer(NoAnswer, [], [], 0);
-
-        var prompt = new StringBuilder();
-        for (var i = 0; i < hits.Count; i++)
-        {
-            var c = hits[i].Chunk;
-            prompt.AppendLine($"[{i + 1}] {c.SourceId} — {c.Heading}");
-            prompt.AppendLine(UntrustedContent.Wrap(c.Id, c.Text));
-            prompt.AppendLine();
-        }
-        prompt.Append("Question: ").Append(question);
-
-        var response = await chat.GetResponseAsync(
-            [new ChatMessage(ChatRole.System, SystemPrompt), new ChatMessage(ChatRole.User, prompt.ToString())],
-            new ChatOptions { Temperature = 0 },
-            cancellationToken);
-
-        var citations = new List<Citation>();
-        var invalid = new List<int>();
-        foreach (Match m in CitationPattern().Matches(response.Text))
-        {
-            var n = int.Parse(m.Groups[1].Value);
-            if (n >= 1 && n <= hits.Count)
-            {
-                if (citations.All(c => c.Number != n))
-                    citations.Add(new Citation(n, hits[n - 1].Chunk.SourceId, hits[n - 1].Chunk.Heading));
-            }
-            else if (!invalid.Contains(n))
-            {
-                invalid.Add(n);
-            }
-        }
-        return new RagAnswer(response.Text, citations, invalid, hits.Count);
-        // <<< LAB 08.3
+        // TODO LAB 08.3: retrieve, prompt with numbered sources, call the model, check the citations.
+        throw new NotImplementedException("LAB 08.3: retrieve, prompt with numbered sources, call the model, check the citations.");
     }
 }

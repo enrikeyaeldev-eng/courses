@@ -25,19 +25,7 @@ public sealed class CostCalculator(IReadOnlyDictionary<string, ModelPrice> price
     /// </summary>
     public decimal? Calculate(string? modelId, UsageDetails? usage)
     {
-        // >>> LAB 01: look up the price (case-insensitive) and apply the three rates.
-        if (modelId is null || usage is null) return null;
-        var price = prices.FirstOrDefault(p => string.Equals(p.Key, modelId, StringComparison.OrdinalIgnoreCase)).Value;
-        if (price is null) return null;
-
-        long input = usage.InputTokenCount ?? 0;
-        long cached = Math.Min(usage.CachedInputTokenCount ?? 0, input);
-        long output = usage.OutputTokenCount ?? 0;
-
-        var cost = (input - cached) * price.InputPerMillion
-                 + cached * (price.CachedInputPerMillion ?? price.InputPerMillion)
-                 + output * price.OutputPerMillion;
-        return Math.Round(cost / 1_000_000m, 6);
-        // <<< LAB 01
+        // TODO LAB 01.2: look up the price (case-insensitive) and apply the three rates.
+        throw new NotImplementedException("LAB 01.2: look up the price (case-insensitive) and apply the three rates.");
     }
 }

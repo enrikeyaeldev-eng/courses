@@ -18,29 +18,7 @@ public static class EvalRunner
         IReadOnlyList<IEvaluator> evaluators,
         CancellationToken cancellationToken = default)
     {
-        // >>> LAB 09.3: run, score, aggregate.
-        var results = new List<CaseResult>();
-        foreach (var c in cases)
-        {
-            string output;
-            try
-            {
-                output = await system(c, cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
-            {
-                results.Add(new CaseResult(c.Id, "", [], false, ex.Message));
-                continue;
-            }
-
-            var scores = new List<EvalScore>();
-            foreach (var e in evaluators)
-                if (await e.EvaluateAsync(c, output, cancellationToken) is { } s) scores.Add(s);
-
-            results.Add(new CaseResult(c.Id, output, scores, scores.Count > 0 && scores.All(s => s.Passed)));
-        }
-        var rate = results.Count == 0 ? 0 : (double)results.Count(r => r.Passed) / results.Count;
-        return new EvalReport(results, rate);
-        // <<< LAB 09.3
+        // TODO LAB 09.3: run, score, aggregate.
+        throw new NotImplementedException("LAB 09.3: run, score, aggregate.");
     }
 }

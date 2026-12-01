@@ -32,31 +32,7 @@ public static class StructuredExtractor
         int maxAttempts = 2,
         CancellationToken cancellationToken = default)
     {
-        // >>> LAB 03.2: call, parse, validate, repair once, then give up.
-        List<ChatMessage> messages = [new(ChatRole.System, systemPrompt), new(ChatRole.User, input)];
-        var options = new ChatOptions { Temperature = 0 };
-        IReadOnlyList<string> errors = [];
-
-        for (var attempt = 1; attempt <= maxAttempts; attempt++)
-        {
-            var response = await client.GetResponseAsync<T>(messages, options, cancellationToken: cancellationToken);
-            if (response.TryGetResult(out var result) && result is not null)
-            {
-                errors = validate(result);
-                if (errors.Count == 0) return result;
-            }
-            else
-            {
-                errors = ["response was not valid JSON for the schema"];
-            }
-
-            messages.AddRange(response.Messages);
-            messages.Add(new ChatMessage(ChatRole.User,
-                "Your previous answer had these problems:\n- " + string.Join("\n- ", errors) +
-                "\nReply again with corrected JSON only."));
-        }
-
-        throw new StructuredOutputException($"No valid {typeof(T).Name} after {maxAttempts} attempts.", errors);
-        // <<< LAB 03.2
+        // TODO LAB 03.2: call, parse, validate, repair once, then give up.
+        throw new NotImplementedException("LAB 03.2: call, parse, validate, repair once, then give up.");
     }
 }

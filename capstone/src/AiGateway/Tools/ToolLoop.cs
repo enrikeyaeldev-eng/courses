@@ -36,52 +36,7 @@ public static class ToolLoop
         int maxModelCalls = 5,
         CancellationToken cancellationToken = default)
     {
-        // >>> LAB 04.2: implement the loop described above.
-        var callOptions = options?.Clone() ?? new ChatOptions();
-        callOptions.Tools = [.. tools];
-        var byName = tools.ToDictionary(t => t.Name, StringComparer.OrdinalIgnoreCase);
-        var toolCalls = new List<string>();
-        var total = new UsageDetails();
-
-        for (var call = 1; call <= maxModelCalls; call++)
-        {
-            var response = await client.GetResponseAsync(messages, callOptions, cancellationToken);
-            if (response.Usage is not null) total.Add(response.Usage);
-            messages.AddRange(response.Messages);
-
-            var requests = response.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>().ToList();
-            if (requests.Count == 0)
-            {
-                response.Usage = total;
-                return new ToolLoopResult(response, call, toolCalls, total);
-            }
-
-            var results = new List<AIContent>();
-            foreach (var request in requests)
-            {
-                toolCalls.Add(request.Name);
-                object? result;
-                if (!byName.TryGetValue(request.Name, out var tool))
-                {
-                    result = $"Error: unknown tool '{request.Name}'";
-                }
-                else
-                {
-                    try
-                    {
-                        result = await tool.InvokeAsync(new AIFunctionArguments(request.Arguments), cancellationToken);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        result = "Error: " + ex.Message;
-                    }
-                }
-                results.Add(new FunctionResultContent(request.CallId, result));
-            }
-            messages.Add(new ChatMessage(ChatRole.Tool, results));
-        }
-
-        throw new ToolLoopLimitExceededException(maxModelCalls);
-        // <<< LAB 04.2
+        // TODO LAB 04.2: implement the loop described above.
+        throw new NotImplementedException("LAB 04.2: implement the loop described above.");
     }
 }

@@ -22,16 +22,8 @@ public sealed class ContainsEvaluator : IEvaluator
     /// </summary>
     public ValueTask<EvalScore?> EvaluateAsync(EvalCase evalCase, string output, CancellationToken cancellationToken = default)
     {
-        // >>> LAB 09.1: implement the contains / not-contains check.
-        var e = evalCase.Expect;
-        if (e.Contains is null && e.NotContains is null) return ValueTask.FromResult<EvalScore?>(null);
-        var missing = (e.Contains ?? []).Where(s => !output.Contains(s, StringComparison.OrdinalIgnoreCase)).ToList();
-        var forbidden = (e.NotContains ?? []).Where(s => output.Contains(s, StringComparison.OrdinalIgnoreCase)).ToList();
-        var problems = new List<string>();
-        if (missing.Count > 0) problems.Add("missing: " + string.Join(", ", missing));
-        if (forbidden.Count > 0) problems.Add("forbidden: " + string.Join(", ", forbidden));
-        return ValueTask.FromResult<EvalScore?>(new EvalScore(Name, problems.Count == 0, problems.Count == 0 ? "ok" : string.Join("; ", problems)));
-        // <<< LAB 09.1
+        // TODO LAB 09.1: implement the contains / not-contains check.
+        throw new NotImplementedException("LAB 09.1: implement the contains / not-contains check.");
     }
 }
 
@@ -45,25 +37,8 @@ public sealed class JsonEvaluator : IEvaluator
     /// </summary>
     public ValueTask<EvalScore?> EvaluateAsync(EvalCase evalCase, string output, CancellationToken cancellationToken = default)
     {
-        // >>> LAB 09.1: parse with JsonDocument and check the properties.
-        var required = evalCase.Expect.JsonRequired;
-        if (required is null) return ValueTask.FromResult<EvalScore?>(null);
-        try
-        {
-            using var doc = JsonDocument.Parse(output.Trim());
-            if (doc.RootElement.ValueKind != JsonValueKind.Object)
-                return ValueTask.FromResult<EvalScore?>(new EvalScore(Name, false, "not a JSON object"));
-            var names = doc.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var missing = required.Where(r => !names.Contains(r)).ToList();
-            return ValueTask.FromResult<EvalScore?>(missing.Count == 0
-                ? new EvalScore(Name, true, "ok")
-                : new EvalScore(Name, false, "missing properties: " + string.Join(", ", missing)));
-        }
-        catch (JsonException ex)
-        {
-            return ValueTask.FromResult<EvalScore?>(new EvalScore(Name, false, "invalid JSON: " + ex.Message));
-        }
-        // <<< LAB 09.1
+        // TODO LAB 09.1: parse with JsonDocument and check the properties.
+        throw new NotImplementedException("LAB 09.1: parse with JsonDocument and check the properties.");
     }
 }
 
@@ -80,15 +55,7 @@ public sealed partial class CitationEvaluator : IEvaluator
     /// </summary>
     public ValueTask<EvalScore?> EvaluateAsync(EvalCase evalCase, string output, CancellationToken cancellationToken = default)
     {
-        // >>> LAB 09.1: extract, validate and count citations.
-        if (evalCase.Expect.MinCitations is not { } min) return ValueTask.FromResult<EvalScore?>(null);
-        var numbers = Citation().Matches(output).Select(m => int.Parse(m.Groups[1].Value)).Distinct().ToList();
-        var invalid = numbers.Where(n => n < 1 || n > evalCase.SourceCount).ToList();
-        if (invalid.Count > 0)
-            return ValueTask.FromResult<EvalScore?>(new EvalScore(Name, false, "cites sources that do not exist: " + string.Join(", ", invalid)));
-        return ValueTask.FromResult<EvalScore?>(numbers.Count >= min
-            ? new EvalScore(Name, true, $"{numbers.Count} citation(s)")
-            : new EvalScore(Name, false, $"needs {min} citation(s), found {numbers.Count}"));
-        // <<< LAB 09.1
+        // TODO LAB 09.1: extract, validate and count citations.
+        throw new NotImplementedException("LAB 09.1: extract, validate and count citations.");
     }
 }

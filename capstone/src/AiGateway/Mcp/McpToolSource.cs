@@ -15,12 +15,8 @@ public static class McpToolSource
     /// </summary>
     public static async Task<IReadOnlyList<GatewayTool>> LoadAsync(McpClient client, string prefix, CancellationToken cancellationToken = default)
     {
-        // >>> LAB 05.2: list, rename, wrap.
-        var tools = await client.ListToolsAsync(cancellationToken: cancellationToken);
-        return tools
-            .Select(t => new GatewayTool(t.WithName($"{prefix}_{t.Name}"), ToolCapabilities.ReadsUntrustedContent))
-            .ToList();
-        // <<< LAB 05.2
+        // TODO LAB 05.2: list, rename, wrap.
+        throw new NotImplementedException("LAB 05.2: list, rename, wrap.");
     }
 }
 

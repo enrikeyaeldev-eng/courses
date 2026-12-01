@@ -25,11 +25,8 @@ public sealed class UsageTrackingChatClient(IChatClient inner, IUsageStore store
     public override async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
     {
         var response = await base.GetResponseAsync(messages, options, cancellationToken);
-        // >>> LAB 07.1: record the response's usage.
-        Record(response, options);
-        // === STARTER
-        // // Nothing is recorded yet.
-        // <<< LAB 07.1
+        // TODO LAB 07.1: record the response's usage.
+        // Nothing is recorded yet.
         return response;
     }
 
@@ -45,31 +42,13 @@ public sealed class UsageTrackingChatClient(IChatClient inner, IUsageStore store
             seen.Add(update);
             yield return update;
         }
-        // >>> LAB 07.1: combine the updates and record usage.
-        Record(seen.ToChatResponse(), options);
-        // === STARTER
-        // // Nothing is recorded yet.
-        // <<< LAB 07.1
+        // TODO LAB 07.1: combine the updates and record usage.
+        // Nothing is recorded yet.
     }
 
     private void Record(ChatResponse response, ChatOptions? options)
     {
-        // >>> LAB 07.1: build the UsageRecord, store it, and update the two counters.
-        var clientId = ClientContext.GetClientId(options);
-        var model = response.ModelId ?? this.GetService<ChatClientMetadata>()?.DefaultModelId ?? "unknown";
-        long input = response.Usage?.InputTokenCount ?? 0;
-        long output = response.Usage?.OutputTokenCount ?? 0;
-        var cost = costs.Calculate(model, response.Usage);
-
-        store.Record(new UsageRecord(_time.GetUtcNow(), clientId, model, input, output, cost));
-
-        var clientTag = new KeyValuePair<string, object?>("client", clientId);
-        var modelTag = new KeyValuePair<string, object?>("model", model);
-        GatewayTelemetry.Tokens.Add(input, clientTag, modelTag, new("direction", "input"));
-        GatewayTelemetry.Tokens.Add(output, clientTag, modelTag, new("direction", "output"));
-        if (cost is { } c) GatewayTelemetry.CostUsd.Add((double)c, clientTag, modelTag);
-        // === STARTER
-        // throw new NotImplementedException("LAB 07.1");
-        // <<< LAB 07.1
+        // TODO LAB 07.1: build the UsageRecord, store it, and update the two counters.
+        throw new NotImplementedException("LAB 07.1");
     }
 }

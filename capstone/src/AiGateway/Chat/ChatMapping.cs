@@ -16,38 +16,15 @@ public static class ChatMapping
     /// </summary>
     public static List<ChatMessage> ToChatMessages(IReadOnlyList<ChatMessageDto> messages)
     {
-        // >>> LAB 02: validate and map roles to ChatRole.System / User / Assistant.
-        if (messages.Count == 0) throw new InvalidChatRequestException("At least one message is required.");
-
-        var result = new List<ChatMessage>(messages.Count);
-        foreach (var m in messages)
-        {
-            var role = m.Role?.Trim().ToLowerInvariant() switch
-            {
-                "system" => ChatRole.System,
-                "user" => ChatRole.User,
-                "assistant" => ChatRole.Assistant,
-                _ => throw new InvalidChatRequestException($"Role '{m.Role}' is not allowed."),
-            };
-            result.Add(new ChatMessage(role, m.Content ?? string.Empty));
-        }
-
-        if (result[^1].Role != ChatRole.User)
-            throw new InvalidChatRequestException("The last message must come from the user.");
-        return result;
-        // <<< LAB 02
+        // TODO LAB 02.3: validate and map roles to ChatRole.System / User / Assistant.
+        throw new NotImplementedException("LAB 02.3: validate and map roles to ChatRole.System / User / Assistant.");
     }
 
     /// <summary>Builds <see cref="ChatOptions"/>: copy Temperature and MaxTokens (→ MaxOutputTokens).</summary>
     public static ChatOptions ToChatOptions(ChatRequestDto request)
     {
-        // >>> LAB 02: create ChatOptions from the request.
-        return new ChatOptions
-        {
-            Temperature = request.Temperature,
-            MaxOutputTokens = request.MaxTokens,
-        };
-        // <<< LAB 02
+        // TODO LAB 02.3: create ChatOptions from the request.
+        throw new NotImplementedException("LAB 02.3: create ChatOptions from the request.");
     }
 
     /// <summary>
@@ -57,17 +34,7 @@ public static class ChatMapping
     /// </summary>
     public static ChatResponseDto ToResponseDto(ChatResponse response, CostCalculator costs)
     {
-        // >>> LAB 02: map the ChatResponse to ChatResponseDto.
-        var input = response.Usage?.InputTokenCount ?? 0;
-        var output = response.Usage?.OutputTokenCount ?? 0;
-        var total = response.Usage?.TotalTokenCount ?? input + output;
-        return new ChatResponseDto
-        {
-            Model = response.ModelId,
-            Content = response.Text,
-            FinishReason = response.FinishReason?.Value,
-            Usage = new UsageDto(input, output, total, costs.Calculate(response.ModelId, response.Usage)),
-        };
-        // <<< LAB 02
+        // TODO LAB 02.3: map the ChatResponse to ChatResponseDto.
+        throw new NotImplementedException("LAB 02.3: map the ChatResponse to ChatResponseDto.");
     }
 }

@@ -24,10 +24,7 @@ public static class GatewayTelemetry
     /// </summary>
     public static void ConfigureChatTelemetry(OpenTelemetryChatClient client, TelemetryOptions options)
     {
-        // >>> LAB 07.2: set EnableSensitiveData from options.
-        client.EnableSensitiveData = options.LogContent;
-        // === STARTER
-        // client.EnableSensitiveData = true; // ⚠ records every prompt in your traces
-        // <<< LAB 07.2
+        // TODO LAB 07.2: set EnableSensitiveData from options.
+        client.EnableSensitiveData = true; // ⚠ records every prompt in your traces
     }
 }

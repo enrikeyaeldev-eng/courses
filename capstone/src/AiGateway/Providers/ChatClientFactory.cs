@@ -28,32 +28,8 @@ public static class ChatClientFactory
     /// </summary>
     public static IChatClient Create(ProviderOptions options)
     {
-        // >>> LAB 02: validate, then switch on options.Type and return the right IChatClient.
-        if (string.IsNullOrWhiteSpace(options.Model))
-            throw new ArgumentException("Provider needs a Model.", nameof(options));
-
-        switch (options.Type.Trim().ToLowerInvariant())
-        {
-            case "ollama":
-                return new OllamaApiClient(new Uri(options.Endpoint ?? DefaultOllamaEndpoint), options.Model);
-
-            case "openai":
-                if (string.IsNullOrWhiteSpace(options.ApiKey))
-                    throw new ArgumentException("OpenAI-compatible providers need an ApiKey (set it with an environment variable).", nameof(options));
-                var clientOptions = new OpenAIClientOptions();
-                if (options.Endpoint is not null) clientOptions.Endpoint = new Uri(options.Endpoint);
-                return new OpenAIClient(new ApiKeyCredential(options.ApiKey), clientOptions)
-                    .GetChatClient(options.Model)
-                    .AsIChatClient();
-
-            case "bedrock":
-                var region = RegionEndpoint.GetBySystemName(options.Region ?? "us-east-1");
-                return new AmazonBedrockRuntimeClient(region).AsIChatClient(options.Model);
-
-            default:
-                throw new NotSupportedException($"Unknown provider type '{options.Type}'.");
-        }
-        // <<< LAB 02
+        // TODO LAB 02.1: validate, then switch on options.Type and return the right IChatClient.
+        throw new NotImplementedException("LAB 02.1: validate, then switch on options.Type and return the right IChatClient.");
     }
 
     /// <summary>Embedding generators for RAG (Module 08). Provided for you.</summary>

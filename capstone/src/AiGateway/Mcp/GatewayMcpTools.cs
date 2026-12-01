@@ -26,17 +26,8 @@ public sealed class GatewayMcpTools
     public static IReadOnlyList<ModelRouteInfo> ListModels(IOptionsMonitor<GatewayOptions> options)
     {
         var o = options.CurrentValue;
-        // >>> LAB 05.1: build the list from o.Routes and o.Providers.
-        var providers = new Dictionary<string, ProviderOptions>(o.Providers, StringComparer.OrdinalIgnoreCase);
-        return o.Routes
-            .OrderBy(r => r.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(r =>
-            {
-                var names = r.Value.Where(providers.ContainsKey).ToList();
-                return new ModelRouteInfo(r.Key, names, names.Select(n => providers[n].Model).ToList());
-            })
-            .ToList();
-        // <<< LAB 05.1
+        // TODO LAB 05.1: build the list from o.Routes and o.Providers.
+        throw new NotImplementedException("LAB 05.1: build the list from o.Routes and o.Providers.");
     }
 
     /// <summary>
@@ -47,12 +38,7 @@ public sealed class GatewayMcpTools
     [Description("Returns token usage and estimated cost for the calling client, grouped by model.")]
     public static IReadOnlyList<UsageSummary> GetMyUsage(IUsageStore store, IHttpContextAccessor http)
     {
-        // >>> LAB 05.1: summarize the caller's own records.
-        var client = http.HttpContext?.GetClient();
-        if (client is null) return [];
-        return InMemoryUsageStore.Summarize(store.Records(client.Id));
-        // === STARTER
-        // return InMemoryUsageStore.Summarize(store.Records()); // ⚠ leaks every client's usage
-        // <<< LAB 05.1
+        // TODO LAB 05.1: summarize the caller's own records.
+        return InMemoryUsageStore.Summarize(store.Records()); // ⚠ leaks every client's usage
     }
 }

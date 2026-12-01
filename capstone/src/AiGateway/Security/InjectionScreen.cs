@@ -34,27 +34,8 @@ public static partial class InjectionScreen
     /// </summary>
     public static ScreenResult Screen(string text)
     {
-        // >>> LAB 10.2: check each pattern and collect reasons.
-        var reasons = new List<string>();
-        if (IgnoreInstructionsEn().IsMatch(text) || IgnoreInstructionsEs().IsMatch(text)) reasons.Add("ignore-instructions");
-        if (RevealPrompt().IsMatch(text)) reasons.Add("prompt-extraction");
-        if (RoleOverride().IsMatch(text)) reasons.Add("role-override");
-        if (HasHiddenCharacters(text)) reasons.Add("hidden-characters");
-        return new ScreenResult(reasons.Count > 0, reasons);
-
-        static bool HasHiddenCharacters(string s)
-        {
-            for (var i = 0; i < s.Length; i++)
-            {
-                int cp = s[i];
-                if (char.IsHighSurrogate(s[i]) && i + 1 < s.Length) { cp = char.ConvertToUtf32(s[i], s[i + 1]); i++; }
-                if (cp is >= 0x200B and <= 0x200F or 0x2060 or 0xFEFF or >= 0xE0000 and <= 0xE007F) return true;
-            }
-            return false;
-        }
-        // === STARTER
-        // return new ScreenResult(false, []);
-        // <<< LAB 10.2
+        // TODO LAB 10.2: check each pattern and collect reasons.
+        return new ScreenResult(false, []);
     }
 }
 

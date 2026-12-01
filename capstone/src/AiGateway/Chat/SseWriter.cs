@@ -23,26 +23,7 @@ public static class SseWriter
     /// </summary>
     public static async Task WriteAsync(HttpResponse response, IAsyncEnumerable<ChatResponseUpdate> updates, CancellationToken cancellationToken)
     {
-        // >>> LAB 03.3: set headers, stream deltas, finish with a done event.
-        response.ContentType = "text/event-stream";
-        response.Headers.CacheControl = "no-cache";
-        string? finishReason = null;
-        try
-        {
-            await foreach (var update in updates.WithCancellation(cancellationToken))
-            {
-                if (update.FinishReason is { } fr) finishReason = fr.Value;
-                if (string.IsNullOrEmpty(update.Text)) continue;
-                await response.WriteAsync($"data: {JsonSerializer.Serialize(new { delta = update.Text }, Json)}\n\n", cancellationToken);
-                await response.Body.FlushAsync(cancellationToken);
-            }
-            await response.WriteAsync($"event: done\ndata: {JsonSerializer.Serialize(new { finishReason }, Json)}\n\n", cancellationToken);
-            await response.Body.FlushAsync(cancellationToken);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            // Client went away. Nothing to do: stopping the enumeration also cancels the upstream model call.
-        }
-        // <<< LAB 03.3
+        // TODO LAB 03.3: set headers, stream deltas, finish with a done event.
+        throw new NotImplementedException("LAB 03.3: set headers, stream deltas, finish with a done event.");
     }
 }

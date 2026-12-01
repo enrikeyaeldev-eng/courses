@@ -21,21 +21,7 @@ public static class RateLimitPolicy
     /// </summary>
     public static RateLimitPartition<string> GetPartition(ClientOptions? client)
     {
-        // >>> LAB 06.2: build the token-bucket partition.
-        if (client is null)
-            return RateLimitPartition.GetTokenBucketLimiter("anonymous", _ => Bucket(1));
-        return RateLimitPartition.GetTokenBucketLimiter(client.Id, _ => Bucket(client.RequestsPerMinute));
-
-        static TokenBucketRateLimiterOptions Bucket(int perMinute) => new()
-        {
-            TokenLimit = Math.Max(1, perMinute),
-            TokensPerPeriod = Math.Max(1, perMinute / 6),
-            ReplenishmentPeriod = TimeSpan.FromSeconds(10),
-            AutoReplenishment = true,
-            QueueLimit = 0,
-        };
-        // === STARTER
-        // return RateLimitPartition.GetNoLimiter(client?.Id ?? "anonymous"); // no limit yet
-        // <<< LAB 06.2
+        // TODO LAB 06.2: build the token-bucket partition.
+        return RateLimitPartition.GetNoLimiter(client?.Id ?? "anonymous"); // no limit yet
     }
 }

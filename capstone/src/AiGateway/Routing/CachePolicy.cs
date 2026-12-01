@@ -19,14 +19,8 @@ public static class CachePolicy
     /// </summary>
     public static bool IsCacheable(IEnumerable<ChatMessage> messages, ChatOptions? options)
     {
-        // >>> LAB 06.3: implement the four rules.
-        if (options is null || options.Temperature != 0f) return false;
-        if (options.Tools is { Count: > 0 }) return false;
-        if (options.AdditionalProperties?.TryGetValue(NoCacheProperty, out var noCache) == true && noCache is true) return false;
-        return messages.All(m => m.Contents.All(c => c is TextContent));
-        // === STARTER
-        // return false; // nothing is cached yet
-        // <<< LAB 06.3
+        // TODO LAB 06.3: implement the four rules.
+        return false; // nothing is cached yet
     }
 }
 

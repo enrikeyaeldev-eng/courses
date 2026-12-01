@@ -80,7 +80,7 @@ dotnet run tools/lab.cs -- check 03
 
 ```bash
 curl -N localhost:5080/v1/chat/stream -H "Authorization: Bearer dev-key-change-me" -H "Content-Type: application/json" \
-  -d '{"messages":[{"role":"user","content":"Tell me a two-line poem about Monterrey. /no_think"}]}'
+  -d '{"messages":[{"role":"user","content":"Tell me a two-line poem about Monterrey."}]}'
 curl -s localhost:5080/v1/triage -H "Authorization: Bearer dev-key-change-me" -H "Content-Type: application/json" \
   -d '{"text":"Me cobraron dos veces este mes, necesito un reembolso de 8,000 pesos."}'
 ```

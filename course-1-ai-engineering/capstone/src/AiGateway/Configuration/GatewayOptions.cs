@@ -51,6 +51,8 @@ public sealed class ProviderOptions
     public string? ApiKey { get; set; }
     /// <summary>AWS region for Bedrock.</summary>
     public string? Region { get; set; }
+    /// <summary>Ollama only: let thinking models reason by default. False = the gateway asks for no reasoning (faster, fewer tokens).</summary>
+    public bool Thinking { get; set; }
 }
 
 public sealed class ClientOptions

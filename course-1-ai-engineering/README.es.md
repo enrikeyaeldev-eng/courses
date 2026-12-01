@@ -95,7 +95,7 @@ ollama pull all-minilm
 |---|---|
 | `Reflection-based serialization has been disabled` al correr un solo archivo `.cs` | Agrega `#:property PublishAot=false` debajo de la línea `#:package` (las aplicaciones de un solo archivo usan por defecto la configuración de Native AOT). |
 | Una llamada en vivo falla después de ~100 s con `TaskCanceledException` | La primera llamada carga el modelo en memoria; en CPUs lentas o con la máquina ocupada se puede pasar del timeout HTTP de 100 s de OllamaSharp. Cierra aplicaciones pesadas, reintenta (la segunda llamada es más rápida) o usa `qwen3:0.6b`. |
-| Las respuestas son muy lentas o muy largas | qwen3 "piensa" por defecto. Agrega `/no_think` al prompt (el Módulo 01 explica por qué). |
+| Las respuestas son muy lentas o muy largas | qwen3 "piensa" por defecto. El gateway lo apaga para Ollama; en tu propio código usa `ChatOptions.Reasoning = new() { Effort = ReasoningEffort.None }` (el Módulo 01 explica por qué). Escribir `/no_think` en el prompt ya no funciona. |
 | `check` dice `The code does not compile` | Corrige los errores del compilador que muestra. Cada `TODO LAB` debe seguir devolviendo el tipo declarado. |
 | El puerto 5080 ya está en uso | `ASPNETCORE_URLS=http://localhost:5090 dotnet run --project capstone/src/AiGateway` |
 | El gateway no arranca: "lethal trifecta" | Las `AllowedTools` de un cliente combinan datos privados, contenido no confiable y comunicación externa. Es a propósito: ver Módulo 10. |

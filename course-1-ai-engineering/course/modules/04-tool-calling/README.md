@@ -72,7 +72,7 @@ dotnet run tools/lab.cs -- check 04
 
 ```bash
 curl -s localhost:5080/v1/chat -H "Authorization: Bearer dev-key-change-me" -H "Content-Type: application/json" \
-  -d '{"messages":[{"role":"user","content":"How much is 250 USD in MXN? Use the tool. /no_think"}],"useTools":true}'
+  -d '{"messages":[{"role":"user","content":"How much is 250 USD in MXN? Use the tool."}],"useTools":true}'
 ```
 
 Compare `usage.inputTokens` with a call without `useTools`.

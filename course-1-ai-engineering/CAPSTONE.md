@@ -87,6 +87,7 @@ Everything binds from the `Gateway` section. Use `__` for nesting in environment
 | `Gateway__Providers__<name>__Model` | see appsettings | Model id |
 | `Gateway__Providers__<name>__ApiKey` | — | **Secret** (openai type) |
 | `Gateway__Providers__<name>__Region` | `us-east-1` | Bedrock region (AWS credentials from the standard chain) |
+| `Gateway__Providers__<name>__Thinking` | `false` | Ollama only: `false` asks thinking models (qwen3) not to reason unless the request sets `Reasoning` |
 | `Gateway__Routes__<alias>__<i>` | `default=[local]`, `fast=[local-small, local]`, `resilient=[local, local-small]` | Ordered provider list per alias |
 | `Gateway__EmbeddingProvider` | `local-embeddings` | Provider name used for embeddings |
 | `Gateway__Prices__<i>__Model` / `__InputPerMillion` / `__OutputPerMillion` / `__CachedInputPerMillion` | local models = 0 | USD per million tokens |

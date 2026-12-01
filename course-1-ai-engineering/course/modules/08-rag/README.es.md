@@ -72,7 +72,7 @@ Las pruebas usan `HashingEmbeddingGenerator`, un generador de embeddings falso d
 
 ```bash
 curl -s localhost:5080/v1/rag/ask -H "Authorization: Bearer dev-key-change-me" -H "Content-Type: application/json" \
-  -d '{"question":"What happens when my key exceeds the rate limit? /no_think"}'
+  -d '{"question":"What happens when my key exceeds the rate limit?"}'
 ```
 
 Cuando se construyó este curso, esto devolvió una respuesta que citaba `[1]` → `api-usage-policy.md › API Usage Policy > Rate limits`. Haz una pregunta que el manual no cubra, y luego pregunta en español.

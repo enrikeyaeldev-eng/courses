@@ -1,0 +1,50 @@
+# Lab 2.1 — solution
+name: lab21
+
+services:
+  gateway:
+    build:
+      context: ../../gateway
+    ports:
+      - "8080:8080"
+    environment:
+      VectorStore__Url: http://qdrant:6333
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
+      OTEL_SERVICE_NAME: ai-gateway-compose
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      lgtm:
+        condition: service_healthy
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3 && grep -q ready <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  lgtm:
+    image: grafana/otel-lgtm:0.41.2
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3200/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+
+  # Optional: a real local model. Start with --profile ollama and set Gateway__Provider=ollama.
+  ollama:
+    image: ollama/ollama:0.40.19
+    profiles: ["ollama"]
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  qdrant-data:
+  ollama-models:

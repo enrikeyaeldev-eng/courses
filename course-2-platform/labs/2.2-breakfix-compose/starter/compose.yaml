@@ -1,0 +1,21 @@
+# A teammate's stack. "It works on my machine", they say. Here:
+#   docker compose -p lab22 -f workspace/2.2/compose.yaml up -d --build
+#   curl -s localhost:8080/readyz
+# Investigate with: docker compose -p lab22 ps | logs gateway | exec ...
+name: lab22
+services:
+  gateway:
+    build:
+      context: ../../gateway
+    ports:
+      - "8080:80"
+    environment:
+      VectorStore__Url: http://localhost:6333
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+volumes:
+  qdrant-data:

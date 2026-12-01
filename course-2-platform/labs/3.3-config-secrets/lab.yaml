@@ -1,0 +1,5 @@
+title: Configuration with ConfigMaps, an API key with a Secret
+module: M3
+hours: 2.0
+minimum_path: true
+page: content/en/03-kubernetes.md#lab-33

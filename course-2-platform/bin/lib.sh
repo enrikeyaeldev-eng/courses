@@ -188,3 +188,6 @@ drun() { docker run --rm ${COURSE_DOCKER_EXTRA:-} "$@"; }
 
 export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$COURSE_ROOT/.course/tf-plugin-cache}"
 mkdir -p "$TF_PLUGIN_CACHE_DIR" 2>/dev/null || true
+
+# delete_ns NAME... — delete namespaces and wait until they are really gone
+delete_ns() { local n; for n in "$@"; do k delete ns "$n" --ignore-not-found --wait=true --timeout=120s >/dev/null 2>&1; done; true; }

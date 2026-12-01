@@ -1,0 +1,5 @@
+title: Your cluster and your first Deployment + Service
+module: M3
+hours: 2.5
+minimum_path: true
+page: content/en/03-kubernetes.md#lab-31

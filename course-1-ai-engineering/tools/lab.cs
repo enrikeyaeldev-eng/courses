@@ -9,7 +9,7 @@
 //   dotnet run tools/lab.cs -- outdated          list NuGet packages with newer versions
 //   dotnet run tools/lab.cs -- verify            maintainers/CI: tests fail on starters, pass on solutions
 //
-// Run it from the repository root.
+// Run it from the course folder (course-1-ai-engineering/).
 
 using System.Diagnostics;
 using System.Net.Http;
@@ -336,6 +336,6 @@ static void CopyDir(string from, string to)
 static string FindRoot()
 {
     var dir = Directory.GetCurrentDirectory();
-    while (dir is not null && !File.Exists(Path.Combine(dir, "AGENTS.md"))) dir = Path.GetDirectoryName(dir);
-    return dir ?? throw new InvalidOperationException("Run this from inside the course repository.");
+    while (dir is not null && !File.Exists(Path.Combine(dir, "tools", "lab.cs"))) dir = Path.GetDirectoryName(dir);
+    return dir ?? throw new InvalidOperationException("Run this from inside the course-1-ai-engineering folder.");
 }

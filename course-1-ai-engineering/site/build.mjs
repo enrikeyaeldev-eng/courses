@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SITE, "..");
 const DIST = path.join(SITE, "dist");
-const REPO_BLOB = process.env.REPO_BLOB_URL ?? "https://github.com/enrikeyaeldev-eng/courses/blob/main";
+const REPO_BLOB = process.env.REPO_BLOB_URL ?? "https://github.com/enrikeyaeldev-eng/courses/blob/main/course-1-ai-engineering";
 const MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.esm.min.mjs";
 const LANGS = ["en", "es"];
 

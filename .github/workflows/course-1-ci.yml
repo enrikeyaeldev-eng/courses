@@ -1,9 +1,11 @@
 # Keeps the course honest: starters fail, solutions pass, generated files are in sync, the site builds in both languages.
 # Runs on every push/PR and weekly, so a library release that breaks a lab shows up here before a learner hits it.
-name: course-ci
+name: course-1-ci
 on:
   push:
+    paths: ["course-1-ai-engineering/**", ".github/workflows/course-1-ci.yml"]
   pull_request:
+    paths: ["course-1-ai-engineering/**", ".github/workflows/course-1-ci.yml"]
   schedule:
     - cron: "17 9 * * 1" # Mondays 09:17 UTC
 permissions:
@@ -11,6 +13,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: course-1-ai-engineering
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -28,13 +33,13 @@ jobs:
       - name: Labs — starters fail, solutions pass, review kata catches every defect
         run: dotnet run tools/lab.cs -- verify
       - name: Python labs — starters fail, solutions pass
-        working-directory: python
+        working-directory: course-1-ai-engineering/python
         run: |
           pip install -r requirements.txt
           if python -m pytest; then echo "Python starters unexpectedly pass"; exit 1; fi
           LAB_TARGET=solution python -m pytest
       - name: Site builds in both languages without leaks
-        working-directory: site
+        working-directory: course-1-ai-engineering/site
         run: |
           npm ci
           npm test

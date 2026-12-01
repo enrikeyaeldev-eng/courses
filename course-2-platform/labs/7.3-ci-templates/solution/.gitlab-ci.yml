@@ -1,0 +1,21 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+stages: [package, scan]
+
+variables:
+  REGISTRY_PATH: localhost:5001/lab73
+
+include:
+  - local: templates/container-image.yml
+    inputs:
+      name: ai-gateway
+      context: gateway
+  - local: templates/container-image.yml
+    inputs:
+      name: hello
+      context: hello
+      severity: CRITICAL

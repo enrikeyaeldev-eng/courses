@@ -1,0 +1,46 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [deploy]
+
+variables:
+  IMAGE_TAG: "1.0.0"
+  CHART: chart/ai-gateway
+
+.deploy:
+  stage: deploy
+  image: alpine/k8s:1.37.3
+  variables:
+    KUBECONFIG: $KUBE_CONFIG
+  script:
+    - helm upgrade --install ai-gateway "$CHART" -n "$NAMESPACE" --create-namespace
+      --set image.tag="$IMAGE_TAG" --set route.enabled=true --set route.hostname="$HOST"
+      --wait --timeout 3m
+    - helm test ai-gateway -n "$NAMESPACE" --timeout 2m
+
+deploy-staging:
+  extends: .deploy
+  variables:
+    NAMESPACE: lab-7-4-staging
+    HOST: staging.lab74.localhost
+  environment:
+    name: staging
+    url: http://staging.lab74.localhost:8088
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy-production:
+  extends: .deploy
+  needs: [deploy-staging]
+  variables:
+    NAMESPACE: lab-7-4-production
+    HOST: lab74.localhost
+  environment:
+    name: production
+    url: http://lab74.localhost:8088
+  resource_group: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

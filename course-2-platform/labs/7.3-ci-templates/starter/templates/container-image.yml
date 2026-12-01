@@ -1,0 +1,27 @@
+# Lab 7.3 — a reusable "build + scan a container image" template.
+# Today it is copy-paste: everything is hard-coded for ai-gateway.
+#
+# TODO 1: add a spec: header (then a line with ---) declaring three inputs:
+#           name      — required (no default), the image name
+#           context   — default "."  , the Docker build context
+#           severity  — default "HIGH,CRITICAL", restricted with options: to
+#                       CRITICAL | HIGH,CRITICAL | MEDIUM,HIGH,CRITICAL
+# TODO 2: replace every hard-coded value below with $[[ inputs.… ]], including the job names
+#         (job names must be unique when the template is included twice).
+#         YAML tip: quote anything containing $[[ ]] — "build-$[[ inputs.name ]]" — and use block lists, not [ ].
+
+build-ai-gateway:
+  stage: package
+  image: docker:29-cli
+  script:
+    - docker build -t $REGISTRY_PATH/ai-gateway:$CI_COMMIT_SHORT_SHA gateway
+    - docker push $REGISTRY_PATH/ai-gateway:$CI_COMMIT_SHORT_SHA
+
+scan-ai-gateway:
+  stage: scan
+  image: { name: aquasec/trivy:0.76.2, entrypoint: [""] }
+  needs: [build-ai-gateway]
+  variables: { TRIVY_CACHE_DIR: .trivy-cache }
+  cache: { key: trivy, paths: [.trivy-cache] }
+  script:
+    - trivy image --image-src docker --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress $REGISTRY_PATH/ai-gateway:$CI_COMMIT_SHORT_SHA

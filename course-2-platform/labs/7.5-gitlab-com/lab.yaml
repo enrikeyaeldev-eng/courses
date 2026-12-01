@@ -1,0 +1,7 @@
+title: Run the same pipeline on GitLab.com (optional, free tier)
+module: M7
+hours: 1.0
+minimum_path: false
+page: content/en/07-gitlab-ci.md#lab-75
+selftest: manual
+selftest_reason: needs a GitLab.com account, a personal access token and (for shared runners) identity verification

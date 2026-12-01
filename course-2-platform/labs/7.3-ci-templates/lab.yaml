@@ -1,0 +1,6 @@
+title: Reusable CI templates with spec:inputs
+module: M7
+hours: 1.5
+minimum_path: true
+gate_for: M7
+page: content/en/07-gitlab-ci.md#lab-73

@@ -8,7 +8,7 @@ Three self-paced courses that share one capstone project: an **AI gateway** buil
 |---|---|---|---|
 | 1 — AI Engineering in .NET: build the gateway | [`course-1-ai-engineering/`](course-1-ai-engineering/README.md) | Ready | https://ai-gateway-course-1.vercel.app |
 | 2 — Platform engineering: deploy and run it | [`course-2-platform/`](course-2-platform/) | In progress | — |
-| 3 — Securing AI systems: attack and secure it | *(not merged yet)* | In progress | — |
+| 3 — Securing AI systems: attack and secure it | [`course-3-security/`](course-3-security/README.md) | Ready | https://ai-security-course-3.vercel.app |
 
 **Start with Course 1:**
 

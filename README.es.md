@@ -7,7 +7,7 @@ Tres cursos a tu ritmo que comparten un proyecto final: un **AI gateway** constr
 | Curso | Carpeta | Estado | Leer en línea |
 |---|---|---|---|
 | 1 — Ingeniería de IA en .NET: construye el gateway | [`course-1-ai-engineering/`](course-1-ai-engineering/README.es.md) | Listo | https://ai-gateway-course-1.vercel.app |
-| 2 — Ingeniería de plataforma: despliégalo y opéralo | [`course-2-platform/`](course-2-platform/) | En progreso | — |
+| 2 — Ingeniería de plataforma: despliégalo y opéralo | [`course-2-platform/`](course-2-platform/README.es.md) | Contenido completo, verificación final en curso | — |
 | 3 — Seguridad en sistemas de IA: atácalo y asegúralo | [`course-3-security/`](course-3-security/README.es.md) | Listo | https://ai-security-course-3.vercel.app |
 
 **Empieza con el Curso 1:**

@@ -227,8 +227,11 @@ cmd_doctor() {
   t jq "jq --version" req "see README.md → Install"
   t curl "curl --version | head -1" req "see README.md → Install"
   t git "git --version" req "see README.md → Install"
-  t node "node --version" req "Node.js 20+ (needed for gitlab-ci-local in Module 7 and the reading site)"
-  t gitlab-ci-local "gitlab-ci-local --version" opt "Module 7: npm install -g gitlab-ci-local"
+  t node "node --version" req "Node.js 22 (needed for gitlab-ci-local in Module 7)"
+  t gitlab-ci-local "gitlab-ci-local --version" opt "Module 7: npm install -g gitlab-ci-local@4.77.1"
+  t rsync "rsync --version | head -1" opt "Module 7: gitlab-ci-local needs it (apt/brew install rsync)"
+  t tflint "tflint --version | head -1" opt "Module 8 (lab 8.4): see README.md → Install"
+  t kapp "kapp version | head -1" opt "optional lab 6.4: see README.md → Install"
   t dotnet "dotnet --version" opt ".NET 10 SDK — only needed to run gateway tests outside Docker"
   t aws "aws --version" opt "only for the optional paid AWS module"
   if docker info >/dev/null 2>&1; then

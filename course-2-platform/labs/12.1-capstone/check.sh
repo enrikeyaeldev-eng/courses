@@ -45,8 +45,8 @@ check "helm test capstone" "helm test capstone -n capstone --logs" h test capsto
 section "4. Observable"
 for i in $(seq 1 15); do curl -s -o /dev/null -H "$H" -H "Authorization: Bearer $KEY" -H 'content-type: application/json' -d "$(chat_json "capstone check $i")" "$B/v1/chat/completions"; done
 n=0; for _ in $(seq 1 12); do
-  n=$(prom_query "sum(gateway_llm_requests_total{service_name=\"$SVC\"})" | jq -r '.[0].value[1] // 0'); awk -v n="$n" 'BEGIN{exit !(n>0)}' && break; sleep 10; done
-awk -v n="$n" 'BEGIN{exit !(n>0)}' && pass "metrics: $n requests for $SVC in Prometheus" || fail "no metrics for $SVC" "otel.endpoint / otel.serviceName"
+  n=$(prom_query "sum(gateway_tokens_total{service_name=\"$SVC\"})" | jq -r '.[0].value[1] // 0'); awk -v n="$n" 'BEGIN{exit !(n>0)}' && break; sleep 10; done
+awk -v n="$n" 'BEGIN{exit !(n>0)}' && pass "metrics: $n tokens counted for $SVC in Prometheus (gateway_tokens_total)" || fail "no metrics for $SVC" "otel.endpoint / otel.serviceName"
 t=""; for _ in $(seq 1 12); do
   t=$(tempo_get "/api/search?q=%7Bresource.service.name%3D%22$SVC%22%7D&limit=1" | jq -r '.traces[0].traceID // empty'); [ -n "$t" ] && break; sleep 10; done
 [ -n "$t" ] && pass "traces: e.g. $t in Tempo — open it in Grafana (localhost:3300)" || fail "no traces for $SVC in Tempo"

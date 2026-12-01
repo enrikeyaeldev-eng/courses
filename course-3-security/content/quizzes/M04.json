@@ -1,0 +1,91 @@
+{
+ "module": "M04",
+ "questions": [
+  {
+   "id": "m04-1",
+   "type": "short",
+   "q": {
+    "en": "Name the three legs of the lethal trifecta.",
+    "es": "Nombra las tres patas de la tríada letal."
+   },
+   "model": {
+    "en": "Private data access, exposure to untrusted content, ability to communicate externally.",
+    "es": "Acceso a datos privados, exposición a contenido no confiable, capacidad de comunicarse hacia afuera."
+   }
+  },
+  {
+   "id": "m04-2",
+   "type": "mc",
+   "q": {
+    "en": "Why is a Markdown image an exfiltration channel?",
+    "es": "¿Por qué una imagen Markdown es un canal de exfiltración?"
+   },
+   "options": {
+    "en": [
+     "Images can contain viruses",
+     "The client fetches the URL automatically, sending any data in the query string",
+     "Markdown is slow"
+    ],
+    "es": [
+     "Las imágenes pueden tener virus",
+     "El cliente carga la URL automáticamente, enviando los datos de la query string",
+     "Markdown es lento"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m04-3",
+   "type": "short",
+   "q": {
+    "en": "What does your L04 policy decide on, and what does it deliberately ignore?",
+    "es": "¿Sobre qué decide tu política de L04 y qué ignora a propósito?"
+   },
+   "model": {
+    "en": "It decides on tool capabilities and whether untrusted content entered the session (taint); it ignores whether text looks malicious.",
+    "es": "Decide según las capacidades de la herramienta y si entró contenido no confiable a la sesión (contaminación); ignora si el texto parece malicioso."
+   }
+  },
+  {
+   "id": "m04-4",
+   "type": "mc",
+   "q": {
+    "en": "Spotlighting is…",
+    "es": "Spotlighting es…"
+   },
+   "options": {
+    "en": [
+     "A deterministic control",
+     "A probabilistic layer that helps the model treat untrusted text as data",
+     "An OAuth flow"
+    ],
+    "es": [
+     "Un control determinista",
+     "Una capa probabilística que ayuda al modelo a tratar texto no confiable como datos",
+     "Un flujo de OAuth"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m04-5",
+   "type": "short",
+   "q": {
+    "en": "For human approval, what should the person see?",
+    "es": "Para la aprobación humana, ¿qué debe ver la persona?"
+   },
+   "model": {
+    "en": "The raw action (tool, recipient, body), not the model's summary — attackers can manipulate summaries (ASI09).",
+    "es": "La acción en crudo (herramienta, destinatario, cuerpo), no el resumen del modelo — los atacantes pueden manipular resúmenes (ASI09)."
+   }
+  }
+ ]
+}

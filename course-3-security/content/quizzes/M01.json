@@ -1,0 +1,91 @@
+{
+ "module": "M01",
+ "questions": [
+  {
+   "id": "m01-1",
+   "type": "short",
+   "q": {
+    "en": "Define a trust boundary and name two that are specific to AI systems.",
+    "es": "Define un límite de confianza y nombra dos propios de sistemas de IA."
+   },
+   "model": {
+    "en": "A place where data/control crosses between parts that trust each other differently. AI-specific: model output → tool execution; retrieved document → prompt; third-party tool description → prompt.",
+    "es": "Un punto donde datos/control cruzan entre partes que confían distinto. Propios de IA: salida del modelo → ejecución de herramienta; documento recuperado → prompt; descripción de herramienta de terceros → prompt."
+   }
+  },
+  {
+   "id": "m01-2",
+   "type": "mc",
+   "q": {
+    "en": "A normal user makes the agent disable an admin account. Which STRIDE category?",
+    "es": "Un usuario normal hace que el agente deshabilite una cuenta de admin. ¿Qué categoría STRIDE?"
+   },
+   "options": {
+    "en": [
+     "Spoofing",
+     "Repudiation",
+     "Elevation of privilege"
+    ],
+    "es": [
+     "Suplantación",
+     "Repudio",
+     "Elevación de privilegios"
+    ]
+   },
+   "answer": 2,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m01-3",
+   "type": "mc",
+   "q": {
+    "en": "No log shows which user triggered which tool call. Which STRIDE category?",
+    "es": "Ningún log muestra qué usuario disparó qué llamada a herramienta. ¿Qué categoría STRIDE?"
+   },
+   "options": {
+    "en": [
+     "Repudiation",
+     "Tampering",
+     "Denial of service"
+    ],
+    "es": [
+     "Repudio",
+     "Manipulación",
+     "Denegación de servicio"
+    ]
+   },
+   "answer": 0,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m01-4",
+   "type": "short",
+   "q": {
+    "en": "What is 'least agency'?",
+    "es": "¿Qué es la 'mínima agencia'?"
+   },
+   "model": {
+    "en": "Giving an agent only the tools, permissions and autonomy its task needs (OWASP Agentic Top 10 principle).",
+    "es": "Darle a un agente solo las herramientas, permisos y autonomía que su tarea necesita (principio del OWASP Agentic Top 10)."
+   }
+  },
+  {
+   "id": "m01-5",
+   "type": "short",
+   "q": {
+    "en": "Why prefer deterministic controls over probabilistic ones?",
+    "es": "¿Por qué preferir controles deterministas sobre probabilísticos?"
+   },
+   "model": {
+    "en": "Deterministic controls (authorisation, allowlists) always enforce the rule; probabilistic ones (models, classifiers) fail some of the time and attackers search for those cases.",
+    "es": "Los deterministas (autorización, listas permitidas) siempre aplican la regla; los probabilísticos (modelos, clasificadores) fallan a veces y los atacantes buscan esos casos."
+   }
+  }
+ ]
+}

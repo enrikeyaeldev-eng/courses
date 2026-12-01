@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Course CLI wrapper (Linux/macOS). Windows: .\course.ps1
+set -e
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJ="$ROOT/tools/Course.Cli"
+BIN="$PROJ/bin/Release/net10.0/course.dll"
+# Rebuild only when sources changed.
+if [ ! -f "$BIN" ] || [ -n "$(find "$PROJ" -name '*.cs' -newer "$BIN" -print -quit)" ]; then
+  dotnet build "$PROJ" -c Release -v q -nologo >/dev/null || dotnet build "$PROJ" -c Release -nologo
+fi
+cd "$ROOT"
+exec dotnet "$BIN" "$@"

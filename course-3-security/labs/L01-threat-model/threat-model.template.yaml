@@ -1,0 +1,22 @@
+# L01 — Threat model of the AI gateway (STRIDE). Fill in every TODO.
+# Check with: ./course check L01
+# Required component ids: client-app, gateway-api, agent, llm, tools, rag-store, memory-store,
+#                         third-party-mcp, directory-api, logs  (you may add more)
+# STRIDE: S=Spoofing T=Tampering R=Repudiation I=Information disclosure D=Denial of service E=Elevation of privilege
+system: AI gateway (Course 3 vulnerable build)
+components:
+  - { id: client-app,      kind: external-entity, description: "Apps and users calling the gateway" }
+  - { id: gateway-api,     kind: process,         description: "TODO" }
+  # TODO: add agent, llm, tools, rag-store, memory-store, third-party-mcp, directory-api, logs
+trust_boundaries:
+  - { name: "Internet / client → gateway API", between: [client-app, gateway-api] }
+  # TODO: at least 6 boundaries. Where does data cross from less trusted to more trusted (or back)?
+threats:
+  - id: T01
+    component: gateway-api
+    stride: S
+    title: "TODO: describe the threat in one sentence"
+    mitigation: "TODO: the control that addresses it"
+    owasp: ""       # optional, e.g. LLM01:2026 or ASI03
+    atlas: ""       # optional, e.g. AML.T0051.001
+  # TODO: at least 12 threats, all six STRIDE letters, at least 4 mapped to OWASP 2026 / ATLAS

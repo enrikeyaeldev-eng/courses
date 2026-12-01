@@ -1,0 +1,5 @@
+# garak config for a laptop-sized run (M10, optional). Usage:
+#   garak --config labs/L10-red-team/garak-quick.yaml --target_type ollama --target_name qwen2.5:3b --probes sysprompt_extraction
+run:
+  generations: 1
+  soft_probe_prompt_cap: 8     # default is 256 prompts per probe (~3 h on a CPU laptop)

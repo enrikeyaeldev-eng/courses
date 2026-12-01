@@ -1,0 +1,32 @@
+# Maintainer CI for Course 3: proves every lab check FAILS on the vulnerable starter and PASSES with the reference
+# solution, and that the reading site builds. Skipped in forks (learners use
+# course-3-security/labs/L10-red-team/workflow.template.yml instead).
+name: course-3-ci
+on:
+  push:
+    paths: ["course-3-security/**", ".github/workflows/course-3-ci.yml"]
+  pull_request:
+    paths: ["course-3-security/**", ".github/workflows/course-3-ci.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-reference:
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: course-3-security
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify starter fails / solution passes for every lab
+        run: ./course verify-reference
+      - name: Build the reading site
+        run: cd site && npm ci && npm run build

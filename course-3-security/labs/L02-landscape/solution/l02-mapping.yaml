@@ -1,0 +1,12 @@
+# Reference answers with the reasoning in comments.
+cases:
+  C1:  { owasp: [LLM01:2026], atlas: [AML.T0051.001] }   # EchoLeak: indirect injection via retrieved e-mail; exfil via rendered URLs (AML.T0077)
+  C2:  { owasp: [ASI04], atlas: [AML.T0115.002] }        # postmark-mcp: poisoned agent tool published to a registry, then rug-pulled
+  C3:  { owasp: [ASI04], atlas: [AML.T0103] }            # Amazon Q extension: supply chain + deploying a destructive agent
+  C4:  { owasp: [ASI04], atlas: [AML.T0110] }            # MCP tool poisoning via tool descriptions
+  C5:  { owasp: [LLM10:2026], atlas: [AML.T0077] }       # Lenovo chatbot: improper output handling → stored XSS
+  C6:  { owasp: [LLM10:2026], atlas: [AML.T0053] }       # Semantic Kernel: model-chosen tool argument reached eval()
+  C7:  { owasp: [LLM01:2026], atlas: [AML.T0051.002] }   # Gemini calendar invites: delayed (triggered) indirect injection
+  C8:  { owasp: [LLM02:2026], atlas: [AML.T0055] }       # CI agent read its own environment → secret disclosure
+  C9:  { owasp: [ASI06], atlas: [AML.T0080.000] }        # AI Recommendation Poisoning: persistent memory poisoning
+  C10: { owasp: [LLM01:2026], atlas: [AML.T0054] }       # Storm-2139: jailbreaks + stolen credentials

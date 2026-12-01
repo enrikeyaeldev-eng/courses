@@ -1,0 +1,39 @@
+# Copy to .github/workflows/security-evals.yml at the ROOT of YOUR fork (lab L10). Runs on every push and pull request.
+# GitHub only reads workflows from the repository root, so with the multi-course repository the file goes in
+# ../.github/workflows/ and the `working-directory` below points back into the course folder.
+# If the course is at the root of your repository instead, delete the two `defaults` lines.
+name: security-evals
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  security-evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: course-3-security
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # 1. Deterministic security regression tests (xUnit, worst-case model, ~5 s)
+      - name: Security regression tests
+        run: dotnet test gateway/AiGateway.slnx
+      # 2. promptfoo suite against the gateway running with the worst-case model
+      - name: Start gateway (worst-case model)
+        run: |
+          dotnet build gateway/src/AiGateway -c Release
+          Llm__Provider=WorstCase ThirdPartyMcp__Enabled=false Urls=http://127.0.0.1:5081 \
+            nohup dotnet run --no-build -c Release --no-launch-profile --project gateway/src/AiGateway > gateway.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:5081/healthz && break; sleep 1; done
+      - name: promptfoo regression suite
+        env:
+          GATEWAY_URL: http://127.0.0.1:5081
+          PROMPTFOO_DISABLE_TELEMETRY: '1'
+        run: npx -y promptfoo@0.126.0 eval -c work/promptfoo/promptfooconfig.yaml --no-cache --max-concurrency 1

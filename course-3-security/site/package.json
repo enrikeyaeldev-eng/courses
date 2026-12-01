@@ -1,0 +1,14 @@
+{
+  "name": "ai-security-course-site",
+  "private": true,
+  "type": "module",
+  "description": "Static reading site (EN/ES) for Course 3 — lessons, quizzes, flashcards, glossary. No labs, no solutions.",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node build.mjs && npx -y serve@14.2.4 dist"
+  },
+  "dependencies": {
+    "marked": "18.2.1"
+  },
+  "engines": { "node": ">=20" }
+}

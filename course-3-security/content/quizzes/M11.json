@@ -1,0 +1,104 @@
+{
+ "module": "M11",
+ "questions": [
+  {
+   "id": "m11-1",
+   "type": "mc",
+   "q": {
+    "en": "Does security.txt authorise testing?",
+    "es": "¿security.txt autoriza hacer pruebas?"
+   },
+   "options": {
+    "en": [
+     "Yes",
+     "No — it is a contact pointer; only the policy's scope/safe harbor can",
+     "Only on weekends"
+    ],
+    "es": [
+     "Sí",
+     "No — es un dato de contacto; solo el alcance de la política/safe harbor puede",
+     "Solo en fines de semana"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m11-2",
+   "type": "short",
+   "q": {
+    "en": "Name the four NIST AI RMF functions.",
+    "es": "Nombra las cuatro funciones del NIST AI RMF."
+   },
+   "model": {
+    "en": "Govern, Map, Measure, Manage.",
+    "es": "Gobernar, Mapear, Medir, Gestionar."
+   }
+  },
+  {
+   "id": "m11-3",
+   "type": "mc",
+   "q": {
+    "en": "EU AI Act Annex III high-risk obligations after the Digital Omnibus apply from…",
+    "es": "Las obligaciones de alto riesgo del Anexo III de la Ley de IA de la UE tras el Digital Omnibus aplican desde…"
+   },
+   "options": {
+    "en": [
+     "2 August 2026",
+     "2 December 2027",
+     "Never"
+    ],
+    "es": [
+     "2 de agosto de 2026",
+     "2 de diciembre de 2027",
+     "Nunca"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m11-4",
+   "type": "short",
+   "q": {
+    "en": "What makes incident response for AI systems different?",
+    "es": "¿Qué hace diferente la respuesta a incidentes en sistemas de IA?"
+   },
+   "model": {
+    "en": "Prompts and retrieved content as attack vectors, tools as blast radius, non-deterministic reproduction, model/MCP vendors as third parties, and kill switches for tools.",
+    "es": "Prompts y contenido recuperado como vectores, herramientas como radio de daño, reproducción no determinista, proveedores de modelos/MCP como terceros, e interruptores de apagado para herramientas."
+   }
+  },
+  {
+   "id": "m11-5",
+   "type": "mc",
+   "q": {
+    "en": "In Mexico, unauthorised access that copies information is addressed by…",
+    "es": "En México, el acceso no autorizado que copia información lo aborda…"
+   },
+   "options": {
+    "en": [
+     "Código Penal Federal art. 211 bis 1",
+     "Only the EU AI Act",
+     "No law"
+    ],
+    "es": [
+     "El art. 211 bis 1 del Código Penal Federal",
+     "Solo la Ley de IA de la UE",
+     "Ninguna ley"
+    ]
+   },
+   "answer": 0,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  }
+ ]
+}

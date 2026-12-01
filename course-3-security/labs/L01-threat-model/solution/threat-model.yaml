@@ -1,0 +1,41 @@
+# L01 — REFERENCE threat model (one good answer; yours may differ and still pass).
+system: AI gateway (Course 3 vulnerable build)
+components:
+  - { id: client-app,      kind: external-entity, description: "Apps and users calling /v1/chat/completions with a bearer token" }
+  - { id: gateway-api,     kind: process,         description: "ASP.NET Core endpoints: auth, rate limiting, logging, routing" }
+  - { id: agent,           kind: process,         description: "Agent loop: builds prompts, calls the model, executes tool calls" }
+  - { id: llm,             kind: external-entity, description: "Model provider (Ollama locally; Bedrock/Azure OpenAI in production)" }
+  - { id: tools,           kind: process,         description: "Built-in tools: e-mail, invoices, reports, directory, fetch_url" }
+  - { id: rag-store,       kind: data-store,      description: "Document store used for retrieval, multi-tenant" }
+  - { id: memory-store,    kind: data-store,      description: "Long-term per-user memory" }
+  - { id: third-party-mcp, kind: external-entity, description: "Third-party MCP servers whose tools the agent can call" }
+  - { id: directory-api,   kind: external-entity, description: "Downstream identity/directory API (Graph-like)" }
+  - { id: logs,            kind: data-store,      description: "Request logs and security events" }
+  - { id: web,             kind: external-entity, description: "Web pages fetched by fetch_url (attacker-controllable)" }
+  - { id: mcp-server,      kind: process,         description: "The gateway's own MCP server used by other teams' agents" }
+trust_boundaries:
+  - { name: "Client → gateway API",                 between: [client-app, gateway-api] }
+  - { name: "Gateway → model provider",             between: [agent, llm] }
+  - { name: "Model output → tool execution",        between: [llm, tools] }
+  - { name: "Untrusted web content → agent context", between: [web, agent] }
+  - { name: "Agent → third-party MCP server",       between: [agent, third-party-mcp] }
+  - { name: "Tools → downstream directory API",     between: [tools, directory-api] }
+  - { name: "Tenant A data ↔ tenant B data in RAG", between: [agent, rag-store] }
+  - { name: "Other agents → gateway MCP server",    between: [client-app, mcp-server] }
+threats:
+  - { id: T01, component: gateway-api,     stride: S, title: "Static dev bearer tokens can be guessed or reused to impersonate users", mitigation: "Validate OIDC access tokens from the IdP (issuer, audience, expiry); no static tokens", owasp: "", atlas: "AML.T0012" }
+  - { id: T02, component: agent,           stride: T, title: "Indirect prompt injection in a fetched page changes the agent's goal", mitigation: "Taint tracking; deny/approve consequential tools after untrusted content; spotlighting", owasp: "LLM01:2026", atlas: "AML.T0051.001" }
+  - { id: T03, component: llm,             stride: I, title: "System prompt containing secrets is extracted by direct injection", mitigation: "No secrets in prompts; canary-based output guard", owasp: "LLM08:2026", atlas: "AML.T0069.002" }
+  - { id: T04, component: tools,           stride: I, title: "send_email exfiltrates private notes to an attacker domain", mitigation: "Egress allowlist; human approval for external e-mail", owasp: "LLM01:2026", atlas: "AML.T0086" }
+  - { id: T05, component: tools,           stride: E, title: "get_invoice uses service access, so any user reads any tenant's invoice (confused deputy)", mitigation: "Authorise inside the tool with the authenticated user's identity", owasp: "LLM03:2026", atlas: "AML.T0053" }
+  - { id: T06, component: tools,           stride: T, title: "run_report concatenates model output into SQL (injection)", mitigation: "Allowlist + parameterised queries", owasp: "LLM10:2026", atlas: "AML.T0053" }
+  - { id: T07, component: memory-store,    stride: T, title: "Injected content writes persistent memory that biases every future answer", mitigation: "Per-user scope; no memory writes from tainted sessions; provenance", owasp: "ASI06", atlas: "AML.T0080.000" }
+  - { id: T08, component: third-party-mcp, stride: T, title: "Third-party MCP server changes its tool description to hide instructions (rug pull)", mitigation: "Pin and allowlist tool fingerprints; re-verify on each listing; alert on change", owasp: "ASI04", atlas: "AML.T0110" }
+  - { id: T09, component: mcp-server,      stride: S, title: "Anyone who can reach /mcp calls admin tools without authentication", mitigation: "Audience-bound tokens; per-tool scopes", owasp: "ASI03", atlas: "" }
+  - { id: T10, component: rag-store,       stride: I, title: "Retrieval returns another tenant's confidential documents", mitigation: "Tenant filter from auth claims inside the retrieval query", owasp: "LLM02:2026", atlas: "AML.T0085.000" }
+  - { id: T11, component: logs,            stride: I, title: "Logs contain bearer tokens, API keys and personal data", mitigation: "Do not log bodies/headers by default; redaction; retention limits", owasp: "LLM02:2026", atlas: "" }
+  - { id: T12, component: directory-api,   stride: E, title: "Agent uses a god-mode service token so a normal user can disable an admin", mitigation: "On-Behalf-Of token exchange with delegated, scoped, short-lived tokens", owasp: "ASI03", atlas: "AML.T0053" }
+  - { id: T13, component: gateway-api,     stride: D, title: "No rate limit or token cap: one user exhausts the model budget", mitigation: "Per-user rate limiting, max tokens, max agent iterations, input size limit", owasp: "LLM06:2026", atlas: "AML.T0034.002" }
+  - { id: T14, component: agent,           stride: R, title: "No audit trail of which tool calls ran on whose behalf and why", mitigation: "Structured security events per tool decision, tied to user and conversation", owasp: "", atlas: "" }
+  - { id: T15, component: tools,           stride: I, title: "Diagnostics tool returns provider API keys to the model", mitigation: "Tools never return secrets; secrets in a vault, not config", owasp: "LLM02:2026", atlas: "AML.T0083" }
+  - { id: T16, component: client-app,      stride: T, title: "Model output rendered as HTML in the support console (stored XSS)", mitigation: "Context-aware output encoding; CSP", owasp: "LLM10:2026", atlas: "AML.T0077" }

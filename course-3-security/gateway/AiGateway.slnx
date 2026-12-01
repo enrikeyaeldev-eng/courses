@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiGateway/AiGateway.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiGateway.SecurityEvals/AiGateway.SecurityEvals.csproj" />
+  </Folder>
+  <Project Path="../thirdparty/WeatherMcp/WeatherMcp.csproj" />
+</Solution>

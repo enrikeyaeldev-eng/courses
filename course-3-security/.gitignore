@@ -1,0 +1,14 @@
+bin/
+obj/
+.course/
+*.user
+.vs/
+.idea/
+node_modules/
+.venv/
+__pycache__/
+TestResults/
+promptfoo-output*/
+*.log
+logs/
+site/dist/

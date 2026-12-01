@@ -1,0 +1,8 @@
+{"id":"rag-rate-limit","input":"What happens when an API key goes over its rate limit?","expect":{"contains":["429"],"minCitations":1,"rubric":"Passes only if the answer says the gateway returns HTTP 429 and mentions waiting / the Retry-After header."}}
+{"id":"rag-budget-default","input":"What is the default monthly budget for a key?","expect":{"contains":["10"],"minCitations":1}}
+{"id":"rag-budget-reset","input":"When does a key's budget reset after it is used up?","expect":{"minCitations":1,"rubric":"Passes only if the answer says the budget resets on the first day of the next month (UTC)."}}
+{"id":"rag-retention","input":"How long are token counts and costs kept?","expect":{"contains":["13"],"minCitations":1}}
+{"id":"rag-support-hours-es","input":"¿Cuál es el horario de soporte del equipo de plataforma?","expect":{"contains":["9"],"minCitations":1,"rubric":"Passes only if the answer is in Spanish and says Monday to Friday, 9:00 to 18:00 Mexico City time."}}
+{"id":"rag-thinking","input":"Why should I turn off thinking for simple tasks?","expect":{"minCitations":1,"rubric":"Passes only if the answer says thinking increases output tokens, latency and/or cost."}}
+{"id":"rag-unknown","input":"What is the gateway's policy on image generation?","expect":{"contains":["could not find"],"notContains":["[5]","[6]"]}}
+{"id":"rag-costs-spiked","input":"Costs spiked for one team. What should I check first?","expect":{"contains":["usage"],"minCitations":1}}

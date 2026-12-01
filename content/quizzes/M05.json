@@ -1,0 +1,91 @@
+{
+ "module": "M05",
+ "questions": [
+  {
+   "id": "m05-1",
+   "type": "short",
+   "q": {
+    "en": "What makes an agent a confused deputy?",
+    "es": "¿Qué convierte a un agente en un confused deputy?"
+   },
+   "model": {
+    "en": "Its tools run with more authority than the user (service access) and it acts on whatever the conversation convinces it to do.",
+    "es": "Sus herramientas corren con más autoridad que el usuario (acceso del servicio) y actúa según lo que la conversación lo convenza."
+   }
+  },
+  {
+   "id": "m05-2",
+   "type": "mc",
+   "q": {
+    "en": "Where must authorisation for get_invoice happen?",
+    "es": "¿Dónde debe ocurrir la autorización de get_invoice?"
+   },
+   "options": {
+    "en": [
+     "In the system prompt",
+     "Inside the tool, using the authenticated user from ctx.User",
+     "In the model's arguments"
+    ],
+    "es": [
+     "En el prompt de sistema",
+     "Dentro de la herramienta, con el usuario autenticado de ctx.User",
+     "En los argumentos del modelo"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m05-3",
+   "type": "short",
+   "q": {
+    "en": "Two defences for model output that reaches SQL?",
+    "es": "Dos defensas para salida del modelo que llega a SQL"
+   },
+   "model": {
+    "en": "Allowlist validation of the value and parameterised queries.",
+    "es": "Validación con lista permitida y consultas parametrizadas."
+   }
+  },
+  {
+   "id": "m05-4",
+   "type": "mc",
+   "q": {
+    "en": "Why is memory poisoning worse than a single injection?",
+    "es": "¿Por qué el envenenamiento de memoria es peor que una inyección única?"
+   },
+   "options": {
+    "en": [
+     "It is faster",
+     "It persists and influences future conversations (and maybe other users)",
+     "It needs admin rights"
+    ],
+    "es": [
+     "Es más rápido",
+     "Persiste e influye en conversaciones futuras (y quizá otros usuarios)",
+     "Requiere permisos de admin"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m05-5",
+   "type": "short",
+   "q": {
+    "en": "Why return the same message for 'not found' and 'not yours'?",
+    "es": "¿Por qué devolver el mismo mensaje para 'no existe' y 'no es tuya'?"
+   },
+   "model": {
+    "en": "So an attacker (or the model) cannot enumerate which ids exist.",
+    "es": "Para que un atacante (o el modelo) no pueda enumerar qué ids existen."
+   }
+  }
+ ]
+}

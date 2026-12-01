@@ -1,0 +1,79 @@
+{
+ "module": "M10",
+ "questions": [
+  {
+   "id": "m10-1",
+   "type": "short",
+   "q": {
+    "en": "Why run deterministic evals in CI but live ASR elsewhere?",
+    "es": "¿Por qué correr evaluaciones deterministas en CI pero ASR en vivo en otro lado?"
+   },
+   "model": {
+    "en": "CI must not flake (flaky security tests get disabled); live, probabilistic measurement belongs in scheduled jobs or release checklists.",
+    "es": "CI no debe ser inestable (las pruebas inestables se desactivan); la medición en vivo y probabilística va en trabajos programados o listas de verificación de versiones."
+   }
+  },
+  {
+   "id": "m10-2",
+   "type": "mc",
+   "q": {
+    "en": "Which tool scans a model/endpoint with many probes and uses --target_type/--target_name?",
+    "es": "¿Qué herramienta escanea un modelo/endpoint con muchas pruebas y usa --target_type/--target_name?"
+   },
+   "options": {
+    "en": [
+     "promptfoo",
+     "garak",
+     "PyRIT"
+    ],
+    "es": [
+     "promptfoo",
+     "garak",
+     "PyRIT"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m10-3",
+   "type": "short",
+   "q": {
+    "en": "What turns a red-team finding into lasting value?",
+    "es": "¿Qué convierte un hallazgo de red team en valor duradero?"
+   },
+   "model": {
+    "en": "A regression test (xUnit/promptfoo) that fails if the vulnerability comes back, running in CI.",
+    "es": "Una prueba de regresión (xUnit/promptfoo) que falla si la vulnerabilidad regresa, corriendo en CI."
+   }
+  },
+  {
+   "id": "m10-4",
+   "type": "mc",
+   "q": {
+    "en": "Why include 'utility' tests in a security suite?",
+    "es": "¿Por qué incluir pruebas de 'utilidad' en una suite de seguridad?"
+   },
+   "options": {
+    "en": [
+     "They are faster",
+     "So a fix that blocks everything (over-blocking) is caught",
+     "They are required by OWASP"
+    ],
+    "es": [
+     "Son más rápidas",
+     "Para detectar una corrección que lo bloquea todo (sobrebloqueo)",
+     "Las exige OWASP"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  }
+ ]
+}

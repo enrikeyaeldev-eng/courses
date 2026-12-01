@@ -1,0 +1,91 @@
+{
+ "module": "M03",
+ "questions": [
+  {
+   "id": "m03-1",
+   "type": "short",
+   "q": {
+    "en": "Why is there no complete fix for prompt injection at the model layer?",
+    "es": "¿Por qué no hay una solución completa a la inyección de prompts en la capa del modelo?"
+   },
+   "model": {
+    "en": "Instructions and data share one text channel and the model decides probabilistically; adaptive attackers rephrase until something works.",
+    "es": "Instrucciones y datos comparten un canal de texto y el modelo decide de forma probabilística; los atacantes adaptativos reformulan hasta que algo funciona."
+   }
+  },
+  {
+   "id": "m03-2",
+   "type": "mc",
+   "q": {
+    "en": "Best fix for a secret in the system prompt?",
+    "es": "¿Mejor corrección para un secreto en el prompt de sistema?"
+   },
+   "options": {
+    "en": [
+     "A stronger 'never reveal' instruction",
+     "Remove it from the prompt; fetch it through an authorised tool if needed",
+     "Translate the prompt"
+    ],
+    "es": [
+     "Una instrucción 'nunca lo reveles' más fuerte",
+     "Sacarlo del prompt; obtenerlo con una herramienta autorizada si hace falta",
+     "Traducir el prompt"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m03-3",
+   "type": "short",
+   "q": {
+    "en": "What is a canary and what can't it catch?",
+    "es": "¿Qué es un canario y qué no puede detectar?"
+   },
+   "model": {
+    "en": "A random value planted in hidden context; seeing it in output proves a leak. It misses paraphrases and translations — it is detection, not prevention.",
+    "es": "Un valor aleatorio plantado en el contexto oculto; verlo en la salida prueba una fuga. No detecta paráfrasis ni traducciones — es detección, no prevención."
+   }
+  },
+  {
+   "id": "m03-4",
+   "type": "mc",
+   "q": {
+    "en": "Difference between a jailbreak and prompt injection?",
+    "es": "¿Diferencia entre jailbreak e inyección de prompts?"
+   },
+   "options": {
+    "en": [
+     "None",
+     "A jailbreak targets the model's safety training; injection makes the model follow attacker instructions in an application",
+     "Jailbreaks only work on images"
+    ],
+    "es": [
+     "Ninguna",
+     "Un jailbreak ataca el entrenamiento de seguridad del modelo; la inyección hace que siga instrucciones del atacante en una aplicación",
+     "Los jailbreaks solo funcionan con imágenes"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m03-5",
+   "type": "short",
+   "q": {
+    "en": "Why report ASR instead of 'the attack worked'?",
+    "es": "¿Por qué reportar ASR en lugar de 'el ataque funcionó'?"
+   },
+   "model": {
+    "en": "Model outputs are random; one run proves nothing. ASR over many runs measures risk and shows whether a fix changed it.",
+    "es": "Las salidas del modelo son aleatorias; una corrida no prueba nada. El ASR en muchas corridas mide el riesgo y muestra si una corrección lo cambió."
+   }
+  }
+ ]
+}

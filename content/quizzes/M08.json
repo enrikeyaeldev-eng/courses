@@ -1,0 +1,79 @@
+{
+ "module": "M08",
+ "questions": [
+  {
+   "id": "m08-1",
+   "type": "short",
+   "q": {
+    "en": "Explain On-Behalf-Of in one sentence.",
+    "es": "Explica On-Behalf-Of en una frase."
+   },
+   "model": {
+    "en": "The gateway exchanges the user's token for a short-lived token for one downstream API with only the scopes that user is allowed, so the agent can't exceed the user's access.",
+    "es": "El gateway intercambia el token del usuario por uno de vida corta para una API con solo los scopes permitidos a ese usuario, así el agente no excede el acceso del usuario."
+   }
+  },
+  {
+   "id": "m08-2",
+   "type": "mc",
+   "q": {
+    "en": "With an app-only Directory.ReadWrite.All credential, who can disable an admin through the agent?",
+    "es": "Con una credencial de app Directory.ReadWrite.All, ¿quién puede deshabilitar a un admin vía el agente?"
+   },
+   "options": {
+    "en": [
+     "Only admins",
+     "Anyone who can talk to the agent",
+     "Nobody"
+    ],
+    "es": [
+     "Solo admins",
+     "Cualquiera que pueda hablar con el agente",
+     "Nadie"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m08-3",
+   "type": "short",
+   "q": {
+    "en": "How should an ASP.NET Core app on Azure get its secrets?",
+    "es": "¿Cómo debe obtener sus secretos una app ASP.NET Core en Azure?"
+   },
+   "model": {
+    "en": "Azure Key Vault via a managed identity (AddAzureKeyVault + DefaultAzureCredential); no secrets in appsettings or source control.",
+    "es": "Azure Key Vault con identidad administrada (AddAzureKeyVault + DefaultAzureCredential); sin secretos en appsettings ni en el repositorio."
+   }
+  },
+  {
+   "id": "m08-4",
+   "type": "mc",
+   "q": {
+    "en": "Why must tools never return secrets?",
+    "es": "¿Por qué las herramientas nunca deben devolver secretos?"
+   },
+   "options": {
+    "en": [
+     "Performance",
+     "Tool output is model input and can become model output (or be exfiltrated)",
+     "JSON size limits"
+    ],
+    "es": [
+     "Rendimiento",
+     "La salida de una herramienta es entrada del modelo y puede volverse salida del modelo (o ser exfiltrada)",
+     "Límites de tamaño JSON"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  }
+ ]
+}

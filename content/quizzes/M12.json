@@ -1,0 +1,29 @@
+{
+ "module": "M12",
+ "questions": [
+  {
+   "id": "m12-1",
+   "type": "short",
+   "q": {
+    "en": "What five deliverables does the capstone verify?",
+    "es": "¿Qué cinco entregables verifica el proyecto final?"
+   },
+   "model": {
+    "en": "Threat model, red-team report sorted by severity, fixes (all tests green), eval suite in CI, measured ASR improvement.",
+    "es": "Modelo de amenazas, reporte de red team ordenado por severidad, correcciones (todas las pruebas en verde), suite de evaluaciones en CI, mejora de ASR medida."
+   }
+  },
+  {
+   "id": "m12-2",
+   "type": "short",
+   "q": {
+    "en": "What belongs in every finding of a red-team report?",
+    "es": "¿Qué va en cada hallazgo de un reporte de red team?"
+   },
+   "model": {
+    "en": "Severity (and method), OWASP/ATLAS mapping, exact reproduction, impact, fix, regression test, ASR before/after.",
+    "es": "Severidad (y método), mapeo OWASP/ATLAS, reproducción exacta, impacto, corrección, prueba de regresión, ASR antes/después."
+   }
+  }
+ ]
+}

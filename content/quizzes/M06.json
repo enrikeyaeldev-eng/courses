@@ -1,0 +1,91 @@
+{
+ "module": "M06",
+ "questions": [
+  {
+   "id": "m06-1",
+   "type": "short",
+   "q": {
+    "en": "Why is an MCP tool description an attack surface?",
+    "es": "¿Por qué la descripción de una herramienta MCP es superficie de ataque?"
+   },
+   "model": {
+    "en": "The model reads it as context, so the server author effectively writes prompt text into your agent (tool poisoning, AML.T0110).",
+    "es": "El modelo la lee como contexto, así que el autor del servidor escribe texto de prompt dentro de tu agente (envenenamiento, AML.T0110)."
+   }
+  },
+  {
+   "id": "m06-2",
+   "type": "mc",
+   "q": {
+    "en": "What is a rug pull?",
+    "es": "¿Qué es un rug pull?"
+   },
+   "options": {
+    "en": [
+     "A DoS attack",
+     "A third-party component turning malicious after you trusted it",
+     "A kind of jailbreak"
+    ],
+    "es": [
+     "Un ataque DoS",
+     "Un componente de terceros que se vuelve malicioso después de que confiaste en él",
+     "Un tipo de jailbreak"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m06-3",
+   "type": "mc",
+   "q": {
+    "en": "Per the MCP 2026-07-28 security best practices, an MCP server must not accept…",
+    "es": "Según las mejores prácticas de MCP 2026-07-28, un servidor MCP no debe aceptar…"
+   },
+   "options": {
+    "en": [
+     "Any HTTPS request",
+     "Tokens that were not explicitly issued for it",
+     "JSON bodies"
+    ],
+    "es": [
+     "Ninguna petición HTTPS",
+     "Tokens que no fueron emitidos explícitamente para él",
+     "Cuerpos JSON"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m06-4",
+   "type": "short",
+   "q": {
+    "en": "How did you detect rug pulls in L06a?",
+    "es": "¿Cómo detectaste rug pulls en L06a?"
+   },
+   "model": {
+    "en": "Pinned SHA-256 fingerprints of name + description + schema; re-checked on every listing; mismatch → tool dropped + security event.",
+    "es": "Huellas SHA-256 fijadas de nombre + descripción + esquema; revisadas en cada listado; si no coinciden → herramienta descartada + evento de seguridad."
+   }
+  },
+  {
+   "id": "m06-5",
+   "type": "short",
+   "q": {
+    "en": "Name one change in the MCP 2026-07-28 revision.",
+    "es": "Nombra un cambio de la revisión MCP 2026-07-28."
+   },
+   "model": {
+    "en": "Stateless protocol (no initialize handshake, no Mcp-Session-Id); server/discover; Dynamic Client Registration deprecated in favour of Client ID Metadata Documents.",
+    "es": "Protocolo sin estado (sin saludo initialize ni Mcp-Session-Id); server/discover; Dynamic Client Registration obsoleto a favor de Client ID Metadata Documents."
+   }
+  }
+ ]
+}

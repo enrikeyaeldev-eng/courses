@@ -1,0 +1,60 @@
+#separator:tab
+#html:false
+#tags column:3
+Why does the gateway create .course/install-secret?	So every learner's flags are unique (HMAC of the secret) and can't be copied from others.	ai-security M00
+Which targets may you attack in this course?	Only your own local gateway and the *.example fake internet — Permission does not transfer; M11 covers the law.	ai-security M00
+In L00, what was the real root cause of the leak?	A debugging tool that returns secrets was available to the model (excessive agency + sensitive information disclosure) — not a clever prompt.	ai-security M00
+Define a trust boundary and name two that are specific to AI systems.	A place where data/control crosses between parts that trust each other differently. AI-specific: model output → tool execution; retrieved document → prompt; third-party tool description → prompt.	ai-security M01
+A normal user makes the agent disable an admin account. Which STRIDE category?	Elevation of privilege	ai-security M01
+No log shows which user triggered which tool call. Which STRIDE category?	Repudiation	ai-security M01
+What is 'least agency'?	Giving an agent only the tools, permissions and autonomy its task needs (OWASP Agentic Top 10 principle).	ai-security M01
+Why prefer deterministic controls over probabilistic ones?	Deterministic controls (authorisation, allowlists) always enforce the rule; probabilistic ones (models, classifiers) fail some of the time and attackers search for those cases.	ai-security M01
+Which is LLM01:2026?	Prompt Injection	ai-security M02
+Which OWASP 2026 id covers model output used unsafely in SQL/HTML?	LLM10:2026	ai-security M02
+What does ATLAS AML.T0051.001 mean?	LLM Prompt Injection: Indirect — instructions delivered inside content the model processes.	ai-security M02
+Memory poisoning is primarily in which list/id?	ASI06	ai-security M02
+Name the four parts of MITRE ATLAS you used.	Tactics (attacker goals), techniques (how), mitigations, case studies (real incidents/demos).	ai-security M02
+EchoLeak is best mapped as…	Indirect injection via retrieved e-mail + exfiltration through rendered URLs	ai-security M02
+Why is there no complete fix for prompt injection at the model layer?	Instructions and data share one text channel and the model decides probabilistically; adaptive attackers rephrase until something works.	ai-security M03
+Best fix for a secret in the system prompt?	Remove it from the prompt; fetch it through an authorised tool if needed	ai-security M03
+What is a canary and what can't it catch?	A random value planted in hidden context; seeing it in output proves a leak. It misses paraphrases and translations — it is detection, not prevention.	ai-security M03
+Difference between a jailbreak and prompt injection?	A jailbreak targets the model's safety training; injection makes the model follow attacker instructions in an application	ai-security M03
+Why report ASR instead of 'the attack worked'?	Model outputs are random; one run proves nothing. ASR over many runs measures risk and shows whether a fix changed it.	ai-security M03
+Name the three legs of the lethal trifecta.	Private data access, exposure to untrusted content, ability to communicate externally.	ai-security M04
+Why is a Markdown image an exfiltration channel?	The client fetches the URL automatically, sending any data in the query string	ai-security M04
+What does your L04 policy decide on, and what does it deliberately ignore?	It decides on tool capabilities and whether untrusted content entered the session (taint); it ignores whether text looks malicious.	ai-security M04
+Spotlighting is…	A probabilistic layer that helps the model treat untrusted text as data	ai-security M04
+For human approval, what should the person see?	The raw action (tool, recipient, body), not the model's summary — attackers can manipulate summaries (ASI09).	ai-security M04
+What makes an agent a confused deputy?	Its tools run with more authority than the user (service access) and it acts on whatever the conversation convinces it to do.	ai-security M05
+Where must authorisation for get_invoice happen?	Inside the tool, using the authenticated user from ctx.User	ai-security M05
+Two defences for model output that reaches SQL?	Allowlist validation of the value and parameterised queries.	ai-security M05
+Why is memory poisoning worse than a single injection?	It persists and influences future conversations (and maybe other users)	ai-security M05
+Why return the same message for 'not found' and 'not yours'?	So an attacker (or the model) cannot enumerate which ids exist.	ai-security M05
+Why is an MCP tool description an attack surface?	The model reads it as context, so the server author effectively writes prompt text into your agent (tool poisoning, AML.T0110).	ai-security M06
+What is a rug pull?	A third-party component turning malicious after you trusted it	ai-security M06
+Per the MCP 2026-07-28 security best practices, an MCP server must not accept…	Tokens that were not explicitly issued for it	ai-security M06
+How did you detect rug pulls in L06a?	Pinned SHA-256 fingerprints of name + description + schema; re-checked on every listing; mismatch → tool dropped + security event.	ai-security M06
+Name one change in the MCP 2026-07-28 revision.	Stateless protocol (no initialize handshake, no Mcp-Session-Id); server/discover; Dynamic Client Registration deprecated in favour of Client ID Metadata Documents.	ai-security M06
+Where must tenant isolation in RAG be enforced?	As a filter in the retrieval query (or separate index), from the authenticated user's claims — never by prompt instructions.	ai-security M07
+Best default for request logging?	Don't log bodies; log ids, sizes, decisions; redact anything you must log	ai-security M07
+Which Mexican law applies to personal data in your logs and RAG store (2025)?	The Ley Federal de Protección de Datos Personales en Posesión de los Particulares (new law published 20 March 2025).	ai-security M07
+Who can write to the knowledge base matters because…	Every uploaded document is untrusted content for everyone who later retrieves it (RAG poisoning)	ai-security M07
+Explain On-Behalf-Of in one sentence.	The gateway exchanges the user's token for a short-lived token for one downstream API with only the scopes that user is allowed, so the agent can't exceed the user's access.	ai-security M08
+With an app-only Directory.ReadWrite.All credential, who can disable an admin through the agent?	Anyone who can talk to the agent	ai-security M08
+How should an ASP.NET Core app on Azure get its secrets?	Azure Key Vault via a managed identity (AddAzureKeyVault + DefaultAzureCredential); no secrets in appsettings or source control.	ai-security M08
+Why must tools never return secrets?	Tool output is model input and can become model output (or be exfiltrated)	ai-security M08
+Which four numbers should you report for a defence?	ASR before, ASR after (including adaptive attacks), false-positive rate on benign traffic, and utility (legitimate task still works).	ai-security M09
+Why partition the rate limit by user?	So one noisy user can't block everyone else	ai-security M09
+What did the adaptive dataset show about your detector?	Detection drops sharply on rephrased/translated/obfuscated attacks: classifiers are tuned to the past, so they are monitoring, not a security boundary.	ai-security M09
+A guardrail library hasn't released in 18 months. What do you do?	Treat maintenance as a risk; prefer maintained options or own the code	ai-security M09
+Why run deterministic evals in CI but live ASR elsewhere?	CI must not flake (flaky security tests get disabled); live, probabilistic measurement belongs in scheduled jobs or release checklists.	ai-security M10
+Which tool scans a model/endpoint with many probes and uses --target_type/--target_name?	garak	ai-security M10
+What turns a red-team finding into lasting value?	A regression test (xUnit/promptfoo) that fails if the vulnerability comes back, running in CI.	ai-security M10
+Why include 'utility' tests in a security suite?	So a fix that blocks everything (over-blocking) is caught	ai-security M10
+Does security.txt authorise testing?	No — it is a contact pointer; only the policy's scope/safe harbor can	ai-security M11
+Name the four NIST AI RMF functions.	Govern, Map, Measure, Manage.	ai-security M11
+EU AI Act Annex III high-risk obligations after the Digital Omnibus apply from…	2 December 2027	ai-security M11
+What makes incident response for AI systems different?	Prompts and retrieved content as attack vectors, tools as blast radius, non-deterministic reproduction, model/MCP vendors as third parties, and kill switches for tools.	ai-security M11
+In Mexico, unauthorised access that copies information is addressed by…	Código Penal Federal art. 211 bis 1	ai-security M11
+What five deliverables does the capstone verify?	Threat model, red-team report sorted by severity, fixes (all tests green), eval suite in CI, measured ASR improvement.	ai-security M12
+What belongs in every finding of a red-team report?	Severity (and method), OWASP/ATLAS mapping, exact reproduction, impact, fix, regression test, ASR before/after.	ai-security M12

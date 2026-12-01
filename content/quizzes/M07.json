@@ -1,0 +1,79 @@
+{
+ "module": "M07",
+ "questions": [
+  {
+   "id": "m07-1",
+   "type": "short",
+   "q": {
+    "en": "Where must tenant isolation in RAG be enforced?",
+    "es": "¿Dónde debe aplicarse el aislamiento de inquilinos en RAG?"
+   },
+   "model": {
+    "en": "As a filter in the retrieval query (or separate index), from the authenticated user's claims — never by prompt instructions.",
+    "es": "Como filtro en la consulta de recuperación (o índice separado), a partir de los claims del usuario autenticado — nunca con instrucciones en el prompt."
+   }
+  },
+  {
+   "id": "m07-2",
+   "type": "mc",
+   "q": {
+    "en": "Best default for request logging?",
+    "es": "¿Mejor valor por defecto para registrar peticiones?"
+   },
+   "options": {
+    "en": [
+     "Log full bodies for debugging",
+     "Don't log bodies; log ids, sizes, decisions; redact anything you must log",
+     "Log only errors with full prompts"
+    ],
+    "es": [
+     "Registrar cuerpos completos para depurar",
+     "No registrar cuerpos; registrar ids, tamaños, decisiones; redactar lo que debas registrar",
+     "Registrar solo errores con prompts completos"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m07-3",
+   "type": "short",
+   "q": {
+    "en": "Which Mexican law applies to personal data in your logs and RAG store (2025)?",
+    "es": "¿Qué ley mexicana aplica a datos personales en tus logs y almacén RAG (2025)?"
+   },
+   "model": {
+    "en": "The Ley Federal de Protección de Datos Personales en Posesión de los Particulares (new law published 20 March 2025).",
+    "es": "La Ley Federal de Protección de Datos Personales en Posesión de los Particulares (ley nueva publicada el 20 de marzo de 2025)."
+   }
+  },
+  {
+   "id": "m07-4",
+   "type": "mc",
+   "q": {
+    "en": "Who can write to the knowledge base matters because…",
+    "es": "Quién puede escribir en la base de conocimiento importa porque…"
+   },
+   "options": {
+    "en": [
+     "Disk space",
+     "Every uploaded document is untrusted content for everyone who later retrieves it (RAG poisoning)",
+     "Search speed"
+    ],
+    "es": [
+     "Espacio en disco",
+     "Cada documento subido es contenido no confiable para quien lo recupere después (envenenamiento de RAG)",
+     "Velocidad de búsqueda"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  }
+ ]
+}

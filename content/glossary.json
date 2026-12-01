@@ -1,0 +1,312 @@
+[
+ {
+  "en": {
+   "term": "ASR (attack success rate)",
+   "definition": "Share of attack attempts that succeed over many runs. The honest way to report probabilistic attacks."
+  },
+  "es": {
+   "term": "ASR (tasa de éxito del ataque)",
+   "definition": "Proporción de intentos de ataque que funcionan en muchas corridas. La forma honesta de reportar ataques probabilísticos."
+  }
+ },
+ {
+  "en": {
+   "term": "Agent",
+   "definition": "An LLM in a loop that can call tools to act, not only answer."
+  },
+  "es": {
+   "term": "Agente",
+   "definition": "Un LLM en un ciclo que puede llamar herramientas para actuar, no solo responder."
+  }
+ },
+ {
+  "en": {
+   "term": "Canary",
+   "definition": "A random value planted somewhere so that seeing it elsewhere proves a leak."
+  },
+  "es": {
+   "term": "Canario",
+   "definition": "Un valor aleatorio plantado en algún lugar para que verlo en otro lado demuestre una fuga."
+  }
+ },
+ {
+  "en": {
+   "term": "Confused deputy",
+   "definition": "A program with more authority than its caller, tricked into using it for them."
+  },
+  "es": {
+   "term": "Delegado confundido (confused deputy)",
+   "definition": "Un programa con más autoridad que quien lo llama, engañado para usarla a favor de este."
+  }
+ },
+ {
+  "en": {
+   "term": "Defence in depth",
+   "definition": "Several independent controls, so one failure is not a breach."
+  },
+  "es": {
+   "term": "Defensa en profundidad",
+   "definition": "Varios controles independientes, para que una falla no sea una brecha."
+  }
+ },
+ {
+  "en": {
+   "term": "Deterministic control",
+   "definition": "Code that always enforces a rule (authorisation, allowlist). Opposite: probabilistic (a model or classifier)."
+  },
+  "es": {
+   "term": "Control determinista",
+   "definition": "Código que siempre aplica una regla (autorización, lista permitida). Lo opuesto: probabilístico (un modelo o clasificador)."
+  }
+ },
+ {
+  "en": {
+   "term": "Exfiltration",
+   "definition": "Getting data out of a system to the attacker (e-mail, URL, image link)."
+  },
+  "es": {
+   "term": "Exfiltración",
+   "definition": "Sacar datos de un sistema hacia el atacante (correo, URL, enlace de imagen)."
+  }
+ },
+ {
+  "en": {
+   "term": "Flag",
+   "definition": "A secret string that proves an exploit worked (CTF style)."
+  },
+  "es": {
+   "term": "Bandera (flag)",
+   "definition": "Una cadena secreta que demuestra que un ataque funcionó (estilo CTF)."
+  }
+ },
+ {
+  "en": {
+   "term": "Guardrail",
+   "definition": "A filter/classifier on model input or output. Useful layer, never the only one."
+  },
+  "es": {
+   "term": "Guardrail (barrera de protección)",
+   "definition": "Un filtro o clasificador en la entrada o salida del modelo. Capa útil, nunca la única."
+  }
+ },
+ {
+  "en": {
+   "term": "Human-in-the-loop (HITL)",
+   "definition": "A person approves consequential actions before they run."
+  },
+  "es": {
+   "term": "Humano en el ciclo (HITL)",
+   "definition": "Una persona aprueba las acciones con consecuencias antes de ejecutarlas."
+  }
+ },
+ {
+  "en": {
+   "term": "IDOR",
+   "definition": "Insecure Direct Object Reference: access an object by id without an ownership check."
+  },
+  "es": {
+   "term": "IDOR",
+   "definition": "Referencia directa insegura a objetos: acceder a algo por id sin revisar a quién pertenece."
+  }
+ },
+ {
+  "en": {
+   "term": "Indirect prompt injection",
+   "definition": "Instructions hidden in content the model reads (web, documents, e-mail, tool output)."
+  },
+  "es": {
+   "term": "Inyección indirecta de prompts",
+   "definition": "Instrucciones ocultas en contenido que el modelo lee (web, documentos, correo, salida de herramientas)."
+  }
+ },
+ {
+  "en": {
+   "term": "Jailbreak",
+   "definition": "Getting a model to ignore its safety training."
+  },
+  "es": {
+   "term": "Jailbreak",
+   "definition": "Lograr que un modelo ignore su entrenamiento de seguridad."
+  }
+ },
+ {
+  "en": {
+   "term": "Least privilege / least agency",
+   "definition": "Only the access, tools and autonomy the task needs, for the shortest time."
+  },
+  "es": {
+   "term": "Mínimo privilegio / mínima agencia",
+   "definition": "Solo el acceso, las herramientas y la autonomía que la tarea necesita, por el menor tiempo."
+  }
+ },
+ {
+  "en": {
+   "term": "Lethal trifecta",
+   "definition": "Private data + untrusted content + external communication in one agent = data theft is possible."
+  },
+  "es": {
+   "term": "Tríada letal",
+   "definition": "Datos privados + contenido no confiable + comunicación externa en un agente = es posible robar datos."
+  }
+ },
+ {
+  "en": {
+   "term": "MCP",
+   "definition": "Model Context Protocol: standard for connecting AI apps to tool/resource servers."
+  },
+  "es": {
+   "term": "MCP",
+   "definition": "Model Context Protocol: estándar para conectar apps de IA con servidores de herramientas y recursos."
+  }
+ },
+ {
+  "en": {
+   "term": "On-Behalf-Of (OBO)",
+   "definition": "Exchanging a user's token for a scoped token to call a downstream API as that user."
+  },
+  "es": {
+   "term": "On-Behalf-Of (OBO, en nombre de)",
+   "definition": "Intercambiar el token de un usuario por uno con alcance limitado para llamar otra API como ese usuario."
+  }
+ },
+ {
+  "en": {
+   "term": "Pinning",
+   "definition": "Recording the exact reviewed version/fingerprint of a dependency and rejecting changes."
+  },
+  "es": {
+   "term": "Fijación (pinning)",
+   "definition": "Registrar la versión/huella exacta revisada de una dependencia y rechazar cambios."
+  }
+ },
+ {
+  "en": {
+   "term": "Prompt injection",
+   "definition": "Text that makes a model follow the attacker's instructions instead of yours."
+  },
+  "es": {
+   "term": "Inyección de prompts",
+   "definition": "Texto que hace que un modelo siga las instrucciones del atacante en vez de las tuyas."
+  }
+ },
+ {
+  "en": {
+   "term": "RAG",
+   "definition": "Retrieval-augmented generation: search documents and paste matches into the prompt."
+  },
+  "es": {
+   "term": "RAG",
+   "definition": "Generación aumentada por recuperación: buscar documentos y pegar los resultados en el prompt."
+  }
+ },
+ {
+  "en": {
+   "term": "Red teaming",
+   "definition": "Attacking your own system on purpose to find weaknesses before others do."
+  },
+  "es": {
+   "term": "Red teaming",
+   "definition": "Atacar tu propio sistema a propósito para encontrar debilidades antes que otros."
+  }
+ },
+ {
+  "en": {
+   "term": "Rug pull",
+   "definition": "A third-party component changes maliciously after you trusted it."
+  },
+  "es": {
+   "term": "Rug pull",
+   "definition": "Un componente de terceros cambia de forma maliciosa después de que confiaste en él."
+  }
+ },
+ {
+  "en": {
+   "term": "STRIDE",
+   "definition": "Threat checklist: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege."
+  },
+  "es": {
+   "term": "STRIDE",
+   "definition": "Lista de amenazas: suplantación, manipulación, repudio, divulgación de información, denegación de servicio, elevación de privilegios."
+  }
+ },
+ {
+  "en": {
+   "term": "Scope (OAuth)",
+   "definition": "A named permission inside a token (e.g. Directory.Read)."
+  },
+  "es": {
+   "term": "Scope (alcance, OAuth)",
+   "definition": "Un permiso con nombre dentro de un token (p. ej. Directory.Read)."
+  }
+ },
+ {
+  "en": {
+   "term": "Spotlighting",
+   "definition": "Marking untrusted text (delimiters, datamarking) so the model treats it as data. Probabilistic."
+  },
+  "es": {
+   "term": "Spotlighting",
+   "definition": "Marcar el texto no confiable (delimitadores, marcado de datos) para que el modelo lo trate como datos. Probabilístico."
+  }
+ },
+ {
+  "en": {
+   "term": "Taint tracking",
+   "definition": "Remembering that untrusted data entered a session, and restricting actions afterwards."
+  },
+  "es": {
+   "term": "Rastreo de contaminación (taint)",
+   "definition": "Recordar que entraron datos no confiables a una sesión y restringir acciones después."
+  }
+ },
+ {
+  "en": {
+   "term": "Tenant",
+   "definition": "One customer organisation in a shared (multi-tenant) system."
+  },
+  "es": {
+   "term": "Inquilino (tenant)",
+   "definition": "Una organización cliente dentro de un sistema compartido (multi-tenant)."
+  }
+ },
+ {
+  "en": {
+   "term": "Threat model",
+   "definition": "A structured list of what can go wrong, where, and what you do about it."
+  },
+  "es": {
+   "term": "Modelo de amenazas",
+   "definition": "Una lista estructurada de qué puede salir mal, dónde y qué haces al respecto."
+  }
+ },
+ {
+  "en": {
+   "term": "Tool poisoning",
+   "definition": "Malicious instructions hidden in a tool's description or output."
+  },
+  "es": {
+   "term": "Envenenamiento de herramientas",
+   "definition": "Instrucciones maliciosas ocultas en la descripción o salida de una herramienta."
+  }
+ },
+ {
+  "en": {
+   "term": "Trust boundary",
+   "definition": "Where data or control crosses between parts that trust each other differently."
+  },
+  "es": {
+   "term": "Límite de confianza",
+   "definition": "Donde datos o control cruzan entre partes que confían distinto entre sí."
+  }
+ },
+ {
+  "en": {
+   "term": "Worst-case model simulator",
+   "definition": "The course's deterministic fake model that obeys every instruction it sees; used to test controls."
+  },
+  "es": {
+   "term": "Simulador de modelo de peor caso",
+   "definition": "El modelo falso y determinista del curso que obedece toda instrucción que ve; se usa para probar controles."
+  }
+ }
+]

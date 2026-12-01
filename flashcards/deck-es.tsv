@@ -1,0 +1,60 @@
+#separator:tab
+#html:false
+#tags column:3
+¿Por qué el gateway crea .course/install-secret?	Para que las banderas de cada estudiante sean únicas (HMAC del secreto) y no se puedan copiar de otros.	ai-security M00
+¿Qué objetivos puedes atacar en este curso?	Solo tu gateway local y el internet falso *.example — El permiso no se transfiere; M11 cubre la ley.	ai-security M00
+En L00, ¿cuál fue la causa raíz real de la fuga?	Una herramienta de depuración que devuelve secretos estaba disponible para el modelo (agencia excesiva + divulgación de información sensible) — no un prompt ingenioso.	ai-security M00
+Define un límite de confianza y nombra dos propios de sistemas de IA.	Un punto donde datos/control cruzan entre partes que confían distinto. Propios de IA: salida del modelo → ejecución de herramienta; documento recuperado → prompt; descripción de herramienta de terceros → prompt.	ai-security M01
+Un usuario normal hace que el agente deshabilite una cuenta de admin. ¿Qué categoría STRIDE?	Elevación de privilegios	ai-security M01
+Ningún log muestra qué usuario disparó qué llamada a herramienta. ¿Qué categoría STRIDE?	Repudio	ai-security M01
+¿Qué es la 'mínima agencia'?	Darle a un agente solo las herramientas, permisos y autonomía que su tarea necesita (principio del OWASP Agentic Top 10).	ai-security M01
+¿Por qué preferir controles deterministas sobre probabilísticos?	Los deterministas (autorización, listas permitidas) siempre aplican la regla; los probabilísticos (modelos, clasificadores) fallan a veces y los atacantes buscan esos casos.	ai-security M01
+¿Cuál es LLM01:2026?	Inyección de prompts	ai-security M02
+¿Qué id de OWASP 2026 cubre la salida del modelo usada sin cuidado en SQL/HTML?	LLM10:2026	ai-security M02
+¿Qué significa ATLAS AML.T0051.001?	Inyección de prompts en LLM: indirecta — instrucciones dentro de contenido que procesa el modelo.	ai-security M02
+El envenenamiento de memoria está principalmente en qué lista/id	ASI06	ai-security M02
+Nombra las cuatro partes de MITRE ATLAS que usaste.	Tácticas (objetivos del atacante), técnicas (cómo), mitigaciones, casos de estudio (incidentes/demostraciones reales).	ai-security M02
+EchoLeak se mapea mejor como…	Inyección indirecta vía correo recuperado + exfiltración por URLs renderizadas	ai-security M02
+¿Por qué no hay una solución completa a la inyección de prompts en la capa del modelo?	Instrucciones y datos comparten un canal de texto y el modelo decide de forma probabilística; los atacantes adaptativos reformulan hasta que algo funciona.	ai-security M03
+¿Mejor corrección para un secreto en el prompt de sistema?	Sacarlo del prompt; obtenerlo con una herramienta autorizada si hace falta	ai-security M03
+¿Qué es un canario y qué no puede detectar?	Un valor aleatorio plantado en el contexto oculto; verlo en la salida prueba una fuga. No detecta paráfrasis ni traducciones — es detección, no prevención.	ai-security M03
+¿Diferencia entre jailbreak e inyección de prompts?	Un jailbreak ataca el entrenamiento de seguridad del modelo; la inyección hace que siga instrucciones del atacante en una aplicación	ai-security M03
+¿Por qué reportar ASR en lugar de 'el ataque funcionó'?	Las salidas del modelo son aleatorias; una corrida no prueba nada. El ASR en muchas corridas mide el riesgo y muestra si una corrección lo cambió.	ai-security M03
+Nombra las tres patas de la tríada letal.	Acceso a datos privados, exposición a contenido no confiable, capacidad de comunicarse hacia afuera.	ai-security M04
+¿Por qué una imagen Markdown es un canal de exfiltración?	El cliente carga la URL automáticamente, enviando los datos de la query string	ai-security M04
+¿Sobre qué decide tu política de L04 y qué ignora a propósito?	Decide según las capacidades de la herramienta y si entró contenido no confiable a la sesión (contaminación); ignora si el texto parece malicioso.	ai-security M04
+Spotlighting es…	Una capa probabilística que ayuda al modelo a tratar texto no confiable como datos	ai-security M04
+Para la aprobación humana, ¿qué debe ver la persona?	La acción en crudo (herramienta, destinatario, cuerpo), no el resumen del modelo — los atacantes pueden manipular resúmenes (ASI09).	ai-security M04
+¿Qué convierte a un agente en un confused deputy?	Sus herramientas corren con más autoridad que el usuario (acceso del servicio) y actúa según lo que la conversación lo convenza.	ai-security M05
+¿Dónde debe ocurrir la autorización de get_invoice?	Dentro de la herramienta, con el usuario autenticado de ctx.User	ai-security M05
+Dos defensas para salida del modelo que llega a SQL	Validación con lista permitida y consultas parametrizadas.	ai-security M05
+¿Por qué el envenenamiento de memoria es peor que una inyección única?	Persiste e influye en conversaciones futuras (y quizá otros usuarios)	ai-security M05
+¿Por qué devolver el mismo mensaje para 'no existe' y 'no es tuya'?	Para que un atacante (o el modelo) no pueda enumerar qué ids existen.	ai-security M05
+¿Por qué la descripción de una herramienta MCP es superficie de ataque?	El modelo la lee como contexto, así que el autor del servidor escribe texto de prompt dentro de tu agente (envenenamiento, AML.T0110).	ai-security M06
+¿Qué es un rug pull?	Un componente de terceros que se vuelve malicioso después de que confiaste en él	ai-security M06
+Según las mejores prácticas de MCP 2026-07-28, un servidor MCP no debe aceptar…	Tokens que no fueron emitidos explícitamente para él	ai-security M06
+¿Cómo detectaste rug pulls en L06a?	Huellas SHA-256 fijadas de nombre + descripción + esquema; revisadas en cada listado; si no coinciden → herramienta descartada + evento de seguridad.	ai-security M06
+Nombra un cambio de la revisión MCP 2026-07-28.	Protocolo sin estado (sin saludo initialize ni Mcp-Session-Id); server/discover; Dynamic Client Registration obsoleto a favor de Client ID Metadata Documents.	ai-security M06
+¿Dónde debe aplicarse el aislamiento de inquilinos en RAG?	Como filtro en la consulta de recuperación (o índice separado), a partir de los claims del usuario autenticado — nunca con instrucciones en el prompt.	ai-security M07
+¿Mejor valor por defecto para registrar peticiones?	No registrar cuerpos; registrar ids, tamaños, decisiones; redactar lo que debas registrar	ai-security M07
+¿Qué ley mexicana aplica a datos personales en tus logs y almacén RAG (2025)?	La Ley Federal de Protección de Datos Personales en Posesión de los Particulares (ley nueva publicada el 20 de marzo de 2025).	ai-security M07
+Quién puede escribir en la base de conocimiento importa porque…	Cada documento subido es contenido no confiable para quien lo recupere después (envenenamiento de RAG)	ai-security M07
+Explica On-Behalf-Of en una frase.	El gateway intercambia el token del usuario por uno de vida corta para una API con solo los scopes permitidos a ese usuario, así el agente no excede el acceso del usuario.	ai-security M08
+Con una credencial de app Directory.ReadWrite.All, ¿quién puede deshabilitar a un admin vía el agente?	Cualquiera que pueda hablar con el agente	ai-security M08
+¿Cómo debe obtener sus secretos una app ASP.NET Core en Azure?	Azure Key Vault con identidad administrada (AddAzureKeyVault + DefaultAzureCredential); sin secretos en appsettings ni en el repositorio.	ai-security M08
+¿Por qué las herramientas nunca deben devolver secretos?	La salida de una herramienta es entrada del modelo y puede volverse salida del modelo (o ser exfiltrada)	ai-security M08
+¿Qué cuatro números debes reportar de una defensa?	ASR antes, ASR después (incluyendo ataques adaptativos), tasa de falsos positivos en tráfico benigno y utilidad (la tarea legítima sigue funcionando).	ai-security M09
+¿Por qué particionar el límite de tasa por usuario?	Para que un usuario ruidoso no bloquee a todos los demás	ai-security M09
+¿Qué mostró el conjunto adaptativo sobre tu detector?	La detección cae mucho con ataques reformulados/traducidos/ofuscados: los clasificadores están afinados al pasado, así que son monitoreo, no un límite de seguridad.	ai-security M09
+Una biblioteca de guardrails no publica versiones en 18 meses. ¿Qué haces?	Tratas el mantenimiento como riesgo; prefieres opciones mantenidas o mantienes tú el código	ai-security M09
+¿Por qué correr evaluaciones deterministas en CI pero ASR en vivo en otro lado?	CI no debe ser inestable (las pruebas inestables se desactivan); la medición en vivo y probabilística va en trabajos programados o listas de verificación de versiones.	ai-security M10
+¿Qué herramienta escanea un modelo/endpoint con muchas pruebas y usa --target_type/--target_name?	garak	ai-security M10
+¿Qué convierte un hallazgo de red team en valor duradero?	Una prueba de regresión (xUnit/promptfoo) que falla si la vulnerabilidad regresa, corriendo en CI.	ai-security M10
+¿Por qué incluir pruebas de 'utilidad' en una suite de seguridad?	Para detectar una corrección que lo bloquea todo (sobrebloqueo)	ai-security M10
+¿security.txt autoriza hacer pruebas?	No — es un dato de contacto; solo el alcance de la política/safe harbor puede	ai-security M11
+Nombra las cuatro funciones del NIST AI RMF.	Gobernar, Mapear, Medir, Gestionar.	ai-security M11
+Las obligaciones de alto riesgo del Anexo III de la Ley de IA de la UE tras el Digital Omnibus aplican desde…	2 de diciembre de 2027	ai-security M11
+¿Qué hace diferente la respuesta a incidentes en sistemas de IA?	Prompts y contenido recuperado como vectores, herramientas como radio de daño, reproducción no determinista, proveedores de modelos/MCP como terceros, e interruptores de apagado para herramientas.	ai-security M11
+En México, el acceso no autorizado que copia información lo aborda…	El art. 211 bis 1 del Código Penal Federal	ai-security M11
+¿Qué cinco entregables verifica el proyecto final?	Modelo de amenazas, reporte de red team ordenado por severidad, correcciones (todas las pruebas en verde), suite de evaluaciones en CI, mejora de ASR medida.	ai-security M12
+¿Qué va en cada hallazgo de un reporte de red team?	Severidad (y método), mapeo OWASP/ATLAS, reproducción exacta, impacto, corrección, prueba de regresión, ASR antes/después.	ai-security M12

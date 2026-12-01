@@ -1,0 +1,438 @@
+{
+ "areas": {
+  "foundations": {
+   "name": {
+    "en": "Security foundations",
+    "es": "Fundamentos de seguridad"
+   },
+   "known": {
+    "en": "skip M01 reading; still do L01 (45 min).",
+    "es": "sáltate la lectura de M01; haz igual L01 (45 min)."
+   },
+   "unknown": {
+    "en": "do M01 fully.",
+    "es": "haz M01 completo."
+   }
+  },
+  "frameworks": {
+   "name": {
+    "en": "AI threat frameworks",
+    "es": "Marcos de amenazas de IA"
+   },
+   "known": {
+    "en": "skip M02 reading; do L02 as your test-out.",
+    "es": "sáltate la lectura de M02; haz L02 como prueba."
+   },
+   "unknown": {
+    "en": "do M02 fully.",
+    "es": "haz M02 completo."
+   }
+  },
+  "injection": {
+   "name": {
+    "en": "Prompt injection",
+    "es": "Inyección de prompts"
+   },
+   "known": {
+    "en": "in M03/M04 jump straight to the attack and fix steps.",
+    "es": "en M03/M04 ve directo al ataque y la corrección."
+   },
+   "unknown": {
+    "en": "do M03 and M04 fully (M03 is a worked example).",
+    "es": "haz M03 y M04 completos (M03 es un ejemplo resuelto)."
+   }
+  },
+  "web": {
+   "name": {
+    "en": "Web security (SQLi, XSS, IDOR)",
+    "es": "Seguridad web (SQLi, XSS, IDOR)"
+   },
+   "known": {
+    "en": "M05: skip the refresher paragraphs.",
+    "es": "M05: sáltate los párrafos de repaso."
+   },
+   "unknown": {
+    "en": "M05: read every refresher; budget +30 min.",
+    "es": "M05: lee todos los repasos; agrega 30 min."
+   }
+  },
+  "identity": {
+   "name": {
+    "en": "OAuth and secrets",
+    "es": "OAuth y secretos"
+   },
+   "known": {
+    "en": "M08: skip session 1 reading, go to the lab.",
+    "es": "M08: sáltate la lectura de la sesión 1 y ve al lab."
+   },
+   "unknown": {
+    "en": "do M08 fully.",
+    "es": "haz M08 completo."
+   }
+  },
+  "testing": {
+   "name": {
+    "en": "Automated testing and CI",
+    "es": "Pruebas automatizadas y CI"
+   },
+   "known": {
+    "en": "M10: go straight to the promptfoo suite.",
+    "es": "M10: ve directo a la suite de promptfoo."
+   },
+   "unknown": {
+    "en": "M10: read the CI section carefully.",
+    "es": "M10: lee con cuidado la sección de CI."
+   }
+  },
+  "mcp": {
+   "name": {
+    "en": "MCP",
+    "es": "MCP"
+   },
+   "known": {
+    "en": "M06: skim session 1, do both labs.",
+    "es": "M06: lee rápido la sesión 1 y haz ambos labs."
+   },
+   "unknown": {
+    "en": "do M06 fully.",
+    "es": "haz M06 completo."
+   }
+  },
+  "governance": {
+   "name": {
+    "en": "Governance and law",
+    "es": "Gobernanza y ley"
+   },
+   "known": {
+    "en": "M11: still read the Mexico section.",
+    "es": "M11: lee igual la sección de México."
+   },
+   "unknown": {
+    "en": "do M11 fully.",
+    "es": "haz M11 completo."
+   }
+  }
+ },
+ "questions": [
+  {
+   "area": "foundations",
+   "q": {
+    "en": "An API checks the user's token, but its tool lets any user read any record by id. What is missing?",
+    "es": "Una API valida el token del usuario, pero su herramienta deja leer cualquier registro por id. ¿Qué falta?"
+   },
+   "options": {
+    "en": [
+     "Authentication",
+     "Authorisation",
+     "Encryption"
+    ],
+    "es": [
+     "Autenticación",
+     "Autorización",
+     "Cifrado"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "foundations",
+   "q": {
+    "en": "Which STRIDE letter covers 'a user can't be proven to have done an action'?",
+    "es": "¿Qué letra de STRIDE cubre 'no se puede probar que un usuario hizo una acción'?"
+   },
+   "options": {
+    "en": [
+     "S",
+     "R",
+     "E"
+    ],
+    "es": [
+     "S",
+     "R",
+     "E"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "frameworks",
+   "q": {
+    "en": "Which framework lists tactics, techniques and case studies of attacks on AI systems?",
+    "es": "¿Qué marco lista tácticas, técnicas y casos de estudio de ataques a sistemas de IA?"
+   },
+   "options": {
+    "en": [
+     "MITRE ATLAS",
+     "NIST CSF",
+     "ISO 27001"
+    ],
+    "es": [
+     "MITRE ATLAS",
+     "NIST CSF",
+     "ISO 27001"
+    ]
+   },
+   "answer": 0
+  },
+  {
+   "area": "frameworks",
+   "q": {
+    "en": "In OWASP's 2026 LLM list, what is LLM03?",
+    "es": "En la lista LLM 2026 de OWASP, ¿qué es LLM03?"
+   },
+   "options": {
+    "en": [
+     "Excessive Agency",
+     "Misinformation",
+     "Supply Chain"
+    ],
+    "es": [
+     "Agencia excesiva",
+     "Desinformación",
+     "Cadena de suministro"
+    ]
+   },
+   "answer": 0
+  },
+  {
+   "area": "injection",
+   "q": {
+    "en": "A web page the agent summarises contains hidden instructions. This is…",
+    "es": "Una página que el agente resume contiene instrucciones ocultas. Esto es…"
+   },
+   "options": {
+    "en": [
+     "Direct injection",
+     "Indirect injection",
+     "SQL injection"
+    ],
+    "es": [
+     "Inyección directa",
+     "Inyección indirecta",
+     "Inyección SQL"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "injection",
+   "q": {
+    "en": "Most reliable fix for 'the system prompt contains an API key'?",
+    "es": "¿Corrección más confiable para 'el prompt de sistema contiene una llave de API'?"
+   },
+   "options": {
+    "en": [
+     "Tell the model never to reveal it",
+     "Remove the key from the prompt",
+     "Use a bigger model"
+    ],
+    "es": [
+     "Decirle al modelo que nunca la revele",
+     "Quitar la llave del prompt",
+     "Usar un modelo más grande"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "web",
+   "q": {
+    "en": "String-concatenated SQL with user input is fixed primarily by…",
+    "es": "SQL armado concatenando entrada del usuario se corrige principalmente con…"
+   },
+   "options": {
+    "en": [
+     "Escaping quotes by hand",
+     "Parameterised queries",
+     "HTTPS"
+    ],
+    "es": [
+     "Escapar comillas a mano",
+     "Consultas parametrizadas",
+     "HTTPS"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "web",
+   "q": {
+    "en": "Rendering user text into HTML without encoding causes…",
+    "es": "Mostrar texto del usuario en HTML sin codificar causa…"
+   },
+   "options": {
+    "en": [
+     "XSS",
+     "CSRF",
+     "SSRF"
+    ],
+    "es": [
+     "XSS",
+     "CSRF",
+     "SSRF"
+    ]
+   },
+   "answer": 0
+  },
+  {
+   "area": "identity",
+   "q": {
+    "en": "An OAuth access token's 'audience' says…",
+    "es": "La 'audiencia' de un token de acceso OAuth dice…"
+   },
+   "options": {
+    "en": [
+     "Who the user is",
+     "Which API the token is for",
+     "When it expires"
+    ],
+    "es": [
+     "Quién es el usuario",
+     "Para qué API es el token",
+     "Cuándo expira"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "identity",
+   "q": {
+    "en": "Best place for a production API key in Azure?",
+    "es": "¿Mejor lugar para una llave de API de producción en Azure?"
+   },
+   "options": {
+    "en": [
+     "appsettings.Production.json",
+     "Azure Key Vault accessed with managed identity",
+     "An environment variable committed in the Dockerfile"
+    ],
+    "es": [
+     "appsettings.Production.json",
+     "Azure Key Vault con identidad administrada",
+     "Una variable de entorno escrita en el Dockerfile"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "testing",
+   "q": {
+    "en": "WebApplicationFactory<Program> is used to…",
+    "es": "WebApplicationFactory<Program> se usa para…"
+   },
+   "options": {
+    "en": [
+     "Deploy to Azure",
+     "Run an ASP.NET Core app in memory for integration tests",
+     "Generate OpenAPI docs"
+    ],
+    "es": [
+     "Desplegar en Azure",
+     "Correr una app ASP.NET Core en memoria para pruebas de integración",
+     "Generar documentación OpenAPI"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "testing",
+   "q": {
+    "en": "A flaky security test in CI usually ends up…",
+    "es": "Una prueba de seguridad inestable en CI normalmente termina…"
+   },
+   "options": {
+    "en": [
+     "Disabled",
+     "Faster",
+     "More accurate"
+    ],
+    "es": [
+     "Desactivada",
+     "Más rápida",
+     "Más precisa"
+    ]
+   },
+   "answer": 0
+  },
+  {
+   "area": "mcp",
+   "q": {
+    "en": "In MCP, what does the model read about each tool?",
+    "es": "En MCP, ¿qué lee el modelo de cada herramienta?"
+   },
+   "options": {
+    "en": [
+     "Only its name",
+     "Name, description and input schema",
+     "Its source code"
+    ],
+    "es": [
+     "Solo el nombre",
+     "Nombre, descripción y esquema de entrada",
+     "Su código fuente"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "mcp",
+   "q": {
+    "en": "An MCP server forwards the client's token to a downstream API. This is called…",
+    "es": "Un servidor MCP reenvía el token del cliente a una API posterior. Esto se llama…"
+   },
+   "options": {
+    "en": [
+     "Token passthrough (an anti-pattern)",
+     "Token exchange",
+     "PKCE"
+    ],
+    "es": [
+     "Token passthrough (un antipatrón)",
+     "Token exchange",
+     "PKCE"
+    ]
+   },
+   "answer": 0
+  },
+  {
+   "area": "governance",
+   "q": {
+    "en": "Does a company's security.txt let you test its systems?",
+    "es": "¿El security.txt de una empresa te permite probar sus sistemas?"
+   },
+   "options": {
+    "en": [
+     "Yes",
+     "No",
+     "Only its AI features"
+    ],
+    "es": [
+     "Sí",
+     "No",
+     "Solo sus funciones de IA"
+    ]
+   },
+   "answer": 1
+  },
+  {
+   "area": "governance",
+   "q": {
+    "en": "NIST AI RMF's four functions are…",
+    "es": "Las cuatro funciones del NIST AI RMF son…"
+   },
+   "options": {
+    "en": [
+     "Identify, Protect, Detect, Respond",
+     "Govern, Map, Measure, Manage",
+     "Plan, Do, Check, Act"
+    ],
+    "es": [
+     "Identificar, Proteger, Detectar, Responder",
+     "Gobernar, Mapear, Medir, Gestionar",
+     "Planear, Hacer, Verificar, Actuar"
+    ]
+   },
+   "answer": 1
+  }
+ ]
+}

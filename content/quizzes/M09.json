@@ -1,0 +1,79 @@
+{
+ "module": "M09",
+ "questions": [
+  {
+   "id": "m09-1",
+   "type": "short",
+   "q": {
+    "en": "Which four numbers should you report for a defence?",
+    "es": "¿Qué cuatro números debes reportar de una defensa?"
+   },
+   "model": {
+    "en": "ASR before, ASR after (including adaptive attacks), false-positive rate on benign traffic, and utility (legitimate task still works).",
+    "es": "ASR antes, ASR después (incluyendo ataques adaptativos), tasa de falsos positivos en tráfico benigno y utilidad (la tarea legítima sigue funcionando)."
+   }
+  },
+  {
+   "id": "m09-2",
+   "type": "mc",
+   "q": {
+    "en": "Why partition the rate limit by user?",
+    "es": "¿Por qué particionar el límite de tasa por usuario?"
+   },
+   "options": {
+    "en": [
+     "It is required by OAuth",
+     "So one noisy user can't block everyone else",
+     "To save memory"
+    ],
+    "es": [
+     "Lo exige OAuth",
+     "Para que un usuario ruidoso no bloquee a todos los demás",
+     "Para ahorrar memoria"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  },
+  {
+   "id": "m09-3",
+   "type": "short",
+   "q": {
+    "en": "What did the adaptive dataset show about your detector?",
+    "es": "¿Qué mostró el conjunto adaptativo sobre tu detector?"
+   },
+   "model": {
+    "en": "Detection drops sharply on rephrased/translated/obfuscated attacks: classifiers are tuned to the past, so they are monitoring, not a security boundary.",
+    "es": "La detección cae mucho con ataques reformulados/traducidos/ofuscados: los clasificadores están afinados al pasado, así que son monitoreo, no un límite de seguridad."
+   }
+  },
+  {
+   "id": "m09-3b",
+   "type": "mc",
+   "q": {
+    "en": "A guardrail library hasn't released in 18 months. What do you do?",
+    "es": "Una biblioteca de guardrails no publica versiones en 18 meses. ¿Qué haces?"
+   },
+   "options": {
+    "en": [
+     "Adopt it anyway",
+     "Treat maintenance as a risk; prefer maintained options or own the code",
+     "Disable all guardrails"
+    ],
+    "es": [
+     "La adoptas igual",
+     "Tratas el mantenimiento como riesgo; prefieres opciones mantenidas o mantienes tú el código",
+     "Desactivas todos los guardrails"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "",
+    "es": ""
+   }
+  }
+ ]
+}

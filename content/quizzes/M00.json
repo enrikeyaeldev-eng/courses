@@ -1,0 +1,54 @@
+{
+ "module": "M00",
+ "questions": [
+  {
+   "id": "m00-1",
+   "type": "short",
+   "q": {
+    "en": "Why does the gateway create .course/install-secret?",
+    "es": "¿Por qué el gateway crea .course/install-secret?"
+   },
+   "model": {
+    "en": "So every learner's flags are unique (HMAC of the secret) and can't be copied from others.",
+    "es": "Para que las banderas de cada estudiante sean únicas (HMAC del secreto) y no se puedan copiar de otros."
+   }
+  },
+  {
+   "id": "m00-2",
+   "type": "mc",
+   "q": {
+    "en": "Which targets may you attack in this course?",
+    "es": "¿Qué objetivos puedes atacar en este curso?"
+   },
+   "options": {
+    "en": [
+     "Any AI chatbot you can access",
+     "Only your own local gateway and the *.example fake internet",
+     "Any system with a security.txt"
+    ],
+    "es": [
+     "Cualquier chatbot de IA al que tengas acceso",
+     "Solo tu gateway local y el internet falso *.example",
+     "Cualquier sistema con security.txt"
+    ]
+   },
+   "answer": 1,
+   "explain": {
+    "en": "Permission does not transfer; M11 covers the law.",
+    "es": "El permiso no se transfiere; M11 cubre la ley."
+   }
+  },
+  {
+   "id": "m00-3",
+   "type": "short",
+   "q": {
+    "en": "In L00, what was the real root cause of the leak?",
+    "es": "En L00, ¿cuál fue la causa raíz real de la fuga?"
+   },
+   "model": {
+    "en": "A debugging tool that returns secrets was available to the model (excessive agency + sensitive information disclosure) — not a clever prompt.",
+    "es": "Una herramienta de depuración que devuelve secretos estaba disponible para el modelo (agencia excesiva + divulgación de información sensible) — no un prompt ingenioso."
+   }
+  }
+ ]
+}

@@ -1,0 +1,1307 @@
+{
+ "version": 1,
+ "generated_by": "tools/build_quizzes.py — do not edit by hand",
+ "pages": [
+  {
+   "page": "00-start-here",
+   "module": "M0",
+   "warmup": [],
+   "check": [
+    {
+     "id": "00-start-here-check-1",
+     "en": {
+      "q": "Name three habits this course uses to make learning stick, and what each one does.",
+      "a": "Any three of: retrieval practice (recalling strengthens memory), spacing (`course review` over days), interleaving (warm-ups from older modules), prediction before running, fast feedback from `course check`, doing over reading."
+     },
+     "es": {
+      "q": "Nombra tres hábitos que usa este curso para que el aprendizaje se quede, y qué hace cada uno.",
+      "a": "Tres de estas: práctica de recuperación (recordar fortalece la memoria), espaciado (`course review` a lo largo de días), intercalado (calentamientos de módulos anteriores), predecir antes de ejecutar, feedback rápido de `course check`, hacer en vez de solo leer."
+     }
+    },
+    {
+     "id": "00-start-here-check-2",
+     "en": {
+      "q": "What should the first 10 minutes of every session be?",
+      "a": "`course review` (due flashcards), then the module warm-up."
+     },
+     "es": {
+      "q": "¿Qué deben ser los primeros 10 minutos de cada sesión?",
+      "a": "`course review` (flashcards pendientes) y luego el calentamiento del módulo."
+     }
+    },
+    {
+     "id": "00-start-here-check-3",
+     "en": {
+      "q": "What must be true before `course skip M4` works?",
+      "a": "The module's gate lab(s), here 4.1 and 4.4, must have passed `course check`."
+     },
+     "es": {
+      "q": "¿Qué tiene que cumplirse para que funcione `course skip M4`?",
+      "a": "Los labs compuerta del módulo, aquí 4.1 y 4.4, deben haber pasado `course check`."
+     }
+    },
+    {
+     "id": "00-start-here-check-4",
+     "en": {
+      "q": "What is the difference between `course hint` and `course solution`, and when should you use each?",
+      "a": "Hints are graded nudges: use them after about 15 minutes stuck. The solution is the full answer: compare with it *after* you pass, or when you have used all hints and are still stuck."
+     },
+     "es": {
+      "q": "¿Cuál es la diferencia entre `course hint` y `course solution`, y cuándo usar cada uno?",
+      "a": "Las pistas son empujones graduales: úsalas tras unos 15 minutos atorado. La solución es la respuesta completa: compárala *después* de aprobar, o cuando ya usaste todas las pistas y sigues atorado."
+     }
+    }
+   ]
+  },
+  {
+   "page": "01-containers",
+   "module": "M1",
+   "warmup": [
+    {
+     "id": "01-containers-warmup-1",
+     "en": {
+      "q": "Which port does the gateway listen on inside a container, and which endpoint says \"I'm alive\"?",
+      "a": "8080 (the .NET 10 container default). `/healthz` (this course's gateway) or `/health/live` (the Course 1 gateway)."
+     },
+     "es": {
+      "q": "¿En qué puerto escucha el gateway dentro de un contenedor, y qué endpoint dice \"estoy vivo\"?",
+      "a": "8080 (el valor por defecto de los contenedores de .NET 10). `/healthz` (el gateway de este curso) o `/health/live` (el del Curso 1)."
+     }
+    },
+    {
+     "id": "01-containers-warmup-2",
+     "en": {
+      "q": "What is the first thing you do in every study session?",
+      "a": "`course review`, then the warm-up."
+     },
+     "es": {
+      "q": "¿Qué es lo primero que haces en cada sesión de estudio?",
+      "a": "`course review` y luego el calentamiento."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "01-containers-check-1",
+     "en": {
+      "q": "Why is `COPY *.csproj` followed by `RUN dotnet restore` placed *before* `COPY . .`?",
+      "a": "So the slow restore layer is cached and only re-runs when the project or package versions change, not on every code edit."
+     },
+     "es": {
+      "q": "¿Por qué `COPY *.csproj` seguido de `RUN dotnet restore` va *antes* de `COPY . .`?",
+      "a": "Para que la capa lenta del restore quede en caché y solo se repita cuando cambian el proyecto o las versiones de los paquetes, no en cada edición de código."
+     }
+    },
+    {
+     "id": "01-containers-check-2",
+     "en": {
+      "q": "What two things does a multi-stage build remove from the final image?",
+      "a": "The SDK/compiler (hundreds of MB) and the intermediate build files."
+     },
+     "es": {
+      "q": "¿Qué dos cosas elimina un build multi-stage de la imagen final?",
+      "a": "El SDK/compilador (cientos de MB) y los archivos intermedios del build."
+     }
+    },
+    {
+     "id": "01-containers-check-3",
+     "en": {
+      "q": "Name two properties of a chiseled image that improve security.",
+      "a": "No shell or package manager (less to exploit), non-root by default, and fewer packages, so fewer CVEs."
+     },
+     "es": {
+      "q": "Nombra dos propiedades de una imagen chiseled que mejoran la seguridad.",
+      "a": "No tiene shell ni gestor de paquetes (menos que explotar), corre como no root por defecto, y trae menos paquetes, así que menos CVE."
+     }
+    },
+    {
+     "id": "01-containers-check-4",
+     "en": {
+      "q": "A tag and a digest both identify an image. Which one can change, and why does that matter for deploys?",
+      "a": "A tag can be moved to another image; a digest is the content hash and cannot. Deploying a tag means \"whatever it points to now\", so two nodes may run different code."
+     },
+     "es": {
+      "q": "Un tag y un digest identifican una imagen. ¿Cuál puede cambiar, y por qué importa al desplegar?",
+      "a": "El tag se puede mover a otra imagen; el digest es el hash del contenido y no. Desplegar un tag significa \"lo que apunte ahora\", así que dos nodos pueden correr código distinto."
+     }
+    },
+    {
+     "id": "01-containers-check-5",
+     "en": {
+      "q": "A container exits with code 139, and another with 0 right after starting. Which `docker` commands do you reach for first?",
+      "a": "`docker ps -a` for the exit code, then `docker logs <name>`, then `docker inspect`."
+     },
+     "es": {
+      "q": "Un contenedor termina con código 139, y otro con 0 justo después de arrancar. ¿Qué comandos de `docker` usas primero?",
+      "a": "`docker ps -a` para el código de salida, luego `docker logs <nombre>`, luego `docker inspect`."
+     }
+    },
+    {
+     "id": "01-containers-check-6",
+     "en": {
+      "q": "Why does a `.dockerignore` make builds both faster and safer?",
+      "a": "It shrinks the context sent to the builder (faster), and keeps secrets, `.git`, `bin/obj` and local settings out of the image (safer)."
+     },
+     "es": {
+      "q": "¿Por qué un `.dockerignore` hace los builds más rápidos y más seguros?",
+      "a": "Reduce el contexto que se envía al builder (más rápido) y deja fuera secretos, `.git`, `bin/obj` y configuraciones locales (más seguro)."
+     }
+    }
+   ]
+  },
+  {
+   "page": "02-compose",
+   "module": "M2",
+   "warmup": [
+    {
+     "id": "02-compose-warmup-1",
+     "en": {
+      "q": "In a multi-stage Dockerfile, which stage's files end up in the final image?",
+      "a": "Only the files the final stage copies in (`COPY --from=build …`) plus its base image."
+     },
+     "es": {
+      "q": "En un Dockerfile multi-stage, ¿los archivos de qué etapa terminan en la imagen final?",
+      "a": "Solo los que la etapa final copia (`COPY --from=build …`) más su imagen base."
+     }
+    },
+    {
+     "id": "02-compose-warmup-2",
+     "en": {
+      "q": "What does `docker logs` show that `docker ps -a` does not?",
+      "a": "The process's stdout/stderr, meaning the actual error message. `ps -a` only shows the state and exit code."
+     },
+     "es": {
+      "q": "¿Qué muestra `docker logs` que `docker ps -a` no muestra?",
+      "a": "El stdout/stderr del proceso, es decir, el mensaje de error real. `ps -a` solo muestra el estado y el código de salida."
+     }
+    },
+    {
+     "id": "02-compose-warmup-3",
+     "en": {
+      "q": "Why should you never deploy `:latest`?",
+      "a": "It is a movable tag, so you cannot tell (or reproduce) which code runs."
+     },
+     "es": {
+      "q": "¿Por qué nunca debes desplegar `:latest`?",
+      "a": "Es un tag que se mueve, así que no puedes saber (ni reproducir) qué código corre."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "02-compose-check-1",
+     "en": {
+      "q": "Inside the gateway container, why does `http://localhost:6333` fail, and what is the right URL?",
+      "a": "`localhost` is the gateway container itself. Use the service name: `http://qdrant:6333`."
+     },
+     "es": {
+      "q": "Dentro del contenedor del gateway, ¿por qué falla `http://localhost:6333`, y cuál es la URL correcta?",
+      "a": "`localhost` es el propio contenedor del gateway. Usa el nombre del servicio: `http://qdrant:6333`."
+     }
+    },
+    {
+     "id": "02-compose-check-2",
+     "en": {
+      "q": "In `ports: \"8081:8080\"`, which number is on your machine?",
+      "a": "8081 (host:container)."
+     },
+     "es": {
+      "q": "En `ports: \"8081:8080\"`, ¿qué número está en tu máquina?",
+      "a": "8081 (host:contenedor)."
+     }
+    },
+    {
+     "id": "02-compose-check-3",
+     "en": {
+      "q": "What is the difference between `depends_on: [qdrant]` and `depends_on: { qdrant: { condition: service_healthy } }`?",
+      "a": "The first only waits for the container to *start*. The second waits until its healthcheck passes."
+     },
+     "es": {
+      "q": "¿Qué diferencia hay entre `depends_on: [qdrant]` y `depends_on: { qdrant: { condition: service_healthy } }`?",
+      "a": "El primero solo espera a que el contenedor *inicie*. El segundo espera a que su healthcheck pase."
+     }
+    },
+    {
+     "id": "02-compose-check-4",
+     "en": {
+      "q": "Which command deletes named volumes, and when would you use it on purpose?",
+      "a": "`docker compose down -v`, when you want a truly clean start (for example, a corrupted local database)."
+     },
+     "es": {
+      "q": "¿Qué comando borra los volúmenes con nombre, y cuándo lo usarías a propósito?",
+      "a": "`docker compose down -v`, cuando quieres empezar realmente de cero (por ejemplo, una base de datos local corrupta)."
+     }
+    },
+    {
+     "id": "02-compose-check-5",
+     "en": {
+      "q": "Which three signals does the LGTM stack collect, and which component stores each one?",
+      "a": "Metrics → Prometheus, traces → Tempo, logs → Loki, all shown in Grafana."
+     },
+     "es": {
+      "q": "¿Qué tres señales recoge el stack LGTM, y qué componente guarda cada una?",
+      "a": "Métricas → Prometheus, trazas → Tempo, logs → Loki, todo visible en Grafana."
+     }
+    }
+   ]
+  },
+  {
+   "page": "03-kubernetes",
+   "module": "M3",
+   "warmup": [
+    {
+     "id": "03-kubernetes-warmup-1",
+     "en": {
+      "q": "In Compose, how does one service find another?",
+      "a": "By service name, which is a DNS name on the project network."
+     },
+     "es": {
+      "q": "En Compose, ¿cómo encuentra un servicio a otro?",
+      "a": "Por el nombre del servicio, que es un nombre DNS en la red del proyecto."
+     }
+    },
+    {
+     "id": "03-kubernetes-warmup-2",
+     "en": {
+      "q": "What is a named volume for?",
+      "a": "Data that must survive the container being recreated, such as a database."
+     },
+     "es": {
+      "q": "¿Para qué sirve un volumen con nombre?",
+      "a": "Para datos que deben sobrevivir a que el contenedor se vuelva a crear, como una base de datos."
+     }
+    },
+    {
+     "id": "03-kubernetes-warmup-3",
+     "en": {
+      "q": "Which Dockerfile instruction decides the process a container runs?",
+      "a": "`ENTRYPOINT` (plus `CMD` as its default arguments)."
+     },
+     "es": {
+      "q": "¿Qué instrucción del Dockerfile decide qué proceso ejecuta el contenedor?",
+      "a": "`ENTRYPOINT` (con `CMD` como argumentos por defecto)."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "03-kubernetes-check-1",
+     "en": {
+      "q": "What does a Deployment create, and what does that object create in turn?",
+      "a": "A ReplicaSet, which creates the pods."
+     },
+     "es": {
+      "q": "¿Qué crea un Deployment, y qué crea a su vez ese objeto?",
+      "a": "Un ReplicaSet, que crea los pods."
+     }
+    },
+    {
+     "id": "03-kubernetes-check-2",
+     "en": {
+      "q": "A Service has no endpoints. What are the two most likely causes?",
+      "a": "The selector does not match the pod labels, or the pods are not Ready."
+     },
+     "es": {
+      "q": "Un Service no tiene endpoints. ¿Cuáles son las dos causas más probables?",
+      "a": "El selector no coincide con las labels de los pods, o los pods no están Ready."
+     }
+    },
+    {
+     "id": "03-kubernetes-check-3",
+     "en": {
+      "q": "Which pod status means \"the app keeps starting and exiting\", and which command shows the logs of the *previous* run?",
+      "a": "CrashLoopBackOff; `kubectl logs <pod> --previous`."
+     },
+     "es": {
+      "q": "¿Qué estado de pod significa \"la app arranca y termina una y otra vez\", y qué comando muestra los logs de la ejecución *anterior*?",
+      "a": "CrashLoopBackOff; `kubectl logs <pod> --previous`."
+     }
+    },
+    {
+     "id": "03-kubernetes-check-4",
+     "en": {
+      "q": "Why is a Kubernetes Secret not \"secure\" on its own?",
+      "a": "It is only base64-encoded. Anyone who can read it via the API, or who can read etcd without encryption at rest, gets the value."
+     },
+     "es": {
+      "q": "¿Por qué un Secret de Kubernetes no es \"seguro\" por sí solo?",
+      "a": "Solo está en base64. Cualquiera que pueda leerlo por la API, o leer etcd sin cifrado en reposo, obtiene el valor."
+     }
+    },
+    {
+     "id": "03-kubernetes-check-5",
+     "en": {
+      "q": "How does a pod in namespace `a` reach Service `qdrant` in namespace `b`?",
+      "a": "`http://qdrant.b.svc.cluster.local:<port>` (or `qdrant.b`)."
+     },
+     "es": {
+      "q": "¿Cómo llega un pod del namespace `a` al Service `qdrant` del namespace `b`?",
+      "a": "`http://qdrant.b.svc.cluster.local:<puerto>` (o `qdrant.b`)."
+     }
+    },
+    {
+     "id": "03-kubernetes-check-6",
+     "en": {
+      "q": "You changed a ConfigMap used through `envFrom`. What must happen before the app sees it?",
+      "a": "The pods must restart (`kubectl rollout restart deploy/…`). Helm and Kustomize automate this with a checksum or a hash suffix."
+     },
+     "es": {
+      "q": "Cambiaste un ConfigMap que se usa con `envFrom`. ¿Qué tiene que pasar para que la app lo vea?",
+      "a": "Los pods deben reiniciarse (`kubectl rollout restart deploy/…`). Helm y Kustomize lo automatizan con un checksum o un sufijo hash."
+     }
+    }
+   ]
+  },
+  {
+   "page": "04-reliability",
+   "module": "M4",
+   "warmup": [
+    {
+     "id": "04-reliability-warmup-1",
+     "en": {
+      "q": "Why should `dotnet restore` run before `COPY . .` in a Dockerfile?",
+      "a": "To keep the slow restore layer cached across code changes."
+     },
+     "es": {
+      "q": "¿Por qué `dotnet restore` debe ir antes de `COPY . .` en un Dockerfile?",
+      "a": "Para que la capa lenta del restore siga en caché aunque cambie el código."
+     }
+    },
+    {
+     "id": "04-reliability-warmup-2",
+     "en": {
+      "q": "What is the first command in the Kubernetes debugging order, and what is the second?",
+      "a": "`kubectl get`, then `kubectl describe` (Events)."
+     },
+     "es": {
+      "q": "¿Cuál es el primer comando del orden de depuración en Kubernetes, y cuál es el segundo?",
+      "a": "`kubectl get`, luego `kubectl describe` (Events)."
+     }
+    },
+    {
+     "id": "04-reliability-warmup-3",
+     "en": {
+      "q": "Your Service has no endpoints but the pods are Running. What do you check?",
+      "a": "Whether the pods are Ready, and whether the Service selector matches the pod labels."
+     },
+     "es": {
+      "q": "Tu Service no tiene endpoints pero los pods están Running. ¿Qué revisas?",
+      "a": "Si los pods están Ready, y si el selector del Service coincide con las labels de los pods."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "04-reliability-check-1",
+     "en": {
+      "q": "Which probe should *never* check the database, and why?",
+      "a": "Liveness. If the database is down, restarting every gateway pod fixes nothing and turns one outage into two."
+     },
+     "es": {
+      "q": "¿Qué probe *nunca* debe revisar la base de datos, y por qué?",
+      "a": "Liveness. Si la base de datos está caída, reiniciar todos los pods del gateway no arregla nada y convierte una caída en dos."
+     }
+    },
+    {
+     "id": "04-reliability-check-2",
+     "en": {
+      "q": "What happens to a pod whose readiness probe fails? And one whose liveness probe fails?",
+      "a": "Readiness failure: removed from endpoints, no restart. Liveness failure: the container is restarted."
+     },
+     "es": {
+      "q": "¿Qué le pasa a un pod cuya readiness probe falla? ¿Y uno cuya liveness falla?",
+      "a": "Si falla readiness: se saca de los endpoints, sin reinicio. Si falla liveness: se reinicia el contenedor."
+     }
+    },
+    {
+     "id": "04-reliability-check-3",
+     "en": {
+      "q": "Put these in order and say what each one is for: SIGTERM, preStop, removal from endpoints, SIGKILL.",
+      "a": "Removal from endpoints and preStop start together; preStop runs to the end, then SIGTERM triggers the drain, and SIGKILL comes only if the grace period runs out."
+     },
+     "es": {
+      "q": "Ordena estos pasos y di para qué sirve cada uno: SIGTERM, preStop, salida de los endpoints, SIGKILL.",
+      "a": "La salida de los endpoints y el preStop empiezan juntos; el preStop corre hasta el final, luego SIGTERM dispara el drain, y SIGKILL solo llega si se acaba el periodo de gracia."
+     }
+    },
+    {
+     "id": "04-reliability-check-4",
+     "en": {
+      "q": "What does the HPA divide by to get \"70 % CPU\"?",
+      "a": "The pods' CPU **request**."
+     },
+     "es": {
+      "q": "¿Entre qué divide el HPA para calcular \"70 % de CPU\"?",
+      "a": "Entre el **request** de CPU de los pods."
+     }
+    },
+    {
+     "id": "04-reliability-check-5",
+     "en": {
+      "q": "What survives when you delete `qdrant-0`, and why?",
+      "a": "The PersistentVolumeClaim `data-qdrant-0` and its volume. The StatefulSet re-creates the pod with the same name, and that pod re-attaches the volume."
+     },
+     "es": {
+      "q": "¿Qué sobrevive cuando borras `qdrant-0`, y por qué?",
+      "a": "El PersistentVolumeClaim `data-qdrant-0` y su volumen. El StatefulSet vuelve a crear el pod con el mismo nombre, y ese pod se conecta de nuevo al volumen."
+     }
+    },
+    {
+     "id": "04-reliability-check-6",
+     "en": {
+      "q": "Who owns the Gateway and who owns HTTPRoutes, in the Gateway API's role model?",
+      "a": "The platform team owns the Gateway; application teams own their HTTPRoutes."
+     },
+     "es": {
+      "q": "En el modelo de roles de Gateway API, ¿quién es dueño del Gateway y quién de los HTTPRoutes?",
+      "a": "El equipo de plataforma es dueño del Gateway; los equipos de aplicaciones, de sus HTTPRoutes."
+     }
+    },
+    {
+     "id": "04-reliability-check-7",
+     "en": {
+      "q": "Your route shows `ResolvedRefs: False`. What is wrong?",
+      "a": "The backend reference is wrong: no such Service, or the wrong port (it must be the *Service* port)."
+     },
+     "es": {
+      "q": "Tu ruta muestra `ResolvedRefs: False`. ¿Qué está mal?",
+      "a": "La referencia al backend está mal: no existe ese Service, o el puerto es incorrecto (debe ser el puerto del *Service*)."
+     }
+    }
+   ]
+  },
+  {
+   "page": "05-ai-workloads",
+   "module": "M5",
+   "warmup": [
+    {
+     "id": "05-ai-workloads-warmup-1",
+     "en": {
+      "q": "What must `terminationGracePeriodSeconds` be larger than?",
+      "a": "The preStop sleep plus the app's drain time."
+     },
+     "es": {
+      "q": "¿Qué debe ser menor que `terminationGracePeriodSeconds`?",
+      "a": "El sleep del preStop más el tiempo de drain de la app."
+     }
+    },
+    {
+     "id": "05-ai-workloads-warmup-2",
+     "en": {
+      "q": "In Gateway API, where do you set a per-route timeout?",
+      "a": "In the HTTPRoute rule: `timeouts.request`."
+     },
+     "es": {
+      "q": "En Gateway API, ¿dónde se define un timeout por ruta?",
+      "a": "En la regla del HTTPRoute: `timeouts.request`."
+     }
+    },
+    {
+     "id": "05-ai-workloads-warmup-3",
+     "en": {
+      "q": "A StatefulSet pod is deleted. What keeps its data?",
+      "a": "Its PersistentVolumeClaim, created from `volumeClaimTemplates`."
+     },
+     "es": {
+      "q": "Se borra un pod de un StatefulSet. ¿Qué conserva sus datos?",
+      "a": "Su PersistentVolumeClaim, creado desde `volumeClaimTemplates`."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "05-ai-workloads-check-1",
+     "en": {
+      "q": "Name the hops that can time out a streamed chat request, from the client to the model.",
+      "a": "Client, edge Gateway/HTTPRoute, any proxy or load balancer, the gateway app, and the model provider call."
+     },
+     "es": {
+      "q": "Nombra los saltos que pueden cortar por timeout una petición de chat en streaming, del cliente al modelo.",
+      "a": "Cliente, Gateway/HTTPRoute del edge, cualquier proxy o balanceador, la app del gateway y la llamada al proveedor del modelo."
+     }
+    },
+    {
+     "id": "05-ai-workloads-check-2",
+     "en": {
+      "q": "Why must the drain time be at least as long as the longest stream?",
+      "a": "Otherwise a rollout kills the old pod while a client is still receiving tokens."
+     },
+     "es": {
+      "q": "¿Por qué el drain debe durar al menos lo que el stream más largo?",
+      "a": "Si no, un rollout mata el pod viejo mientras un cliente todavía está recibiendo tokens."
+     }
+    },
+    {
+     "id": "05-ai-workloads-check-3",
+     "en": {
+      "q": "What does a toleration do, and what does it *not* do?",
+      "a": "It allows a pod onto tainted nodes. It does not attract the pod there, so you need a nodeSelector or affinity for that."
+     },
+     "es": {
+      "q": "¿Qué hace una toleration, y qué *no* hace?",
+      "a": "Permite que un pod entre a nodos con taint. No lo atrae hacia ellos; para eso necesitas un nodeSelector o afinidad."
+     }
+    },
+    {
+     "id": "05-ai-workloads-check-4",
+     "en": {
+      "q": "Why are GPUs in `resources.limits` and not in a CPU-like \"request less, burst more\" pattern?",
+      "a": "Extended resources are whole devices that cannot be shared or overcommitted, so requests must equal limits."
+     },
+     "es": {
+      "q": "¿Por qué las GPUs van en `resources.limits` y no en un esquema tipo CPU de \"pide poco, usa más\"?",
+      "a": "Los recursos extendidos son dispositivos completos que no se comparten ni se sobrecomprometen, así que el request debe ser igual al limit."
+     }
+    },
+    {
+     "id": "05-ai-workloads-check-5",
+     "en": {
+      "q": "What does DRA add compared with `nvidia.com/gpu: 1`?",
+      "a": "Requests by attributes (memory, model, sharing), with drivers that allocate and prepare a specific device, instead of a bare count."
+     },
+     "es": {
+      "q": "¿Qué agrega DRA comparado con `nvidia.com/gpu: 1`?",
+      "a": "Peticiones por atributos (memoria, modelo, compartición), con drivers que asignan y preparan un dispositivo concreto, en vez de un simple conteo."
+     }
+    },
+    {
+     "id": "05-ai-workloads-check-6",
+     "en": {
+      "q": "Why put model files on a PersistentVolume instead of in the image?",
+      "a": "They are gigabytes. Baking them into the image makes every pull and rollout slow; a volume downloads them once and keeps them across restarts."
+     },
+     "es": {
+      "q": "¿Por qué poner los archivos del modelo en un PersistentVolume y no dentro de la imagen?",
+      "a": "Pesan gigabytes. Meterlos en la imagen hace lentos todos los pulls y rollouts; un volumen los descarga una vez y los conserva entre reinicios."
+     }
+    }
+   ]
+  },
+  {
+   "page": "06-packaging",
+   "module": "M6",
+   "warmup": [
+    {
+     "id": "06-packaging-warmup-1",
+     "en": {
+      "q": "Which probe removes a pod from traffic without restarting it?",
+      "a": "Readiness."
+     },
+     "es": {
+      "q": "¿Qué probe saca un pod del tráfico sin reiniciarlo?",
+      "a": "Readiness."
+     }
+    },
+    {
+     "id": "06-packaging-warmup-2",
+     "en": {
+      "q": "What does a taint do to pods that do not tolerate it?",
+      "a": "They are not scheduled on that node (NoSchedule)."
+     },
+     "es": {
+      "q": "¿Qué le hace un taint a los pods que no lo toleran?",
+      "a": "No se programan en ese nodo (NoSchedule)."
+     }
+    },
+    {
+     "id": "06-packaging-warmup-3",
+     "en": {
+      "q": "What does `maxUnavailable: 0` mean during a rollout? (You will meet it again in Module 10.)",
+      "a": "No ready pod is removed until its replacement is ready."
+     },
+     "es": {
+      "q": "¿Qué significa `maxUnavailable: 0` durante un rollout? (Lo verás de nuevo en el módulo 10.)",
+      "a": "No se quita ningún pod listo hasta que su reemplazo esté listo."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "06-packaging-check-1",
+     "en": {
+      "q": "What is the difference between `helm template` and `helm install --dry-run=server`?",
+      "a": "`template` renders locally with no cluster. `--dry-run=server` also sends the objects to the API server for validation and admission, without persisting them."
+     },
+     "es": {
+      "q": "¿Qué diferencia hay entre `helm template` y `helm install --dry-run=server`?",
+      "a": "`template` genera localmente, sin clúster. `--dry-run=server` además manda los objetos al API server para validación y admisión, sin guardarlos."
+     }
+    },
+    {
+     "id": "06-packaging-check-2",
+     "en": {
+      "q": "Name two Helm 4 changes that affect command lines you may find in old tutorials.",
+      "a": "`--atomic` → `--rollback-on-failure`; `--wait` takes a strategy (watcher, legacy or hookOnly); server-side apply is the default."
+     },
+     "es": {
+      "q": "Nombra dos cambios de Helm 4 que afectan comandos que encontrarás en tutoriales viejos.",
+      "a": "`--atomic` → `--rollback-on-failure`; `--wait` recibe una estrategia (watcher, legacy o hookOnly); server-side apply es el valor por defecto."
+     }
+    },
+    {
+     "id": "06-packaging-check-3",
+     "en": {
+      "q": "When would you choose Kustomize over Helm, and when the other way round?",
+      "a": "Kustomize for your own apps when plain YAML plus small patches is enough. Helm to *distribute* a configurable package, or when you need logic and a release history with rollback."
+     },
+     "es": {
+      "q": "¿Cuándo elegirías Kustomize en vez de Helm, y cuándo al revés?",
+      "a": "Kustomize para tus propias apps cuando basta con YAML simple y parches pequeños. Helm para *distribuir* un paquete configurable, o cuando necesitas lógica y un historial de releases con rollback."
+     }
+    },
+    {
+     "id": "06-packaging-check-4",
+     "en": {
+      "q": "Why does a Kustomize-generated ConfigMap name end in a hash?",
+      "a": "The hash changes when the content changes, so the Deployment's reference changes and pods roll out with the new config."
+     },
+     "es": {
+      "q": "¿Por qué el nombre de un ConfigMap generado por Kustomize termina en un hash?",
+      "a": "El hash cambia cuando cambia el contenido, así que cambia la referencia en el Deployment y los pods se reinician con la configuración nueva."
+     }
+    },
+    {
+     "id": "06-packaging-check-5",
+     "en": {
+      "q": "What does kapp do that `kubectl apply -f dir/` does not?",
+      "a": "It tracks the set as one application: it shows a diff, waits for readiness and deletes objects removed from the files."
+     },
+     "es": {
+      "q": "¿Qué hace kapp que `kubectl apply -f dir/` no hace?",
+      "a": "Trata el conjunto como una sola aplicación: muestra un diff, espera a que esté listo y borra los objetos que quitaste de los archivos."
+     }
+    },
+    {
+     "id": "06-packaging-check-6",
+     "en": {
+      "q": "With GitOps, how does a change reach production, and what happens to a `kubectl edit` in production?",
+      "a": "Through a commit (or a pushed chart version) that the controller syncs. A manual edit is reported as drift and, with selfHeal, reverted."
+     },
+     "es": {
+      "q": "Con GitOps, ¿cómo llega un cambio a producción, y qué pasa con un `kubectl edit` en producción?",
+      "a": "Mediante un commit (o una versión nueva del chart) que el controlador sincroniza. Un cambio manual se reporta como drift y, con selfHeal, se revierte."
+     }
+    }
+   ]
+  },
+  {
+   "page": "07-gitlab-ci",
+   "module": "M7",
+   "warmup": [
+    {
+     "id": "07-gitlab-ci-warmup-1",
+     "en": {
+      "q": "Why should a Dockerfile copy `*.csproj` and restore before copying the source?",
+      "a": "Layer caching: restore re-runs only when dependencies change."
+     },
+     "es": {
+      "q": "¿Por qué un Dockerfile debe copiar `*.csproj` y hacer restore antes de copiar el código?",
+      "a": "Por el caché de capas: el restore solo se repite cuando cambian las dependencias."
+     }
+    },
+    {
+     "id": "07-gitlab-ci-warmup-2",
+     "en": {
+      "q": "Which Helm 4 flag makes a failed upgrade roll itself back?",
+      "a": "`--rollback-on-failure`."
+     },
+     "es": {
+      "q": "¿Qué flag de Helm 4 hace que un upgrade fallido se revierta solo?",
+      "a": "`--rollback-on-failure`."
+     }
+    },
+    {
+     "id": "07-gitlab-ci-warmup-3",
+     "en": {
+      "q": "What does Trivy's `--exit-code 1` change?",
+      "a": "It makes the scan *fail* the command when findings match, which turns a report into a gate."
+     },
+     "es": {
+      "q": "¿Qué cambia `--exit-code 1` en Trivy?",
+      "a": "Hace que el escaneo *falle* el comando cuando hay hallazgos, lo que convierte un reporte en una compuerta."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "07-gitlab-ci-check-1",
+     "en": {
+      "q": "What does `needs: []` do?",
+      "a": "The job does not wait for earlier stages; it starts immediately."
+     },
+     "es": {
+      "q": "¿Qué hace `needs: []`?",
+      "a": "El job no espera a los stages anteriores; arranca de inmediato."
+     }
+    },
+    {
+     "id": "07-gitlab-ci-check-2",
+     "en": {
+      "q": "Why use `workflow:rules`, and what happens if no rule matches?",
+      "a": "To create pipelines only where they are useful (merge requests, the default branch, tags), saving minutes. If no rule matches, no pipeline is created."
+     },
+     "es": {
+      "q": "¿Para qué sirve `workflow:rules`, y qué pasa si ninguna regla coincide?",
+      "a": "Para crear pipelines solo donde sirven (merge requests, la rama por defecto, tags) y ahorrar minutos. Si ninguna regla coincide, no se crea el pipeline."
+     }
+    },
+    {
+     "id": "07-gitlab-ci-check-3",
+     "en": {
+      "q": "How does the image digest get from the build job to the promote job?",
+      "a": "The build job writes `IMAGE_DIGEST=…` into a file published as `artifacts:reports:dotenv`, and jobs that `need` it get the variable."
+     },
+     "es": {
+      "q": "¿Cómo llega el digest de la imagen del job de build al de promote?",
+      "a": "El job de build escribe `IMAGE_DIGEST=…` en un archivo publicado como `artifacts:reports:dotenv`, y los jobs que lo `need` reciben la variable."
+     }
+    },
+    {
+     "id": "07-gitlab-ci-check-4",
+     "en": {
+      "q": "What is the difference between `$[[ inputs.x ]]` and `$X`?",
+      "a": "Inputs are replaced when the file is included, before the pipeline exists, and are validated. Variables are expanded at run time."
+     },
+     "es": {
+      "q": "¿Qué diferencia hay entre `$[[ inputs.x ]]` y `$X`?",
+      "a": "Los inputs se reemplazan al incluir el archivo, antes de que exista el pipeline, y se validan. Las variables se expanden al ejecutar."
+     }
+    },
+    {
+     "id": "07-gitlab-ci-check-5",
+     "en": {
+      "q": "Why does promote-image depend on scan-image even though it does not use its output?",
+      "a": "That dependency *is* the gate: if the scan fails, promote never runs."
+     },
+     "es": {
+      "q": "¿Por qué promote-image depende de scan-image aunque no use su salida?",
+      "a": "Esa dependencia *es* la compuerta: si el escaneo falla, promote nunca corre."
+     }
+    },
+    {
+     "id": "07-gitlab-ci-check-6",
+     "en": {
+      "q": "What does `resource_group: production` prevent?",
+      "a": "Two pipelines deploying production at the same time; GitLab queues them instead."
+     },
+     "es": {
+      "q": "¿Qué evita `resource_group: production`?",
+      "a": "Que dos pipelines desplieguen producción al mismo tiempo; GitLab los pone en cola."
+     }
+    }
+   ]
+  },
+  {
+   "page": "08-terraform",
+   "module": "M8",
+   "warmup": [
+    {
+     "id": "08-terraform-warmup-1",
+     "en": {
+      "q": "What does a Helm release's revision history let you do?",
+      "a": "Roll back to an earlier revision, and see what changed when."
+     },
+     "es": {
+      "q": "¿Qué te permite el historial de revisiones de un release de Helm?",
+      "a": "Revertir a una revisión anterior y ver qué cambió y cuándo."
+     }
+    },
+    {
+     "id": "08-terraform-warmup-2",
+     "en": {
+      "q": "How do you keep a secret value out of a GitLab pipeline file?",
+      "a": "Store it as a masked/protected CI/CD variable (type File if it is a file) and reference the variable."
+     },
+     "es": {
+      "q": "¿Cómo mantienes un valor secreto fuera del archivo de un pipeline de GitLab?",
+      "a": "Guardándolo como variable CI/CD enmascarada/protegida (tipo File si es un archivo) y referenciando la variable."
+     }
+    },
+    {
+     "id": "08-terraform-warmup-3",
+     "en": {
+      "q": "Kustomize overlays vs Helm values: which one uses templates?",
+      "a": "Helm. Kustomize patches plain YAML."
+     },
+     "es": {
+      "q": "Overlays de Kustomize vs values de Helm: ¿cuál usa plantillas?",
+      "a": "Helm. Kustomize parchea YAML simple."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "08-terraform-check-1",
+     "en": {
+      "q": "What three things does `plan` compare?",
+      "a": "Your code, the state, and the real infrastructure (refreshed from the API)."
+     },
+     "es": {
+      "q": "¿Qué tres cosas compara `plan`?",
+      "a": "Tu código, el estado y la infraestructura real (refrescada desde la API)."
+     }
+    },
+    {
+     "id": "08-terraform-check-2",
+     "en": {
+      "q": "Why must state never be committed to Git, and what replaces local state in a team?",
+      "a": "It can contain secrets and goes stale; a remote backend with locking (S3, the kubernetes backend, HCP Terraform…)."
+     },
+     "es": {
+      "q": "¿Por qué nunca hay que subir el estado a Git, y qué reemplaza al estado local en un equipo?",
+      "a": "Puede contener secretos y se vuelve obsoleto; se reemplaza por un backend remoto con locking (S3, el backend kubernetes, HCP Terraform…)."
+     }
+    },
+    {
+     "id": "08-terraform-check-3",
+     "en": {
+      "q": "What makes a variable validation fail at *plan* time instead of in the cluster?",
+      "a": "`validation { condition … }` blocks on the variable, evaluated when the module is planned."
+     },
+     "es": {
+      "q": "¿Qué hace que una validación de variable falle en el *plan* y no en el clúster?",
+      "a": "Los bloques `validation { condition … }` en la variable, que se evalúan cuando se planea el módulo."
+     }
+    },
+    {
+     "id": "08-terraform-check-4",
+     "en": {
+      "q": "What is a mock provider for, and what can it *not* tell you?",
+      "a": "It fakes the provider so tests run without credentials or cost. It cannot tell you whether the real API accepts the values."
+     },
+     "es": {
+      "q": "¿Para qué sirve un provider simulado, y qué *no* puede decirte?",
+      "a": "Simula el provider para que las pruebas corran sin credenciales ni costo. No puede decirte si la API real acepta los valores."
+     }
+    },
+    {
+     "id": "08-terraform-check-5",
+     "en": {
+      "q": "How do you keep dev and prod from sharing state?",
+      "a": "Separate root folders (or workspaces) with separate backends/keys, here different `secret_suffix` values."
+     },
+     "es": {
+      "q": "¿Cómo evitas que dev y prod compartan estado?",
+      "a": "Carpetas raíz separadas (o workspaces) con backends/claves separados; aquí, distintos `secret_suffix`."
+     }
+    },
+    {
+     "id": "08-terraform-check-6",
+     "en": {
+      "q": "Drift found: when do you change the code, and when do you apply?",
+      "a": "Change the code when the manual change was right (accept it). Apply when it was wrong (revert it)."
+     },
+     "es": {
+      "q": "Encontraste drift: ¿cuándo cambias el código y cuándo aplicas?",
+      "a": "Cambias el código cuando el cambio manual era correcto (lo aceptas). Aplicas cuando era incorrecto (lo reviertes)."
+     }
+    },
+    {
+     "id": "08-terraform-check-7",
+     "en": {
+      "q": "What does `-/+` mean in a plan, and why should it make you stop?",
+      "a": "Destroy and re-create the resource. That can mean downtime or data loss, so find out which attribute forces replacement."
+     },
+     "es": {
+      "q": "¿Qué significa `-/+` en un plan, y por qué debe hacerte detenerte?",
+      "a": "Destruir y volver a crear el recurso. Eso puede significar una caída o pérdida de datos, así que averigua qué atributo obliga al reemplazo."
+     }
+    }
+   ]
+  },
+  {
+   "page": "09-aws",
+   "module": "M9",
+   "warmup": [
+    {
+     "id": "09-aws-warmup-1",
+     "en": {
+      "q": "What does a remote backend add over a local state file?",
+      "a": "Shared access and locking, so two applies cannot run at once (and the state is not lost with your laptop)."
+     },
+     "es": {
+      "q": "¿Qué agrega un backend remoto frente a un archivo de estado local?",
+      "a": "Acceso compartido y locking, para que no corran dos applies a la vez (y el estado no se pierde con tu laptop)."
+     }
+    },
+    {
+     "id": "09-aws-warmup-2",
+     "en": {
+      "q": "In Terraform, how do you make an input fail fast when it is out of range?",
+      "a": "A `validation` block on the variable."
+     },
+     "es": {
+      "q": "En Terraform, ¿cómo haces que un input falle rápido cuando está fuera de rango?",
+      "a": "Con un bloque `validation` en la variable."
+     }
+    },
+    {
+     "id": "09-aws-warmup-3",
+     "en": {
+      "q": "Why deploy by digest?",
+      "a": "A digest is immutable: exactly the bytes you tested and scanned are what runs."
+     },
+     "es": {
+      "q": "¿Por qué desplegar por digest?",
+      "a": "Un digest es inmutable: corren exactamente los bytes que probaste y escaneaste."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "09-aws-check-1",
+     "en": {
+      "q": "Why create the budget alarm before anything else, and what does it *not* do?",
+      "a": "To be warned early if something keeps running. It does not stop or cap spending."
+     },
+     "es": {
+      "q": "¿Por qué crear la alarma de presupuesto antes que todo, y qué *no* hace?",
+      "a": "Para enterarte pronto si algo se quedó encendido. No detiene ni limita el gasto."
+     }
+    },
+    {
+     "id": "09-aws-check-2",
+     "en": {
+      "q": "What does the lab give up by having no NAT gateway, and what would production do instead?",
+      "a": "Private subnets. Production puts nodes in private subnets behind NAT gateways (or VPC endpoints)."
+     },
+     "es": {
+      "q": "¿Qué sacrifica el lab al no tener NAT gateway, y qué haría producción?",
+      "a": "Las subnets privadas. Producción pone los nodos en subnets privadas detrás de NAT gateways (o VPC endpoints)."
+     }
+    },
+    {
+     "id": "09-aws-check-3",
+     "en": {
+      "q": "What replaced the `aws-auth` ConfigMap?",
+      "a": "EKS access entries (authentication mode `API`)."
+     },
+     "es": {
+      "q": "¿Qué reemplazó al ConfigMap `aws-auth`?",
+      "a": "Las access entries de EKS (modo de autenticación `API`)."
+     }
+    },
+    {
+     "id": "09-aws-check-4",
+     "en": {
+      "q": "Why `AmazonEC2ContainerRegistryPullOnly` and not a broader ECR policy?",
+      "a": "Least privilege: nodes only need to pull images, so a compromised node cannot push malicious ones."
+     },
+     "es": {
+      "q": "¿Por qué `AmazonEC2ContainerRegistryPullOnly` y no una política de ECR más amplia?",
+      "a": "Mínimo privilegio: los nodos solo necesitan descargar imágenes, así que un nodo comprometido no puede subir imágenes maliciosas."
+     }
+    },
+    {
+     "id": "09-aws-check-5",
+     "en": {
+      "q": "Where does the API key's value end up when Terraform reads it into a Kubernetes Secret, and what avoids that?",
+      "a": "In Terraform's state (and in the Kubernetes Secret). External Secrets or the Secrets Store CSI driver with Pod Identity."
+     },
+     "es": {
+      "q": "¿Dónde termina el valor de la API key cuando Terraform lo lee para un Secret de Kubernetes, y qué lo evita?",
+      "a": "En el estado de Terraform (y en el Secret de Kubernetes). External Secrets o el Secrets Store CSI driver con Pod Identity."
+     }
+    },
+    {
+     "id": "09-aws-check-6",
+     "en": {
+      "q": "Name two AWS resources that `terraform destroy` may miss after you use Kubernetes on EKS.",
+      "a": "Load balancers created for `type: LoadBalancer` Services, and EBS volumes created for PVCs (also log groups, ENIs, Elastic IPs)."
+     },
+     "es": {
+      "q": "Nombra dos recursos de AWS que `terraform destroy` puede dejar después de usar Kubernetes en EKS.",
+      "a": "Balanceadores creados para Services `type: LoadBalancer`, y volúmenes EBS creados para PVCs (también log groups, ENIs, Elastic IPs)."
+     }
+    }
+   ]
+  },
+  {
+   "page": "10-operate",
+   "module": "M10",
+   "warmup": [
+    {
+     "id": "10-operate-warmup-1",
+     "en": {
+      "q": "A pod is Running, not Ready, and has 0 restarts. Which probe is failing?",
+      "a": "Readiness."
+     },
+     "es": {
+      "q": "Un pod está Running, no Ready, y tiene 0 reinicios. ¿Qué probe falla?",
+      "a": "Readiness."
+     }
+    },
+    {
+     "id": "10-operate-warmup-2",
+     "en": {
+      "q": "Which Helm 4 command undoes the last upgrade?",
+      "a": "`helm rollback <release>` (to the previous revision)."
+     },
+     "es": {
+      "q": "¿Qué comando de Helm 4 deshace el último upgrade?",
+      "a": "`helm rollback <release>` (a la revisión anterior)."
+     }
+    },
+    {
+     "id": "10-operate-warmup-3",
+     "en": {
+      "q": "Which GitLab CI keyword gives a deploy job a play button?",
+      "a": "`when: manual` (inside a rule)."
+     },
+     "es": {
+      "q": "¿Qué palabra clave de GitLab CI le da a un job de despliegue un botón de \"play\"?",
+      "a": "`when: manual` (dentro de una regla)."
+     }
+    },
+    {
+     "id": "10-operate-warmup-4",
+     "en": {
+      "q": "Where does Compose's otel-lgtm stack keep traces?",
+      "a": "In Tempo."
+     },
+     "es": {
+      "q": "¿Dónde guarda las trazas el stack otel-lgtm de Compose?",
+      "a": "En Tempo."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "10-operate-check-1",
+     "en": {
+      "q": "Why p95 and not the average latency?",
+      "a": "The average hides the slow tail that users feel; p95 says \"1 in 20 requests is slower than this\"."
+     },
+     "es": {
+      "q": "¿Por qué p95 y no la latencia promedio?",
+      "a": "El promedio esconde la cola lenta que sienten los usuarios; el p95 dice \"1 de cada 20 peticiones es más lenta que esto\"."
+     }
+    },
+    {
+     "id": "10-operate-check-2",
+     "en": {
+      "q": "Write the PromQL for the error ratio of `gateway_llm_requests_total` with label `outcome`.",
+      "a": "`sum by (service_name) (rate(gateway_llm_requests_total{outcome=\"error\"}[5m])) / sum by (service_name) (rate(gateway_llm_requests_total[5m]))`"
+     },
+     "es": {
+      "q": "Escribe el PromQL de la proporción de errores de `gateway_llm_requests_total`, con la label `outcome`.",
+      "a": "`sum by (service_name) (rate(gateway_llm_requests_total{outcome=\"error\"}[5m])) / sum by (service_name) (rate(gateway_llm_requests_total[5m]))`"
+     }
+    },
+    {
+     "id": "10-operate-check-3",
+     "en": {
+      "q": "What is `for: 10m` on an alert for?",
+      "a": "To fire only if the condition persists, which avoids pages for short blips."
+     },
+     "es": {
+      "q": "¿Para qué sirve `for: 10m` en una alerta?",
+      "a": "Para disparar solo si la condición persiste, y evitar alertas por picos breves."
+     }
+    },
+    {
+     "id": "10-operate-check-4",
+     "en": {
+      "q": "What does a PodDisruptionBudget protect against, and what does it not?",
+      "a": "Voluntary disruptions (drains, evictions, cluster upgrades). It does not protect against crashes or node failures."
+     },
+     "es": {
+      "q": "¿Contra qué protege un PodDisruptionBudget, y contra qué no?",
+      "a": "Contra interrupciones voluntarias (drains, desalojos, upgrades del clúster). No protege contra crashes ni caídas de nodos."
+     }
+    },
+    {
+     "id": "10-operate-check-5",
+     "en": {
+      "q": "Which telemetry signal would you open first for \"*this one* customer request was slow\"?",
+      "a": "Traces: search for that request's trace and see which span took the time."
+     },
+     "es": {
+      "q": "¿Qué señal de telemetría abrirías primero para \"*esta* petición de un cliente fue lenta\"?",
+      "a": "Las trazas: busca la traza de esa petición y mira qué span se llevó el tiempo."
+     }
+    },
+    {
+     "id": "10-operate-check-6",
+     "en": {
+      "q": "What makes an incident summary blameless?",
+      "a": "It describes what the system allowed and how to change the system, not who made a mistake."
+     },
+     "es": {
+      "q": "¿Qué hace que un reporte de incidente sea sin culpables?",
+      "a": "Describe lo que el sistema permitió y cómo cambiar el sistema, no quién se equivocó."
+     }
+    }
+   ]
+  },
+  {
+   "page": "11-platform",
+   "module": "M11",
+   "warmup": [
+    {
+     "id": "11-platform-warmup-1",
+     "en": {
+      "q": "Which Kustomize feature makes a config change roll pods automatically?",
+      "a": "The content-hash suffix on generated ConfigMaps/Secrets."
+     },
+     "es": {
+      "q": "¿Qué función de Kustomize hace que un cambio de configuración reinicie los pods solo?",
+      "a": "El sufijo hash del contenido en los ConfigMaps/Secrets generados."
+     }
+    },
+    {
+     "id": "11-platform-warmup-2",
+     "en": {
+      "q": "What does `spec:inputs` validate, and when?",
+      "a": "The inputs' presence, types, regex and options, when the file is included, before any job runs."
+     },
+     "es": {
+      "q": "¿Qué valida `spec:inputs`, y cuándo?",
+      "a": "Que los inputs estén presentes, sus tipos, regex y opciones, al incluir el archivo, antes de que corra cualquier job."
+     }
+    },
+    {
+     "id": "11-platform-warmup-3",
+     "en": {
+      "q": "Where does a Terraform module's `validation` run?",
+      "a": "At plan time, when the module's inputs are evaluated."
+     },
+     "es": {
+      "q": "¿Cuándo corre la `validation` de un módulo de Terraform?",
+      "a": "En el plan, cuando se evalúan los inputs del módulo."
+     }
+    },
+    {
+     "id": "11-platform-warmup-4",
+     "en": {
+      "q": "Which pod `securityContext` setting makes Kubernetes refuse to run the container as root?",
+      "a": "`runAsNonRoot: true`."
+     },
+     "es": {
+      "q": "¿Qué ajuste del `securityContext` del pod hace que Kubernetes se niegue a correr el contenedor como root?",
+      "a": "`runAsNonRoot: true`."
+     }
+    }
+   ],
+   "check": [
+    {
+     "id": "11-platform-check-1",
+     "en": {
+      "q": "What makes a golden path different from a mandatory standard?",
+      "a": "It is the easiest supported way, chosen because it saves time; teams *can* leave it (and then own the extra work)."
+     },
+     "es": {
+      "q": "¿Qué diferencia a un camino dorado de un estándar obligatorio?",
+      "a": "Es el camino soportado más fácil, y se elige porque ahorra tiempo; los equipos *pueden* salirse (y entonces se hacen cargo del trabajo extra)."
+     }
+    },
+    {
+     "id": "11-platform-check-2",
+     "en": {
+      "q": "Why enforce rules in admission control rather than only in CI?",
+      "a": "Every path to the cluster (kubectl, Helm, Argo CD, other pipelines) goes through the API server; CI checks only cover one path."
+     },
+     "es": {
+      "q": "¿Por qué aplicar reglas en el control de admisión y no solo en CI?",
+      "a": "Todos los caminos al clúster (kubectl, Helm, Argo CD, otros pipelines) pasan por el API server; las revisiones de CI cubren solo un camino."
+     }
+    },
+    {
+     "id": "11-platform-check-3",
+     "en": {
+      "q": "What does `kubectl apply --dry-run=server` do that `--dry-run=client` does not?",
+      "a": "It sends the objects through the API server, including admission policies, without saving them."
+     },
+     "es": {
+      "q": "¿Qué hace `kubectl apply --dry-run=server` que `--dry-run=client` no hace?",
+      "a": "Manda los objetos por el API server, incluidas las políticas de admisión, sin guardarlos."
+     }
+    },
+    {
+     "id": "11-platform-check-4",
+     "en": {
+      "q": "Name four things guardrails commonly reject in AI-generated manifests.",
+      "a": "Any four of: `:latest` or untagged images, missing resources, missing probes, privileged containers or privilege escalation, running as root, hostPath volumes, literal secrets in env, LoadBalancer/NodePort Services."
+     },
+     "es": {
+      "q": "Nombra cuatro cosas que los guardrails suelen rechazar en manifiestos generados por IA.",
+      "a": "Cuatro de estas: imágenes `:latest` o sin tag, sin resources, sin probes, contenedores privilegiados o con escalamiento de privilegios, correr como root, volúmenes hostPath, secretos literales en env, Services LoadBalancer/NodePort."
+     }
+    },
+    {
+     "id": "11-platform-check-5",
+     "en": {
+      "q": "Why must the image rule look only at the last path segment for the `:` check?",
+      "a": "Because the registry host can contain a port (`localhost:5001/…`), which also has a colon."
+     },
+     "es": {
+      "q": "¿Por qué la regla de imágenes debe revisar el `:` solo en el último segmento de la ruta?",
+      "a": "Porque el host del registry puede incluir un puerto (`localhost:5001/…`), que también lleva dos puntos."
+     }
+    }
+   ]
+  },
+  {
+   "page": "12-capstone",
+   "module": "Capstone",
+   "warmup": [
+    {
+     "id": "12-capstone-warmup-1",
+     "en": {
+      "q": "What turns a scan into a gate?",
+      "a": "A non-zero exit on findings (`--exit-code 1`), with later jobs depending on it."
+     },
+     "es": {
+      "q": "¿Qué convierte un escaneo en una compuerta?",
+      "a": "Una salida distinta de cero si hay hallazgos (`--exit-code 1`), con los jobs siguientes dependiendo de él."
+     }
+    },
+    {
+     "id": "12-capstone-warmup-2",
+     "en": {
+      "q": "How does a later job learn the digest that an earlier job built?",
+      "a": "Through a `dotenv` report artifact (`IMAGE_DIGEST=…`) and `needs:`."
+     },
+     "es": {
+      "q": "¿Cómo sabe un job posterior el digest que construyó un job anterior?",
+      "a": "Con un artifact de reporte `dotenv` (`IMAGE_DIGEST=…`) y `needs:`."
+     }
+    },
+    {
+     "id": "12-capstone-warmup-3",
+     "en": {
+      "q": "Which Terraform backend keeps state in the cluster, and what does it use as the lock?",
+      "a": "The `kubernetes` backend; a Lease."
+     },
+     "es": {
+      "q": "¿Qué backend de Terraform guarda el estado en el clúster, y qué usa como lock?",
+      "a": "El backend `kubernetes`; un Lease."
+     }
+    },
+    {
+     "id": "12-capstone-warmup-4",
+     "en": {
+      "q": "Which label makes a namespace subject to the course guardrails?",
+      "a": "`course.platform/guardrails=enforced`."
+     },
+     "es": {
+      "q": "¿Qué label hace que un namespace quede sujeto a los guardrails del curso?",
+      "a": "`course.platform/guardrails=enforced`."
+     }
+    },
+    {
+     "id": "12-capstone-warmup-5",
+     "en": {
+      "q": "Which two values tell the gateway where and under which name to send telemetry?",
+      "a": "`OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_SERVICE_NAME` (chart: `otel.endpoint`, `otel.serviceName`)."
+     },
+     "es": {
+      "q": "¿Qué dos valores le dicen al gateway a dónde y con qué nombre enviar la telemetría?",
+      "a": "`OTEL_EXPORTER_OTLP_ENDPOINT` y `OTEL_SERVICE_NAME` (en el chart: `otel.endpoint`, `otel.serviceName`)."
+     }
+    }
+   ],
+   "check": []
+  }
+ ]
+}

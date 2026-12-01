@@ -22,3 +22,4 @@ kubeconfig*
 
 # The root .gitignore ignores bin/ (build output); Course 2 keeps its CLI in /bin.
 !/bin/
+/course2-flashcards-*.tsv

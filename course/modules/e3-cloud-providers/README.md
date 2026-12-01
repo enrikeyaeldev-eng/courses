@@ -2,6 +2,8 @@
 
 **English** · [Español](README.es.md)
 
+**English** · [Español](README.es.md)
+
 **Time:** ~2 h · **Prerequisite:** Module 02
 
 Everything in the core path runs locally for free. This extension connects the gateway to cloud models through the same `ChatClientFactory`, so you see that only configuration changes.

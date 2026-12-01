@@ -1,0 +1,89 @@
+# The reading site
+
+One static site for **all three courses**, in English and Spanish, built to be read on a phone.
+It replaces the two separate per-course sites: one build command, one deployment, one set of
+navigation, quizzes, flashcards and glossary across the whole series.
+
+```bash
+cd site && npm ci && npm test
+```
+
+`npm test` builds into `site/dist/` and then checks the result. Open `site/dist/index.html`, or:
+
+```bash
+npm run serve
+```
+
+## Deploying to Vercel
+
+Import the repository and set **Root Directory** to `site`. `vercel.json` already sets the
+install command, build command and output directory, so there is nothing else to configure.
+No environment variables, no secrets, no paid services. Every push to `main` redeploys.
+
+## What goes in, and what never does
+
+**In:** lesson Markdown, study plans, diagnostics, the capstone contract, quizzes, flashcards,
+the glossary, lab hints, and each course's design and research documents.
+
+**Never in:** lab solutions, answer keys, the gateway source, the test suites, flags or secrets.
+Two things enforce this rather than good intentions:
+
+- `lib/leaks.mjs` scans everything in `dist/` for flag-, key- and solution-shaped content and
+  **fails the build** if it finds any.
+- The Markdown link rewriter refuses to link to `solutions/`, `labs/*/solution/` or `work/`;
+  those references render as plain text.
+
+Anything in the repository that is code rather than reading (a `.cs` file, a manifest, a script)
+is linked out to GitHub instead of being copied in.
+
+## What the site checks before it ships
+
+`npm run check` (part of `npm test`) fails on any of these:
+
+| Check | Why |
+|---|---|
+| Every internal link resolves to a real file | a dead link on a phone is a dead end |
+| `en/` and `es/` have the same page set | neither language quietly loses a page |
+| No secret- or solution-shaped content in `dist/` | see above |
+| No unbreakable word wide enough to overflow a 360px screen | the reason phones zoom out |
+| Every page has a `<title>`, a viewport meta and an `html lang` | basic accessibility and SEO |
+| `data/*.json` parse and are non-empty | the structured exports stay usable |
+
+The browser checks (no JS errors, no horizontal overflow at iPhone-13 and 1366×900 sizes,
+quiz/flashcards/glossary/progress all working) were run with Playwright during the rebuild;
+`site-ci.yml` runs the static checks on every push.
+
+## Structured data for other uses
+
+The build also writes machine-readable copies, both languages in one file, for anything else
+you want to do with the material — an audio review app, an Anki import, a phone widget:
+
+| File | Contents |
+|---|---|
+| `dist/data/quiz.json` | every retrieval question, with `course`, `module`, `type`, options and answers |
+| `dist/data/flashcards.json` | every flashcard front/back |
+| `dist/data/glossary.json` | every glossary term |
+| `dist/data/courses.json` | the course, module and lab index with hour estimates |
+
+## How it is put together
+
+```text
+site/
+  build.mjs          renders every page
+  check.mjs          checks the built site
+  lib/sources.mjs    reads the three courses, normalises them into one model
+  lib/ui.mjs         every string the shell shows, in both languages
+  lib/leaks.mjs      the "never publish this" scanner
+  assets/style.css   one stylesheet, light and dark, phone first
+  assets/app.js      menu, quizzes, spaced flashcards, mixed review, glossary filter, progress
+```
+
+Courses 1 and 3 ship their own lesson Markdown and are published as written.
+**Course 2 has no lesson pages** (its `design.md` plans a `content/` folder that was never
+written), so its module pages are generated from each lab's own `lab.yaml` and `hints.md`,
+with a banner saying exactly that. When the lessons are written, add them to
+`course2()` in `lib/sources.mjs` and the generated pages give way to the real ones.
+
+Progress — modules marked done, quiz scores, flashcard schedule, where you left off — is kept
+in `localStorage` in the reader's own browser. Nothing is sent anywhere, there are no cookies
+and no analytics. The home page offers a progress code to carry it to another device.

@@ -1,0 +1,30 @@
+# Lab 4.3 — Qdrant must keep its data when its pod is deleted or rescheduled.
+# TODO 1: make the Service "headless" (clusterIP: None) — StatefulSets use it for stable pod DNS names
+# TODO 2: add volumeClaimTemplates: a 1Gi ReadWriteOnce claim named "data", mounted at /qdrant/storage
+#         (kind ships a default StorageClass that provisions local volumes)
+apiVersion: v1
+kind: Service
+metadata: { name: qdrant, namespace: lab-4-3 }
+spec:
+  selector: { app: qdrant }
+  ports: [{ name: http, port: 6333 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: qdrant, namespace: lab-4-3 }
+spec:
+  serviceName: qdrant
+  replicas: 1
+  selector: { matchLabels: { app: qdrant } }
+  template:
+    metadata: { labels: { app: qdrant } }
+    spec:
+      containers:
+        - name: qdrant
+          image: qdrant/qdrant:v1.20.2
+          ports: [{ name: http, containerPort: 6333 }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }

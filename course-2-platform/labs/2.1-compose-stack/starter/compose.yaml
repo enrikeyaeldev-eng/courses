@@ -1,0 +1,31 @@
+# Lab 2.1 — the AI gateway with its dependencies, on your laptop.
+# Run from the repository root:
+#   docker compose -p lab21 -f workspace/2.1/compose.yaml up -d --build --wait
+name: lab21
+
+services:
+  # ---- Worked example: the gateway (complete) ----
+  gateway:
+    build:
+      context: ../../gateway          # relative to this file
+    ports:
+      - "8080:8080"                    # host:container
+    environment:
+      VectorStore__Url: http://qdrant:6333        # "qdrant" = the service name below (Compose DNS)
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4317
+      OTEL_SERVICE_NAME: ai-gateway-compose
+    # TODO 3: start the gateway only after qdrant is *healthy* (depends_on + condition)
+
+  # TODO 1: a "qdrant" service
+  #   - image qdrant/qdrant:v1.20.2
+  #   - store /qdrant/storage in a NAMED volume called qdrant-data (data must survive `down`)
+  #   - a healthcheck. The image has bash but no curl; this works:
+  #       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3 && grep -q ready <&3"]
+
+  # TODO 2: an "lgtm" service (Grafana + Prometheus + Tempo + Loki + OTel Collector in one container)
+  #   - image grafana/otel-lgtm:0.41.2
+  #   - publish Grafana on 3000:3000
+  #   - healthcheck: ["CMD", "curl", "-sf", "http://localhost:3200/ready"]   (Tempo is the slowest to start)
+  #     with a start_period of about 60s
+
+# TODO 1 (continued): declare the named volume

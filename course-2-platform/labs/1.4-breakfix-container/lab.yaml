@@ -1,0 +1,5 @@
+title: "Break-fix: the image builds, but the service never answers"
+module: M1
+hours: 0.5
+minimum_path: true
+page: content/en/01-containers.md#lab-14

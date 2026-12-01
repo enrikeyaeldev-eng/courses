@@ -1,0 +1,6 @@
+title: Long-running and streaming AI requests through the edge and through rollouts
+module: M5
+hours: 2.0
+minimum_path: true
+gate_for: M5
+page: content/en/05-ai-workloads.md#lab-51

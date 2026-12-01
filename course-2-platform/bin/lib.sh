@@ -133,3 +133,61 @@ file_has() { [ -f "$1" ] && grep -Eq -- "$2" "$1"; }
 
 # yaml_to_json FILE — uses kubectl's YAML parser so no extra tool (yq) is needed for Kubernetes YAML
 manifest_json() { k create --dry-run=client -o json -f "$1" 2>/dev/null; }
+
+# ---------- higher-level helpers used by many labs ----------
+
+# ensure_ns NAME — create a namespace if missing
+ensure_ns() { k get ns "$1" >/dev/null 2>&1 || k create ns "$1" >/dev/null; }
+
+# ensure_edge_gateway — the shared Gateway API entry point (you build it yourself in lab 4.4)
+ensure_edge_gateway() {
+  bash "$COURSE_ROOT/platform/kind/cluster.sh" addons gateway >/dev/null
+  k apply -f "$COURSE_ROOT/platform/kind/edge-gateway.yaml" >/dev/null
+  wait_until 60 sh -c "kubectl --context $KCTX -n gateway-system get gateway edge -o jsonpath='{.status.conditions[?(@.type==\"Programmed\")].status}' | grep -q True"
+}
+
+# gw_chat BASE_URL [extra curl args] — POST a chat request; works with this course's gateway
+# (/v1/chat/completions) and the Course 1 gateway (/v1/chat). Prints the HTTP status.
+gw_chat() {
+  local base="$1"; shift
+  local code
+  code=$(http_code "$base/v1/chat/completions" -X POST -H 'content-type: application/json' -d "$(chat_json "course check")" "$@")
+  if [ "$code" = 404 ]; then
+    code=$(http_code "$base/v1/chat" -X POST -H 'content-type: application/json' -d "$(chat_json "course check")" "$@")
+  fi
+  echo "$code"
+}
+
+# gw_ready BASE_URL — HTTP status of /readyz (or Course 1's /health/ready)
+gw_ready() {
+  local c; c=$(http_code "$1/readyz")
+  [ "$c" = 404 ] && c=$(http_code "$1/health/ready")
+  echo "$c"
+}
+
+# deployment_available NS NAME [MIN_READY]
+deployment_available() {
+  local ready; ready=$(k -n "$1" get deploy "$2" -o jsonpath='{.status.readyReplicas}' 2>/dev/null)
+  [ "${ready:-0}" -ge "${3:-1}" ]
+}
+
+# glci [args] — gitlab-ci-local with the course's local settings:
+#   * the host Docker socket (jobs can build images, like a docker:dind service on GitLab.com)
+#   * the "kind" Docker network (deploy jobs can reach the cluster API)
+glci() {
+  # shellcheck disable=SC2086
+  gitlab-ci-local --volume /var/run/docker.sock:/var/run/docker.sock --network kind ${COURSE_GLCI_EXTRA:-} "$@"
+}
+
+# kubeconfig_internal — kubeconfig that works from containers on the "kind" network
+kubeconfig_internal() { kind get kubeconfig --name "$CLUSTER_NAME" --internal; }
+
+# drun — helper containers (hadolint, trivy, promtool); COURSE_DOCKER_EXTRA lets unusual environments add flags
+# shellcheck disable=SC2086
+drun() { docker run --rm ${COURSE_DOCKER_EXTRA:-} "$@"; }
+
+export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-$COURSE_ROOT/.course/tf-plugin-cache}"
+mkdir -p "$TF_PLUGIN_CACHE_DIR" 2>/dev/null || true
+
+# delete_ns NAME... — delete namespaces and wait until they are really gone
+delete_ns() { local n; for n in "$@"; do k delete ns "$n" --ignore-not-found --wait=true --timeout=120s >/dev/null 2>&1; done; true; }

@@ -1,0 +1,6 @@
+title: Slim and harden the image (multi-stage, chiseled, non-root, scanned)
+module: M1
+hours: 2.0
+minimum_path: true
+gate_for: M1
+page: content/en/01-containers.md#lab-12

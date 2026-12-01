@@ -1,0 +1,24 @@
+# A Deployment keeps N identical Pods running and replaces them on change or failure.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-gateway
+  namespace: lab-3-1
+  labels:
+    app.kubernetes.io/name: ai-gateway
+spec:
+  replicas: 1            # TODO 1: run 2 replicas
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ai-gateway   # which Pods this Deployment owns
+  template:              # the Pod template
+    metadata:
+      labels:
+        app.kubernetes.io/name: ai-gateway # must match the selector above
+    spec:
+      containers:
+        - name: gateway
+          image: TODO    # TODO 2: the image you pushed in lab 1.3 → localhost:5001/ai-gateway:1.0.0
+          ports:
+            - name: http
+              containerPort: 0   # TODO 3: the port the app listens on

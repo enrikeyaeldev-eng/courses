@@ -242,7 +242,12 @@ cmd_doctor() {
     if [ "$mem" -lt 6000000000 ]; then fail "Docker has only $((mem / 1000000)) MB RAM" "Give Docker at least 6 GB (Docker Desktop → Settings → Resources)."; bad=1
     else pass "Docker memory: $((mem / 1000000000)) GB"; fi
     if docker info 2>/dev/null | grep -q 'Cgroup Version: 1'; then
-      fail "Docker uses cgroup v1" "Kubernetes ≥1.35 refuses cgroup v1 hosts. Update Docker Desktop / WSL2, or on Linux enable cgroup v2 (systemd.unified_cgroup_hierarchy=1). Workaround: export COURSE_KIND_CGROUPV1=1"
+      if [ "${COURSE_KIND_CGROUPV1:-0}" = 1 ]; then
+        info "○ Docker uses cgroup v1; COURSE_KIND_CGROUPV1=1 is set, so the cluster will start with failCgroupV1: false"
+      else
+        # Without the workaround the kind cluster never starts, so this must block "Ready".
+        fail "Docker uses cgroup v1" "Kubernetes ≥1.35 refuses cgroup v1 hosts. Update Docker Desktop / WSL2, or on Linux enable cgroup v2 (systemd.unified_cgroup_hierarchy=1). Workaround: export COURSE_KIND_CGROUPV1=1"; bad=1
+      fi
     fi
   else
     fail "Docker daemon not reachable" "Start Docker Desktop (or 'sudo systemctl start docker' on Linux)."; bad=1

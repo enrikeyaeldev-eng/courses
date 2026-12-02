@@ -36,7 +36,7 @@ Según las mejores prácticas de MCP 2026-07-28, un servidor MCP no debe aceptar
 ¿Cómo detectaste rug pulls en L06a?	Huellas SHA-256 fijadas de nombre + descripción + esquema; revisadas en cada listado; si no coinciden → herramienta descartada + evento de seguridad.	ai-security M06
 Nombra un cambio de la revisión MCP 2026-07-28.	Protocolo sin estado (sin saludo initialize ni Mcp-Session-Id); server/discover; Dynamic Client Registration obsoleto a favor de Client ID Metadata Documents.	ai-security M06
 ¿Dónde debe aplicarse el aislamiento de inquilinos en RAG?	Como filtro en la consulta de recuperación (o índice separado), a partir de los claims del usuario autenticado — nunca con instrucciones en el prompt.	ai-security M07
-¿Mejor valor por defecto para registrar peticiones?	No registrar cuerpos; registrar ids, tamaños, decisiones; redactar lo que debas registrar	ai-security M07
+¿Mejor valor por defecto para registrar peticiones?	No registrar cuerpos; registrar ids, tamaños, decisiones; ocultar los datos sensibles de lo que debas registrar	ai-security M07
 ¿Qué ley mexicana aplica a datos personales en tus logs y almacén RAG (2025)?	La Ley Federal de Protección de Datos Personales en Posesión de los Particulares (ley nueva publicada el 20 de marzo de 2025).	ai-security M07
 Quién puede escribir en la base de conocimiento importa porque…	Cada documento subido es contenido no confiable para quien lo recupere después (envenenamiento de RAG)	ai-security M07
 Explica On-Behalf-Of en una frase.	El gateway intercambia el token del usuario por uno de vida corta para una API con solo los scopes permitidos a ese usuario, así el agente no excede el acceso del usuario.	ai-security M08

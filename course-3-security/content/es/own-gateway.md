@@ -44,7 +44,7 @@ apuntar la mayor parte del curso al tuyo. Haz todo esto **solo de forma local**.
 | L05b | consultas parametrizadas, codificación de salida | acceso a datos; cualquier HTML |
 | L05c | memoria por usuario, sin escrituras contaminadas | servicio de memoria |
 | L06 | fijación de MCP; autenticación + *scopes* del servidor MCP | configuración del cliente MCP; `MapMcp(...).RequireAuthorization()` |
-| L07 | filtro por inquilino en la recuperación; redacción de logs | consulta al almacén vectorial; pipeline de logs |
+| L07 | filtro por inquilino en la recuperación; ocultar datos sensibles en los logs | consulta al almacén vectorial; pipeline de logs |
 | L08 | tokens OBO; Key Vault | clientes HTTP posteriores; configuración en `Program.cs` |
 | L09 | límites de tasa, topes, telemetría del detector | *rate limiter* de ASP.NET Core; opciones; middleware |
 

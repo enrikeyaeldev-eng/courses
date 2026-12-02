@@ -28,7 +28,7 @@
     ],
     "es": [
      "Registrar cuerpos completos para depurar",
-     "No registrar cuerpos; registrar ids, tamaños, decisiones; redactar lo que debas registrar",
+     "No registrar cuerpos; registrar ids, tamaños, decisiones; ocultar los datos sensibles de lo que debas registrar",
      "Registrar solo errores con prompts completos"
     ]
    },

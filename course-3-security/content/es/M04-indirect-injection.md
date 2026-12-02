@@ -10,7 +10,7 @@ el diseño y un esqueleto de código; tú completas la lógica.
 > **Por qué importa.** EchoLeak (2025, CVE-2025-32711, ATLAS AML.CS0059): un atacante envió un correo de aspecto
 > normal. Cuando Microsoft 365 Copilot lo recuperó después para responder la pregunta de un usuario, instrucciones
 > ocultas lo hicieron empaquetar datos internos en una URL que se cargó automáticamente. Sin clics. Evadió un
-> clasificador de inyecciones, la redacción de enlaces y la Content-Security-Policy.
+> clasificador de inyecciones, el ocultamiento de enlaces y la Content-Security-Policy.
 
 ## Sesión 1 (1.5 h) — la superficie de ataque es todo lo que el modelo lee
 
@@ -76,7 +76,7 @@ crudo* (destinatario, cuerpo), no el resumen que hace el modelo (OWASP ASI09: lo
 ve el humano).
 
 Luego `Defenses/ResponseSanitizer.cs`: quita imágenes/enlaces Markdown cuyo host no esté permitido y desactiva las
-demás URLs. (EchoLeak usó enlaces de estilo referencia para evadir la redacción — maneja también líneas `[x]: https://…`.)
+demás URLs. (EchoLeak usó enlaces de estilo referencia para evadir el ocultamiento de enlaces — maneja también líneas `[x]: https://…`.)
 
 `./course check L04` → las cinco pruebas te dicen exactamente qué falta.
 

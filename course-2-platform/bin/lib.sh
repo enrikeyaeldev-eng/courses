@@ -274,7 +274,11 @@ gp_init() {
 #   KUBE_CONFIG (file) and GATEWAY_API_KEY (generated once; on GitLab.com: a masked, protected variable)
 capstone_init() {
   local ws="${1:-$WS}"
-  ci_repo_init "$ws"; ws_chart "$ws"; ci_kube_vars "$ws"
+  ws_chart "$ws"; ci_repo_init "$ws"; ci_kube_vars "$ws"
+  # The chart must be committed: gitlab-ci-local copies the Git checkout into the job, not stray files.
+  if [ -n "$(cd "$ws" && git status --porcelain chart 2>/dev/null)" ]; then
+    (cd "$ws" && git add chart && git -c user.name=learner -c user.email=learner@example.com commit -qm "add the platform chart")
+  fi
   local key_file="$COURSE_ROOT/.course/capstone-api-key"
   [ -s "$key_file" ] || { mkdir -p "$COURSE_ROOT/.course"; LC_ALL=C tr -dc 'a-f0-9' < /dev/urandom | head -c 32 > "$key_file"; }
   printf 'GATEWAY_API_KEY: "%s"\n' "$(cat "$key_file")" >> "$ws/.gitlab-ci-local-variables.yml"

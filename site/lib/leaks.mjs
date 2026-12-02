@@ -10,6 +10,10 @@ const RULES = [
   { why: "private key block", re: /-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----/ },
   { why: "AWS access key id", re: /\bAKIA[0-9A-Z]{16}\b/ },
   { why: "OpenAI-style API key", re: /\bsk-[A-Za-z0-9]{32,}\b/ },
+  // Anthropic (sk-ant-api03-…) and OpenAI project keys (sk-proj-…) contain hyphens/underscores, so the rule above missed them.
+  { why: "Anthropic/OpenAI project API key", re: /\bsk-(?:ant|proj|svcacct|admin)-[A-Za-z0-9_-]{20,}/ },
+  { why: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  { why: "Hugging Face token", re: /\bhf_[A-Za-z0-9]{30,}\b/ },
   { why: "GitHub token", re: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/ },
   { why: "Slack token", re: /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/ },
   // A .env file or an answer key should never be copied into the site.
@@ -30,13 +34,15 @@ export function scanForLeaks(dist) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, e.name);
       if (e.isDirectory()) { walk(p); continue; }
-      if (!/\.(html|js|json|css|txt|md)$/.test(e.name)) continue;
+      if (!/\.(html|js|json|css|txt|md|svg|xml)$/.test(e.name)) continue;
       const s = fs.readFileSync(p, "utf8");
       for (const r of RULES) {
-        const m = s.match(r.re);
-        if (!m) continue;
-        if (ALLOW.some((a) => a.test(m[0]))) continue;
-        found.push({ file: path.relative(dist, p), why: r.why, sample: m[0].slice(0, 60) });
+        // Check every match: an allowed placeholder earlier on the page must not hide a real secret after it.
+        for (const m of s.matchAll(new RegExp(r.re.source, r.re.flags.includes("g") ? r.re.flags : r.re.flags + "g"))) {
+          if (ALLOW.some((a) => a.test(m[0]))) continue;
+          found.push({ file: path.relative(dist, p), why: r.why, sample: m[0].slice(0, 60) });
+          break;
+        }
       }
     }
   };

@@ -88,7 +88,7 @@ disclosure* (LLM02:2026), and you will fix it in M08.
 
 - `./course progress` — where you are.
 - `./course quiz M00` after each module, `./course review` when it says cards are due (≈10 min/day).
-- Open [the study plan](study-plan.html) and write down your two or three weekly study slots as *if-then* plans
+- Open [the study plan](study-plan.md) and write down your two or three weekly study slots as *if-then* plans
   ("If it is Tuesday 19:00, then I open the next session") — a small habit with good evidence behind it.
 - Optional: import `flashcards/deck-en.tsv` into Anki (`./course flashcards` regenerates it).
 
@@ -104,4 +104,4 @@ disclosure* (LLM02:2026), and you will fix it in M08.
 Useful lab-only endpoints (never ship endpoints like these): `/lab/outbox` (e-mails the agent "sent"),
 `/lab/events` (security events), `/lab/memory`, `POST /lab/reset`.
 
-**Done when:** `./course progress` shows ✔L00. Next: [M01 · Security foundations](M01-foundations.html).
+**Done when:** `./course progress` shows ✔L00. Next: [M01 · Security foundations](M01-foundations.md).

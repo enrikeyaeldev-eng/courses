@@ -90,7 +90,7 @@ información sensible* (LLM02:2026); lo corregirás en M08.
 
 - `./course progress` — dónde vas.
 - `./course quiz M00` después de cada módulo, `./course review` cuando diga que hay tarjetas pendientes (≈10 min/día).
-- Abre [el plan de estudio](study-plan.html) y escribe tus dos o tres bloques semanales como planes *si-entonces*
+- Abre [el plan de estudio](study-plan.md) y escribe tus dos o tres bloques semanales como planes *si-entonces*
   ("Si es martes a las 19:00, entonces abro la siguiente sesión") — un hábito pequeño con buena evidencia.
 - Opcional: importa `flashcards/deck-es.tsv` en Anki (`./course flashcards` lo regenera).
 
@@ -106,4 +106,4 @@ información sensible* (LLM02:2026); lo corregirás en M08.
 Endpoints solo de laboratorio (nunca publiques algo así): `/lab/outbox` (correos que el agente "envió"),
 `/lab/events` (eventos de seguridad), `/lab/memory`, `POST /lab/reset`.
 
-**Terminaste cuando:** `./course progress` muestra ✔L00. Siguiente: [M01 · Fundamentos de seguridad](M01-foundations.html).
+**Terminaste cuando:** `./course progress` muestra ✔L00. Siguiente: [M01 · Fundamentos de seguridad](M01-foundations.md).

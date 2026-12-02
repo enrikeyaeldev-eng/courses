@@ -197,7 +197,10 @@ cmd_selftest() {
     run_hook setup.sh >/dev/null 2>&1 || echo "  (setup.sh failed)"
     (cd "$WS" && SELFTEST=1 bash "$d/apply.sh") >/dev/null 2>&1 || true
     if (cd "$WS" && bash "$d/check.sh") > "$STATE_DIR/selftest-$id-starter.log" 2>&1; then sres="PASS"; else sres="fail"; fi
+    # Undo what applying the starter created (its state is thrown away with the workspace), then start the solution clean.
+    run_hook cleanup.sh >/dev/null 2>&1
     rm -rf "$WS"; mkdir -p "$WS"; [ -d "$d/solution" ] && cp -R "$d/solution/." "$WS/"
+    run_hook setup.sh >/dev/null 2>&1 || echo "  (setup.sh failed)"
     (cd "$WS" && SELFTEST=1 bash "$d/apply.sh") > "$STATE_DIR/selftest-$id-apply.log" 2>&1 || true
     if (cd "$WS" && bash "$d/check.sh") > "$STATE_DIR/selftest-$id-solution.log" 2>&1; then pres="PASS"; else pres="fail"; fi
     [ "${KEEP:-0}" = 1 ] || run_hook cleanup.sh >/dev/null 2>&1

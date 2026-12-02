@@ -31,5 +31,5 @@ glci > .gitlab-ci-local-run.log 2>&1; rc=$?
 j=$(find .gitlab-ci-local/artifacts -path '*unit-tests*' -name junit.xml 2>/dev/null | head -1)
 if [ -n "$j" ] && grep -q '<testsuite' "$j"; then
   pass "JUnit report collected: $(grep -o 'tests="[0-9]*"' "$j" | head -1)"
-else fail "no junit.xml collected from unit-tests" "Check the artifacts paths."; fi
+else fail "no junit.xml collected from unit-tests" "artifacts: paths: [TestResults/] — gitlab-ci-local (like a download from GitLab) only keeps files listed in paths"; fi
 finish

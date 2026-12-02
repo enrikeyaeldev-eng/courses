@@ -15,6 +15,7 @@ A pipeline is created if any rule matches. If none match, no pipeline is created
 ```yaml
   artifacts:
     when: always
+    paths: [TestResults/]       # keep the file (download it; gitlab-ci-local only exports paths)
     reports:
       junit: TestResults/junit.xml
 ```

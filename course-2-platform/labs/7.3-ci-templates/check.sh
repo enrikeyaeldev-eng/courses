@@ -22,7 +22,7 @@ p=$(ci_preview)
 q() { printf '%s' "$p" | jq -r "$1" 2>/dev/null; }
 [ "$(q '[keys[] | select(test("^(build|scan)-"))] | sort | join(" ")')" = "build-ai-gateway build-hello scan-ai-gateway scan-hello" ] \
   && pass "two includes → jobs build/scan for ai-gateway and hello" || fail "expected jobs build-ai-gateway, scan-ai-gateway, build-hello, scan-hello (got: $(q '[keys[]|select(test("^(build|scan)-"))]|join(" ")'))" "TODO 3 and 4"
-q '.["build-ai-gateway"].script | join(" ")' | grep -q ' gateway$' && pass "ai-gateway builds from context gateway" || fail "ai-gateway context is not gateway" "TODO 3"
+q '.["build-ai-gateway"].script[] | select(test("docker build"))' | grep -Eq ' gateway/?$' && pass "ai-gateway builds from context gateway" || fail "ai-gateway context is not gateway" "TODO 3"
 q '.["scan-hello"].script | join(" ")' | grep -q -- '--severity CRITICAL ' && pass "hello is scanned with severity CRITICAL" || fail "hello's scan does not use severity CRITICAL" "TODO 4"
 q '.["scan-ai-gateway"].script | join(" ")' | grep -q -- '--severity HIGH,CRITICAL ' && pass "ai-gateway uses the default severity" || fail "ai-gateway's scan should use the default HIGH,CRITICAL"
 

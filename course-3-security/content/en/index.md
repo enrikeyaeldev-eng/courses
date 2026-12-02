@@ -55,4 +55,7 @@ Every attack in this course targets **only your own local, intentionally vulnera
 be a crime (in Mexico, e.g. *Código Penal Federal* art. 211 bis 1). Module M11 covers the law and responsible
 disclosure.
 
+**Never deploy the course gateway or its MCP server, never expose their ports beyond `127.0.0.1`, and never put real
+data or credentials in them.** They are vulnerable on purpose.
+
 [Start → M00](M00-start.md) · [Study plan](study-plan.md) · [Glossary](glossary.md) · [Using your own Course 1 gateway](own-gateway.md)

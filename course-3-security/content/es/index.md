@@ -55,4 +55,7 @@ internet falso `*.example` que viene con él. Probar sistemas que no son tuyos o
 escrito puede ser un delito (en México, p. ej. el art. 211 bis 1 del *Código Penal Federal*). El módulo M11 cubre la
 ley y la divulgación responsable.
 
+**Nunca despliegues el gateway del curso ni su servidor MCP, nunca expongas sus puertos fuera de `127.0.0.1` y nunca
+pongas datos ni credenciales reales en ellos.** Son vulnerables a propósito.
+
 [Empezar → M00](M00-start.md) · [Plan de estudio](study-plan.md) · [Glosario](glossary.md) · [Usar tu propio gateway del Curso 1](own-gateway.md)

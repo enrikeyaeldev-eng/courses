@@ -1,0 +1,40 @@
+# The checker's own tests, run against YOUR rules. They check meaning, not wording.
+rule_files: [gateway-rules.yaml]
+evaluation_interval: 1m
+tests:
+- interval: 1m
+  input_series:
+  - series: 'gateway_llm_requests_total{service_name="a",outcome="ok",gen_ai_request_model="m"}'
+    values: '0+90x30'
+  - series: 'gateway_llm_requests_total{service_name="a",outcome="error",gen_ai_request_model="m"}'
+    values: '0+10x30'
+  - series: 'gateway_cost_USD_total{service_name="a",gen_ai_request_model="m"}'
+    values: '0+0.02x30'
+  - series: 'gateway_cost_USD_total{service_name="a",gen_ai_request_model="n"}'
+    values: '0+0.01x30'
+  - series: 'gen_ai_client_operation_duration_seconds_bucket{service_name="a",le="0.5"}'
+    values: '0+50x30'
+  - series: 'gen_ai_client_operation_duration_seconds_bucket{service_name="a",le="1"}'
+    values: '0+90x30'
+  - series: 'gen_ai_client_operation_duration_seconds_bucket{service_name="a",le="+Inf"}'
+    values: '0+100x30'
+  promql_expr_test:
+  - expr: round(gateway:errors:ratio5m, 0.01)
+    eval_time: 10m
+    exp_samples: [{ labels: '{service_name="a"}', value: 0.1 }]
+  - expr: round(gateway:cost_usd:per_hour, 0.01)
+    eval_time: 10m
+    exp_samples: [{ labels: '{service_name="a"}', value: 1.8 }]
+  - expr: round(gateway:latency_seconds:p95_5m, 0.01)
+    eval_time: 10m
+    exp_samples: [{ labels: '{service_name="a"}', value: 1 }]
+  alert_rule_test:
+  - alertname: GatewayCostBurn
+    eval_time: 5m
+    exp_alerts: []
+  - alertname: GatewayCostBurn
+    eval_time: 15m
+    exp_alerts: [{ exp_labels: { severity: page, service_name: a } }]
+  - alertname: GatewayHighErrorRate
+    eval_time: 15m
+    exp_alerts: [{ exp_labels: { severity: ticket, service_name: a } }]

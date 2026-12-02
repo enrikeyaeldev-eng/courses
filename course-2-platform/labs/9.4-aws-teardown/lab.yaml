@@ -1,0 +1,7 @@
+title: "Prove the teardown: nothing left, nothing billing"
+module: M9
+hours: 1.0
+minimum_path: false
+page: content/en/09-aws.md#lab-94
+selftest: manual
+selftest_reason: needs an AWS account and costs money (see the cost table on the lesson page)

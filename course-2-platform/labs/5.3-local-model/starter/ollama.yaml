@@ -1,0 +1,36 @@
+# Lab 5.3 — Ollama inside the cluster. Models are big; download them ONCE onto a persistent volume.
+apiVersion: v1
+kind: Namespace
+metadata: { name: ollama }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ollama, namespace: ollama }
+spec:
+  selector: { app: ollama }
+  ports: [{ name: http, port: 11434, targetPort: 11434 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: ollama, namespace: ollama }
+spec:
+  serviceName: ollama
+  replicas: 1
+  selector: { matchLabels: { app: ollama } }
+  template:
+    metadata: { labels: { app: ollama } }
+    spec:
+      containers:
+      - name: ollama
+        image: ollama/ollama:0.40.19
+        ports: [{ containerPort: 11434 }]
+        env:
+        - { name: OLLAMA_KEEP_ALIVE, value: "30m" }   # keep the model loaded between requests
+        readinessProbe: { httpGet: { path: /api/version, port: 11434 } }
+        # TODO 1: resources — a 0.5B model needs ~1 GiB while loaded. Request 1Gi, limit 3Gi memory.
+        # TODO 2: mount the volume "models" at /root/.ollama (where Ollama keeps downloaded models)
+  # TODO 3: volumeClaimTemplates — "models", ReadWriteOnce, 5Gi
+---
+# TODO 4: a Job "pull-model" in namespace ollama that downloads qwen2.5:0.5b into the running server:
+#   image ollama/ollama:0.40.19, command ["ollama", "pull", "qwen2.5:0.5b"],
+#   env OLLAMA_HOST=http://ollama.ollama.svc.cluster.local:11434, backoffLimit 3

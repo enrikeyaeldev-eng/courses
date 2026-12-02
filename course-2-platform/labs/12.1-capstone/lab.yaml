@@ -1,0 +1,5 @@
+title: "Capstone: pipeline → registry → Terraform + Helm → an observable AI gateway"
+module: Capstone
+hours: 5.0
+minimum_path: true
+page: content/en/12-capstone.md#lab-121

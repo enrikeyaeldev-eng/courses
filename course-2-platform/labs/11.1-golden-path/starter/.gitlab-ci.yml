@@ -1,0 +1,7 @@
+# Platform services monorepo. The golden path's scaffold adds an include per service below.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [package, scan]

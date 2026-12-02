@@ -1,0 +1,31 @@
+groups:
+- name: gateway-golden-signals
+  rules:
+  - record: gateway:requests:rate5m
+    expr: sum by (service_name) (rate(gateway_llm_requests_total[5m]))
+  - record: gateway:errors:ratio5m
+    expr: |
+      sum by (service_name) (rate(gateway_llm_requests_total{outcome="error"}[5m]))
+        /
+      sum by (service_name) (rate(gateway_llm_requests_total[5m]))
+  - record: gateway:latency_seconds:p95_5m
+    expr: histogram_quantile(0.95, sum by (le, service_name) (rate(gen_ai_client_operation_duration_seconds_bucket[5m])))
+  - record: gateway:cost_usd:per_hour
+    expr: sum by (service_name) (rate(gateway_cost_USD_total[5m])) * 3600
+
+- name: gateway-alerts
+  rules:
+  - alert: GatewayCostBurn
+    expr: gateway:cost_usd:per_hour > 0.5
+    for: 10m
+    labels:
+      severity: page
+    annotations:
+      summary: "{{ $labels.service_name }} is spending US${{ $value | printf \"%.2f\" }} per hour on models"
+  - alert: GatewayHighErrorRate
+    expr: gateway:errors:ratio5m > 0.05
+    for: 5m
+    labels:
+      severity: ticket
+    annotations:
+      summary: "{{ $labels.service_name }}: {{ $value | humanizePercentage }} of model calls fail"

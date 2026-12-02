@@ -1,0 +1,8 @@
+image:
+  tag: 1.2.0
+route:
+  enabled: true
+  hostname: lab101.localhost
+otel:
+  endpoint: http://lgtm.observability.svc.cluster.local:4317
+  serviceName: ai-gateway-lab101

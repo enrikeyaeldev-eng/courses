@@ -1,0 +1,17 @@
+# promtool unit tests. Each series is written as "start+increment x count", one sample per interval.
+rule_files: [gateway-rules.yaml]
+evaluation_interval: 1m
+tests:
+- interval: 1m
+  input_series:
+  - series: 'gateway_llm_requests_total{service_name="gw",outcome="ok"}'
+    values: '0+60x20'            # 60 more requests every minute = 1 request/second
+  promql_expr_test:
+  - expr: round(gateway:requests:rate5m, 0.001)   # round() also drops the metric name
+    eval_time: 10m
+    exp_samples:
+    - labels: '{service_name="gw"}'
+      value: 1
+# TODO 6: two alert_rule_test cases for GatewayCostBurn —
+#   (a) a series that spends ~US$0.60/hour: the alert is firing at 15m (exp_alerts with its labels)
+#   (b) a series that spends ~US$0.30/hour: no alert at 15m (exp_alerts: [])

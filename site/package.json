@@ -1,0 +1,16 @@
+{
+  "name": "ai-gateway-courses-site",
+  "private": true,
+  "type": "module",
+  "description": "One static reading site for all three AI-gateway courses (EN/ES): lessons, quizzes, flashcards, glossary, hints. No .NET, Docker, Ollama or Kubernetes needed.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs",
+    "test": "node build.mjs && node check.mjs",
+    "serve": "node build.mjs && npx -y serve@14.2.4 dist"
+  },
+  "dependencies": {
+    "marked": "18.3.0"
+  },
+  "engines": { "node": ">=22" }
+}

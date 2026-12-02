@@ -1,0 +1,5 @@
+title: Serve a real local model in the cluster with a cached model volume (optional)
+module: M5
+hours: 2.0
+minimum_path: false
+page: content/en/05-ai-workloads.md#lab-53

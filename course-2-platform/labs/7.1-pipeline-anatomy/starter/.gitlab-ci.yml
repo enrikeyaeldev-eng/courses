@@ -20,10 +20,11 @@ unit-tests:
   stage: test
   image: mcr.microsoft.com/dotnet/sdk:10.0
   script:
-    - dotnet test --project gateway/tests/Gateway.Tests/Gateway.Tests.csproj -c Release
+    - cd gateway   # global.json (the test runner choice) lives here
+    - dotnet test --project tests/Gateway.Tests/Gateway.Tests.csproj -c Release
       --report-xunit-junit --report-xunit-junit-filename junit.xml --results-directory "$CI_PROJECT_DIR/TestResults"
-  # TODO 4: publish TestResults/junit.xml as a JUnit test report, also when tests fail,
-  #         so GitLab shows which test broke in the merge request.
+  # TODO 4: keep TestResults/ as an artifact and publish TestResults/junit.xml as a JUnit
+  #         test report, also when tests fail, so GitLab shows which test broke in the merge request.
 
 lint-dockerfile:
   stage: test

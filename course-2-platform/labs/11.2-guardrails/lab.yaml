@@ -1,0 +1,5 @@
+title: Guardrails for AI-generated (or any) Kubernetes config
+module: M11
+hours: 1.0
+minimum_path: true
+page: content/en/11-platform.md#lab-112

@@ -28,6 +28,8 @@ ${C_B}course${C_0} — run labs, check your work, get hints.
   course reset <lab>          undo the lab's cluster changes and delete workspace/<lab>/
   course skip <module>        mark a module skipped (only if its gate lab passes — see the diagnostic)
   course progress             what you have finished
+  course review [n]           spaced flashcard review: today's due cards (default max 20), ~10 min
+  course cards anki           export all flashcards (EN or ES, per 'course lang') as an Anki-importable TSV
   course cluster up|down|status|addons   manage the local kind cluster + registry
   course aws <cost|teardown|leftovers>   optional AWS module helpers (M9)
   course selftest [lab|all]   (course maintainers) starter must FAIL, solution must PASS
@@ -195,7 +197,10 @@ cmd_selftest() {
     run_hook setup.sh >/dev/null 2>&1 || echo "  (setup.sh failed)"
     (cd "$WS" && SELFTEST=1 bash "$d/apply.sh") >/dev/null 2>&1 || true
     if (cd "$WS" && bash "$d/check.sh") > "$STATE_DIR/selftest-$id-starter.log" 2>&1; then sres="PASS"; else sres="fail"; fi
+    # Undo what applying the starter created (its state is thrown away with the workspace), then start the solution clean.
+    run_hook cleanup.sh >/dev/null 2>&1
     rm -rf "$WS"; mkdir -p "$WS"; [ -d "$d/solution" ] && cp -R "$d/solution/." "$WS/"
+    run_hook setup.sh >/dev/null 2>&1 || echo "  (setup.sh failed)"
     (cd "$WS" && SELFTEST=1 bash "$d/apply.sh") > "$STATE_DIR/selftest-$id-apply.log" 2>&1 || true
     if (cd "$WS" && bash "$d/check.sh") > "$STATE_DIR/selftest-$id-solution.log" 2>&1; then pres="PASS"; else pres="fail"; fi
     [ "${KEEP:-0}" = 1 ] || run_hook cleanup.sh >/dev/null 2>&1
@@ -225,8 +230,11 @@ cmd_doctor() {
   t jq "jq --version" req "see README.md → Install"
   t curl "curl --version | head -1" req "see README.md → Install"
   t git "git --version" req "see README.md → Install"
-  t node "node --version" req "Node.js 20+ (needed for gitlab-ci-local in Module 7 and the reading site)"
-  t gitlab-ci-local "gitlab-ci-local --version" opt "Module 7: npm install -g gitlab-ci-local"
+  t node "node --version" req "Node.js 22 (needed for gitlab-ci-local in Module 7)"
+  t gitlab-ci-local "gitlab-ci-local --version" opt "Module 7: npm install -g gitlab-ci-local@4.77.1"
+  t rsync "rsync --version | head -1" opt "Module 7: gitlab-ci-local needs it (apt/brew install rsync)"
+  t tflint "tflint --version | head -1" opt "Module 8 (lab 8.4): see README.md → Install"
+  t kapp "kapp version | head -1" opt "optional lab 6.4: see README.md → Install"
   t dotnet "dotnet --version" opt ".NET 10 SDK — only needed to run gateway tests outside Docker"
   t aws "aws --version" opt "only for the optional paid AWS module"
   if docker info >/dev/null 2>&1; then
@@ -252,6 +260,73 @@ cmd_aws() {
   bash "$COURSE_ROOT/platform/aws/aws.sh" "$@"
 }
 
+
+# ---------- spaced review (Leitner boxes) ----------
+# Box 1..5 → review again after 1, 3, 7, 16, 35 days. Correct → next box; wrong → box 1.
+# State: .course/cards.tsv  "<id> <box> <due-epoch-day>". Cards come from content/data/flashcards.json.
+CARDS_JSON="$COURSE_ROOT/content/data/flashcards.json"
+CARD_STATE="$STATE_DIR/cards.tsv"
+today() { echo $(( $(date +%s) / 86400 )); }
+box_days() { case "$1" in 1) echo 1;; 2) echo 3;; 3) echo 7;; 4) echo 16;; *) echo 35;; esac; }
+
+# modules the learner has reached: any lab started/passed/skipped in that module, plus M0
+reached_modules() {
+  local d id m
+  echo M0
+  for d in "$COURSE_ROOT"/labs/*/; do
+    id="$(basename "$d")"; id="${id%%-*}"
+    [ "$(status_of "$id")" != "-" ] || continue
+    m="$(lab_field "${d%/}" module)"; echo "$m"
+  done
+  grep ' skipped$' "$PROGRESS" 2>/dev/null | awk '{print $1}'
+}
+
+cmd_review() {
+  need jq
+  local max="${1:-20}" lang t mods ids id box due n=0 right=0 q a ans
+  lang="$(course_lang)"; t="$(today)"; touch "$CARD_STATE"
+  mods="$(reached_modules | sort -u | tr '\n' ' ')"
+  ids="$(jq -r --arg mods " $mods " '.cards[] | .module as $m | select($mods | contains(" " + $m + " ")) | .id' "$CARDS_JSON" | tr '\n' ' ')"
+  for id in $ids; do
+    grep -q "^$id " "$CARD_STATE" || echo "$id 1 $t" >> "$CARD_STATE"   # new cards are due today
+  done
+  section "$( [ "$lang" = es ] && echo "Repaso espaciado" || echo "Spaced review" ) — $( [ "$lang" = es ] && echo "módulos" || echo "modules" ): $mods"
+  while read -r id box due; do
+    [ "$due" -le "$t" ] || continue
+    case " $ids " in *" $id "*) ;; *) continue;; esac
+    [ "$n" -ge "$max" ] && break
+    n=$((n + 1))
+    q="$(jq -r --arg id "$id" --arg l "$lang" '.cards[] | select(.id==$id) | .[$l].q' "$CARDS_JSON")"
+    a="$(jq -r --arg id "$id" --arg l "$lang" '.cards[] | select(.id==$id) | .[$l].a' "$CARDS_JSON")"
+    printf '\n%s%d.%s %s\n' "$C_B" "$n" "$C_0" "$q"
+    printf '   %s' "$( [ "$lang" = es ] && echo "(responde en tu cabeza, luego Enter)" || echo "(answer in your head, then Enter)")"; read -r _ </dev/tty || true
+    printf '   %s→ %s%s\n' "$C_GRN" "$a" "$C_0"
+    printf '   %s ' "$( [ "$lang" = es ] && echo "¿La sabías? [s/n]" || echo "Did you know it? [y/n]")"; read -r ans </dev/tty || ans=n
+    case "$ans" in y|Y|s|S|yes|si|sí) box=$((box < 5 ? box + 1 : 5)); right=$((right + 1));; *) box=1;; esac
+    due=$(( t + $(box_days "$box") ))
+    grep -v "^$id " "$CARD_STATE" > "$CARD_STATE.tmp"; echo "$id $box $due" >> "$CARD_STATE.tmp"; mv "$CARD_STATE.tmp" "$CARD_STATE"
+  done < <(sort -k3,3n "$CARD_STATE")
+  echo
+  if [ "$n" = 0 ]; then
+    [ "$lang" = es ] && echo "Nada pendiente hoy. ✔" || echo "Nothing due today. ✔"
+  else
+    [ "$lang" = es ] && echo "$right de $n correctas. Las que fallaste vuelven mañana." || echo "$right of $n right. The ones you missed come back tomorrow."
+  fi
+}
+
+cmd_cards() {
+  need jq
+  local lang; lang="$(course_lang)"
+  case "${1:-}" in
+    anki)
+      local out="$COURSE_ROOT/course2-flashcards-$lang.tsv"
+      { echo "#separator:tab"; echo "#html:false"; echo "#tags column:3"
+        jq -r --arg l "$lang" '.cards[] | [.[$l].q, .[$l].a, ("course2 " + .module)] | @tsv' "$CARDS_JSON"; } > "$out"
+      echo "Wrote $out — Anki: File → Import, note type Basic. Turn on FSRS in deck options for the best schedule." ;;
+    *) echo "usage: course cards anki" ;;
+  esac
+}
+
 main() {
   local c="${1:-help}"; [ $# -gt 0 ] && shift
   case "$c" in
@@ -265,6 +340,8 @@ main() {
     reset) cmd_reset "$@" ;;
     skip) cmd_skip "$@" ;;
     progress) cmd_progress ;;
+    review) cmd_review "$@" ;;
+    cards) cmd_cards "$@" ;;
     lang)
       case "${1:-}" in
         es|en) echo "$1" > "$STATE_DIR/lang"; [ "$1" = es ] && echo "Idioma: español (pistas y páginas en content/es/)." || echo "Language: English." ;;

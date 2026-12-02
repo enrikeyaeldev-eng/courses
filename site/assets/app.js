@@ -82,16 +82,21 @@
     if (q.options && q.options.length) {
       var fb = el("p", { class: "feedback", "aria-live": "polite" });
       var opts = el("div", { class: "opts" });
-      q.options.forEach(function (o, i) {
+      // Show the options in a fresh random order each time: in the source data the right answer is
+      // almost always the second option, so a fixed order teaches "pick B" instead of the idea.
+      var order = shuffle(q.options.map(function (_, i) { return i; }));
+      var right = order.indexOf(q.answer);
+      order.forEach(function (src, i) {
+        var o = q.options[src];
         var b = el("button", { class: "opt", type: "button", text: String.fromCharCode(65 + i) + ") " + o });
         b.addEventListener("click", function () {
           if (box.dataset.done) return;
           box.dataset.done = "1";
-          var ok = i === q.answer;
+          var ok = src === q.answer;
           b.classList.add(ok ? "right" : "wrong");
-          if (opts.children[q.answer]) opts.children[q.answer].classList.add("right");
+          if (opts.children[right]) opts.children[right].classList.add("right");
           fb.className = "feedback " + (ok ? "ok" : "bad");
-          fb.textContent = (ok ? t.correct : t.wrong + String.fromCharCode(65 + q.answer) + ") " + q.options[q.answer]) +
+          fb.textContent = (ok ? t.correct : t.wrong + String.fromCharCode(65 + right) + ") " + q.options[q.answer]) +
             (q.explanation ? " — " + q.explanation : "");
           if (onDone) onDone(ok);
         });

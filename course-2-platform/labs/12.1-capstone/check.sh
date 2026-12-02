@@ -43,7 +43,8 @@ k -n capstone get pdb -o name 2>/dev/null | grep -q . && pass "PodDisruptionBudg
 check "helm test capstone" "helm test capstone -n capstone --logs" h test capstone -n capstone --timeout 2m
 
 section "4. Observable"
-for i in $(seq 1 15); do curl -s -o /dev/null -H "$H" -H "Authorization: Bearer $KEY" -H 'content-type: application/json' -d "$(chat_json "capstone check $i")" "$B/v1/chat/completions"; done
+# gw_chat falls back to /v1/chat, so the traffic also reaches a swapped-in Course 1 gateway (CAPSTONE.md).
+for _ in $(seq 1 15); do gw_chat "$B" -H "$H" -H "Authorization: Bearer $KEY" >/dev/null; done
 n=0; for _ in $(seq 1 12); do
   n=$(prom_query "sum(gateway_tokens_total{service_name=\"$SVC\"})" | jq -r '.[0].value[1] // 0'); awk -v n="$n" 'BEGIN{exit !(n>0)}' && break; sleep 10; done
 awk -v n="$n" 'BEGIN{exit !(n>0)}' && pass "metrics: $n tokens counted for $SVC in Prometheus (gateway_tokens_total)" || fail "no metrics for $SVC" "otel.endpoint / otel.serviceName"

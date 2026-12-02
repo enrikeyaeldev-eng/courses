@@ -227,6 +227,11 @@ ci_kube_vars() {
 ci_lab74_files() {
   local ws="${1:-$WS}"
   [ -d "$ws/chart/ai-gateway" ] || { mkdir -p "$ws/chart"; cp -R "$COURSE_ROOT/platform/charts/ai-gateway" "$ws/chart/"; }
+  # The chart must be committed: gitlab-ci-local copies the Git checkout into the job, not stray files
+  # (same fix as capstone_init; without it every deploy job fails with "repo chart not found").
+  if [ -n "$(cd "$ws" && git status --porcelain chart 2>/dev/null)" ]; then
+    (cd "$ws" && git add chart && git -c user.name=learner -c user.email=learner@example.com commit -qm "add the platform chart")
+  fi
   ci_kube_vars "$ws"
 }
 

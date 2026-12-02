@@ -1080,12 +1080,12 @@
     {
      "id": "10-operate-check-2",
      "en": {
-      "q": "Write the PromQL for the error ratio of `gateway_llm_requests_total` with label `outcome`.",
-      "a": "`sum by (service_name) (rate(gateway_llm_requests_total{outcome=\"error\"}[5m])) / sum by (service_name) (rate(gateway_llm_requests_total[5m]))`"
+      "q": "Write the PromQL for the 5xx error ratio of the standard HTTP metric `http_server_request_duration_seconds_count` (label `http_response_status_code`), per `service_name`.",
+      "a": "`sum by (service_name) (rate(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[5m])) / sum by (service_name) (rate(http_server_request_duration_seconds_count[5m]))`: errors over all requests, both as rates over the same window, summed per service."
      },
      "es": {
-      "q": "Escribe el PromQL de la proporción de errores de `gateway_llm_requests_total`, con la label `outcome`.",
-      "a": "`sum by (service_name) (rate(gateway_llm_requests_total{outcome=\"error\"}[5m])) / sum by (service_name) (rate(gateway_llm_requests_total[5m]))`"
+      "q": "Escribe el PromQL de la proporción de errores 5xx de la métrica HTTP estándar `http_server_request_duration_seconds_count` (label `http_response_status_code`), por `service_name`.",
+      "a": "`sum by (service_name) (rate(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[5m])) / sum by (service_name) (rate(http_server_request_duration_seconds_count[5m]))`: errores entre todas las peticiones, ambos como tasas en la misma ventana y sumados por servicio."
      }
     },
     {

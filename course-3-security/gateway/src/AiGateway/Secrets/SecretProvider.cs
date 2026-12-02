@@ -9,7 +9,7 @@ public interface ISecretProvider
 /// <summary>
 /// Reads secrets through .NET configuration. Configuration is layered: appsettings.json → appsettings.{Env}.json
 /// → user-secrets (Development only) → environment variables → (in production) Azure Key Vault via
-/// builder.Configuration.AddAzureKeyVault(...) with a managed identity. See labs/L08-identity-secrets/README.md.
+/// builder.Configuration.AddAzureKeyVault(...) with a managed identity. See content/en/M08-identity-secrets.md.
 /// The weakness in the starting point is not this class — it is that the values are committed in appsettings.json.
 /// </summary>
 public sealed class ConfigurationSecretProvider(IConfiguration config) : ISecretProvider

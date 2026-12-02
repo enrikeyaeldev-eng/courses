@@ -107,4 +107,4 @@ Escribe el `Gateway` compartido (listener en el puerto 8000 del namespace `gatew
 
 </details>
 
-**Lectura breve (en inglés):** [Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) · [Gateway API concepts](https://gateway-api.sigs.k8s.io/concepts/api-overview/)
+**Lectura breve (en inglés):** [Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) · [Gateway API concepts](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/)

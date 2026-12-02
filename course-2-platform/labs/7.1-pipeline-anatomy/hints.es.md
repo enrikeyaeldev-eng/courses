@@ -15,6 +15,7 @@ Se crea un pipeline si alguna regla coincide. Si ninguna coincide, no se crea ni
 ```yaml
   artifacts:
     when: always
+    paths: [TestResults/]       # guarda el archivo (para descargarlo; gitlab-ci-local solo exporta paths)
     reports:
       junit: TestResults/junit.xml
 ```

@@ -24,9 +24,10 @@ nquiet=$(printf '%s' "$t" | jq '[.tests[].alert_rule_test[]? | select(.alertname
 out=$(pt "$R" test rules gateway-rules.test.yaml 2>&1) && pass "your tests pass" || fail "your tests fail: $(printf '%s' "$out" | grep -m2 -iE 'FAILED|error|exp:' | tr '\n' ' ' | cut -c1-200)" "Run the unit test command at the top of the rules file"
 
 section "The checker's tests (do the rules mean the right thing?)"
-tmp=$(mktemp -d)
+tmp=$(mktemp -d); chmod 755 "$tmp"   # promtool runs as nobody in its container
 printf '%s' "$rules" | jq '.groups[].rules[] |= del(.annotations)' > "$tmp/gateway-rules.yaml"
 cp "$(dirname "$0")/hidden/semantics.test.yaml" "$tmp/" 2>/dev/null || cp "$LAB_DIR/hidden/semantics.test.yaml" "$tmp/"
+chmod a+r "$tmp"/*
 out=$(pt "$tmp" test rules semantics.test.yaml 2>&1) && pass "error ratio, p95, cost per hour and both alerts behave correctly on known data" \
   || fail "the rules give wrong results on known data" "$(printf '%s' "$out" | grep -m3 -E 'expr:|exp:|got:|alertname' | tr -s ' ' | tr '\n' ' ' | cut -c1-260)"
 rm -rf "$tmp"

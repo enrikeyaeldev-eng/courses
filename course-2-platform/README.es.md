@@ -11,6 +11,8 @@ Docker → Kubernetes → Helm/Kustomize → GitLab CI → Terraform → observa
 
 Empieza aquí: **[content/es/00-start-here.md](content/es/00-start-here.md)** · el diseño y la evidencia: [design.md](design.md) (en inglés) · el contrato del gateway y el cambio al del Curso 1: [CAPSTONE.es.md](CAPSTONE.es.md)
 
+Léelo en tu teléfono: las lecciones, los quizzes y las flashcards de los tres cursos están en un solo sitio estático con botón EN/ES, **https://ai-gateway-courses.vercel.app** (se construye desde [`../site/`](../site/)). Los labs se siguen haciendo en tu computadora.
+
 > Los comandos, archivos y mensajes de las herramientas están en inglés, como en tu trabajo. `course lang es` pone las pistas, las flashcards y los enlaces de los labs en español; `course lang en` regresa al inglés.
 
 ---

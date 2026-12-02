@@ -3,7 +3,7 @@
 need_cluster
 NS=lab-5-1; H="Host: lab51.localhost"; URL=http://127.0.0.1:8088/v1/chat/completions
 wait_until 120 deployment_available $NS ai-gateway 2 || bail "deployment not ready" "kubectl apply -f workspace/5.1/gateway.yaml"
-wait_until 30 sh -c "[ \"\$(curl -s -o /dev/null -w %{http_code} -H '$H' http://127.0.0.1:8088/healthz)\" = 200 ]" || bail "lab51.localhost:8088 does not reach the service" "kubectl -n $NS describe httproute ai-gateway"
+wait_until 90 sh -c "[ \"\$(curl -s -o /dev/null -w %{http_code} -H '$H' http://127.0.0.1:8088/healthz)\" = 200 ]" || bail "lab51.localhost:8088 does not reach the service" "kubectl -n $NS describe httproute ai-gateway"
 
 section "Experiment 1: a 40-second model call through the edge"
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 -H "$H" -H 'content-type: application/json' -H 'X-Mock-Latency-Ms: 40000' -d "$(chat_json 'slow model')" "$URL")

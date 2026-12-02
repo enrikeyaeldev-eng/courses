@@ -76,7 +76,7 @@ A page arrives: "chat and document search are down since the 02:50 deploy." Ther
 ## Retrieval check
 
 1. Why p95 and not the average latency?
-2. Write the PromQL for the error ratio of `gateway_llm_requests_total` with label `outcome`.
+2. Write the PromQL for the 5xx error ratio of the standard HTTP metric `http_server_request_duration_seconds_count` (label `http_response_status_code`), per `service_name`.
 3. What is `for: 10m` on an alert for?
 4. What does a PodDisruptionBudget protect against, and what does it not?
 5. Which telemetry signal would you open first for "*this one* customer request was slow"?
@@ -85,7 +85,7 @@ A page arrives: "chat and document search are down since the 02:50 deploy." Ther
 <details><summary>Answers</summary>
 
 1. The average hides the slow tail that users feel; p95 says "1 in 20 requests is slower than this".
-2. `sum by (service_name) (rate(gateway_llm_requests_total{outcome="error"}[5m])) / sum by (service_name) (rate(gateway_llm_requests_total[5m]))`
+2. `sum by (service_name) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m])) / sum by (service_name) (rate(http_server_request_duration_seconds_count[5m]))`: errors over all requests, both as rates over the same window, summed per service.
 3. To fire only if the condition persists, which avoids pages for short blips.
 4. Voluntary disruptions (drains, evictions, cluster upgrades). It does not protect against crashes or node failures.
 5. Traces: search for that request's trace and see which span took the time.

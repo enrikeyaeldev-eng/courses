@@ -76,7 +76,7 @@ Llega una alerta: "el chat y la búsqueda de documentos no funcionan desde el de
 ## Preguntas de repaso
 
 1. ¿Por qué p95 y no la latencia promedio?
-2. Escribe el PromQL de la proporción de errores de `gateway_llm_requests_total`, con la label `outcome`.
+2. Escribe el PromQL de la proporción de errores 5xx de la métrica HTTP estándar `http_server_request_duration_seconds_count` (label `http_response_status_code`), por `service_name`.
 3. ¿Para qué sirve `for: 10m` en una alerta?
 4. ¿Contra qué protege un PodDisruptionBudget, y contra qué no?
 5. ¿Qué señal de telemetría abrirías primero para "*esta* petición de un cliente fue lenta"?
@@ -85,7 +85,7 @@ Llega una alerta: "el chat y la búsqueda de documentos no funcionan desde el de
 <details><summary>Respuestas</summary>
 
 1. El promedio esconde la cola lenta que sienten los usuarios; el p95 dice "1 de cada 20 peticiones es más lenta que esto".
-2. `sum by (service_name) (rate(gateway_llm_requests_total{outcome="error"}[5m])) / sum by (service_name) (rate(gateway_llm_requests_total[5m]))`
+2. `sum by (service_name) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m])) / sum by (service_name) (rate(http_server_request_duration_seconds_count[5m]))`: errores entre todas las peticiones, ambos como tasas en la misma ventana y sumados por servicio.
 3. Para disparar solo si la condición persiste, y evitar alertas por picos breves.
 4. Contra interrupciones voluntarias (drains, desalojos, upgrades del clúster). No protege contra crashes ni caídas de nodos.
 5. Las trazas: busca la traza de esa petición y mira qué span se llevó el tiempo.

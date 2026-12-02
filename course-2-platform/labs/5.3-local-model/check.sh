@@ -18,6 +18,9 @@ wait_until 180 sh -c "kubectl --context $KCTX -n ollama exec ollama-0 -- ollama 
   && pass "after deleting the pod, the model is still there" || fail "the model is gone after a restart" "Models must live on the volume at /root/.ollama"
 
 section "The gateway uses it"
+# After the pod restart above, 'ollama list' answers before the readiness probe has passed, and until then the
+# Service has no endpoint: the gateway's call is refused. Wait for a ready endpoint first.
+wait_until 90 sh -c "kubectl --context $KCTX -n ollama get endpointslices -l kubernetes.io/service-name=ollama -o jsonpath='{.items[*].endpoints[?(@.conditions.ready==true)].addresses[0]}' | grep -q ." || true
 v=$(HTTP_TIMEOUT=20 http_body http://127.0.0.1:8088/version -H 'Host: lab53.localhost')
 [ "$(printf '%s' "$v" | jq -r .provider 2>/dev/null)" = ollama ] && pass "gateway provider: ollama" || fail "gateway provider is not ollama ($v)" "TODO 5 and 6, then helm upgrade"
 r=$(curl -s --max-time 240 -H 'Host: lab53.localhost' -H 'content-type: application/json' -d "$(chat_json "Reply with one word: hello")" http://127.0.0.1:8088/v1/chat/completions)

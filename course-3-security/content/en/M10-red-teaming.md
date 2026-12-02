@@ -5,7 +5,7 @@ nav: M10
 # M10 · Red teaming: manual techniques, automated tools, security evals in CI
 
 ★ **Minimum path: 4 h in 2 sessions** (promptfoo + CI) · Full: 7 h (+ garak, PyRIT) · Lab **L10**
-Requires Node.js 20+.
+Requires Node.js 22.22+.
 
 > **Why it matters.** Job postings for AI red teamers and AI security engineers most often name **garak** and
 > **PyRIT**, and ask for "building LLM-specific testing frameworks". The skill that pays is not finding one jailbreak —

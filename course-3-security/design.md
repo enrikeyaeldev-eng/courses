@@ -27,7 +27,7 @@ design principles are referenced below as **P1–P12** and its sources as **[S#]
 * **Prerequisites:**
   * .NET 10 SDK
   * Ollama (native or Docker) with `qwen2.5:3b`
-  * Node.js 20+ from M10 onward
+  * Node.js 22.22+ from M10 onward
   * Python 3.11+ only for the optional garak/PyRIT part
 * **Languages:** everything the learner reads or answers is available in **English and Spanish**. This covers the
   lessons, quizzes, flashcards, hints, glossary, README and CLI messages. The switch is `course lang es|en` in the

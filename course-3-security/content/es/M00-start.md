@@ -22,7 +22,7 @@ nav: M00
 | SDK de .NET 10 | gateway, pruebas, CLI `course` | <https://dotnet.microsoft.com/download/dotnet/10.0> |
 | Ollama | modelo local gratuito | <https://ollama.com/download> — o con Docker: `docker run -d -p 11434:11434 --name ollama ollama/ollama` |
 | Git | clonar el repositorio | <https://git-scm.com> |
-| Node.js 20+ | solo desde M10 (promptfoo) | <https://nodejs.org> |
+| Node.js 22.22+ | solo desde M10 (promptfoo) | <https://nodejs.org> |
 
 Descarga el modelo (≈ 2 GB, el único paso lento):
 

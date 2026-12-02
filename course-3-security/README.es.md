@@ -15,7 +15,7 @@ código; la página en español de cada lab y sus pistas explican lo mismo.)
 
 ## De clonar a tu primera bandera (≈ 15 minutos)
 
-Necesitas: **SDK de .NET 10**, **Ollama** (o Docker), **Git**. Node.js 20+ solo se necesita desde el módulo M10.
+Necesitas: **SDK de .NET 10**, **Ollama** (o Docker), **Git**. Node.js 22.22+ solo se necesita desde el módulo M10.
 
 ```bash
 # 1. Modelo (descarga de ≈2 GB — el único paso lento). Con Docker: docker run -d -p 11434:11434 --name ollama ollama/ollama && docker exec ollama ollama pull qwen2.5:3b

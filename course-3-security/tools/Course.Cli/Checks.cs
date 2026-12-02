@@ -180,7 +180,7 @@ public static class Checks
         if (categories < 5) { ok = false; msgs.Add(T.S($"Tag tests with ≥ 5 distinct OWASP 2026 categories in their descriptions (found {categories}).", $"Etiqueta las pruebas con ≥ 5 categorías OWASP 2026 distintas en sus descripciones (hay {categories}).")); }
         if (!File.Exists(workflow) || !File.ReadAllText(workflow).Contains("AiGateway.SecurityEvals") || !File.ReadAllText(workflow).Contains("promptfoo"))
         { ok = false; msgs.Add(T.S($"Missing or incomplete {Rel(workflow)}: it must run the AiGateway.SecurityEvals tests and the promptfoo suite.", $"Falta o está incompleto {Rel(workflow)}: debe ejecutar las pruebas AiGateway.SecurityEvals y la suite de promptfoo.")); }
-        if (!Proc.Exists("npx")) { msgs.Add(T.S("Node.js (npx) not found — install Node 20+ to run promptfoo.", "No se encontró Node.js (npx) — instala Node 20+ para ejecutar promptfoo.")); return new(false, msgs); }
+        if (!Proc.Exists("npx")) { msgs.Add(T.S("Node.js (npx) not found — install Node 22.22+ to run promptfoo.", "No se encontró Node.js (npx) — instala Node 22.22+ para ejecutar promptfoo.")); return new(false, msgs); }
         var run = await Promptfoo.RunAgainstWorstCaseGatewayAsync(root, config, verbose);
         if (!run.Passed) ok = false;
         msgs.AddRange(run.Messages);

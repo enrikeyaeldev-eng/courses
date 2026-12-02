@@ -10,5 +10,5 @@
   "dependencies": {
     "marked": "18.2.1"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=22" }
 }

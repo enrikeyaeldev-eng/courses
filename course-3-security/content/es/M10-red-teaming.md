@@ -5,7 +5,7 @@ nav: M10
 # M10 · Red teaming: técnicas manuales, herramientas automáticas, evaluaciones de seguridad en CI
 
 ★ **Ruta mínima: 4 h en 2 sesiones** (promptfoo + CI) · Completa: 7 h (+ garak, PyRIT) · Lab **L10**
-Requiere Node.js 20+.
+Requiere Node.js 22.22+.
 
 > **Por qué importa.** Las vacantes de *AI red teamer* e ingeniero de seguridad de IA mencionan con más frecuencia
 > **garak** y **PyRIT**, y piden "construir frameworks de pruebas específicos para LLM". La habilidad que se paga no es

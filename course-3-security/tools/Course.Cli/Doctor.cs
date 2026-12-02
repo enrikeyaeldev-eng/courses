@@ -33,7 +33,15 @@ public static class Doctor
                       "Ollama no responde en http://localhost:11434. Instálalo desde https://ollama.com (o: docker run -d -p 11434:11434 --name ollama ollama/ollama) e inícialo."));
         }
 
-        if (Proc.Exists("node")) T.Ok(T.S("Node.js found (needed from M10 for promptfoo).", "Node.js encontrado (necesario desde M10 para promptfoo)."));
+        if (Proc.Exists("node"))
+        {
+            // promptfoo (M10) requires Node >= 22.22; an older Node only fails much later, inside M10.
+            var nodeV = Proc.Run("node", ["--version"], Repo.Root, quiet: true).Output.Trim().TrimStart('v');
+            if (Version.TryParse(nodeV, out var nv) && nv < new Version(22, 22))
+                T.Warn(T.S($"Node.js {nodeV} is too old for promptfoo in M10 (needs 22.22 or newer). https://nodejs.org",
+                           $"Node.js {nodeV} es demasiado viejo para promptfoo en M10 (necesita 22.22 o más nuevo). https://nodejs.org"));
+            else T.Ok(T.S($"Node.js {nodeV} found (needed from M10 for promptfoo).", $"Node.js {nodeV} encontrado (necesario desde M10 para promptfoo)."));
+        }
         else T.Warn(T.S("Node.js not found — only needed from module M10 (promptfoo). https://nodejs.org", "No se encontró Node.js — solo se necesita desde el módulo M10 (promptfoo). https://nodejs.org"));
         if (Proc.Exists("python3") || Proc.Exists("python")) T.Ok(T.S("Python found (optional: garak / PyRIT in M10).", "Python encontrado (opcional: garak / PyRIT en M10)."));
         else T.Warn(T.S("Python not found — optional (garak / PyRIT in M10).", "No se encontró Python — opcional (garak / PyRIT en M10)."));

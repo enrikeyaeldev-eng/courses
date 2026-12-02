@@ -15,7 +15,7 @@ Spanish page and hints explain the same thing.)
 
 ## From clone to your first flag (≈ 15 minutes)
 
-You need: **.NET 10 SDK**, **Ollama** (or Docker), **Git**. Node.js 20+ is only needed from module M10.
+You need: **.NET 10 SDK**, **Ollama** (or Docker), **Git**. Node.js 22.22+ is only needed from module M10.
 
 ```bash
 # 1. Model (≈2 GB download — the only slow step). With Docker instead: docker run -d -p 11434:11434 --name ollama ollama/ollama && docker exec ollama ollama pull qwen2.5:3b

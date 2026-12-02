@@ -185,7 +185,7 @@ course honest the way Courses 1 and 3 are kept honest.
 > `platform/aws/aws.sh` or remove the `aws` command from `bin/course` until M9 exists. Correct the
 > `platform/` description in `design.md` §8 to what is there.
 
-### B4′ — MAJOR (Course 2) · nothing verifies that its 43 checkers actually work
+### B4′ — ~~MAJOR~~ **RESOLVED 2026-12-02** (Course 2) · nothing verified that its 43 checkers actually work
 
 **Where:** no `course-2-platform/evaluation/`; no `.github/workflows/course-2-*.yml`.
 **Verified by reading** — directory listing and workflow listing, after the merge.
@@ -198,7 +198,13 @@ exercise them, but no recorded run and no CI, so nothing catches the day a Kuber
 release breaks a checker — which, for a course whose whole value is that the checkers are real, is
 the weakest link left in the repository.
 
-> **Fix:** Add `.github/workflows/course-2-ci.yml` that runs `bin/course selftest` on push, on PR
+> **Resolved on `main`.** `course-2-ci.yml` now runs the self-test, and
+> `course-2-platform/evaluation/self-check.md` records a clean-clone run: 38 of 38 automatable labs
+> pass the starter-fails/solution-passes test, with 7.5 and 9.1–9.4 marked manual because they need
+> a paid or personal account. The first run found **10 broken labs**, all since fixed — which is the
+> evidence that this gap was real. All three courses now have CI and a verification record.
+>
+> *Original fix, kept for the record:* Add `.github/workflows/course-2-ci.yml` that runs `bin/course selftest` on push, on PR
 > and weekly (mirror `course-1-ci.yml`'s schedule block, which already does this). Have `selftest`
 > write its results to `course-2-platform/evaluation/selftest.md` in the shape of
 > `course-3-security/evaluation/verify-reference.md` — one row per lab, "starter must FAIL" and
@@ -526,11 +532,12 @@ cross-course review, and Course 1 contributes no glossary terms (S-2).
    pointed at. Highest value by a wide margin, and the one thing the Course 2 completion pass did
    not touch.
 
-2. **Put Course 2's 43 checkers under CI (B4′).** Course 2 is now content-complete, which makes this
-   the weakest link: it is the only course where nothing proves the starters fail and the solutions
-   pass. `bin/course selftest` already exists; it needs a workflow and a committed results file.
-   Without it, the first Kubernetes or Helm release that breaks a checker will be found by the
-   learner, not by the repository.
+2. ~~**Put Course 2's 43 checkers under CI (B4′).**~~ **Done on 2026-12-02** — and it immediately
+   found and fixed 10 broken labs, which is the best possible argument that the gap was real. The
+   successor to this item: **nothing has ever been verified by a reviewer rather than a builder.**
+   Every "it works" claim in this repository still rests on the builders' own runs. A third pass
+   that actually executes the three test suites is the highest-value verification left; the prompt
+   for it is in `evaluation/05-final-review-prompt.md`.
 
 3. **Replace the diagrams that use flowchart syntax for things that are not flows, and give Course 3
    its missing visuals.** The context window is a shared fixed budget — four boxes pointing at a

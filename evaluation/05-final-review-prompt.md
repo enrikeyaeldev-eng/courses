@@ -29,11 +29,11 @@ pull requests unless asked.
 | Piece | State |
 |---|---|
 | `course-1-ai-engineering/` | 15 modules (12 core + 3 extensions), graded offline labs, `tools/lab.cs` CLI, `evaluation/self-check.md`, CI |
-| `course-2-platform/` | 13 bilingual lesson pages, 43 labs with `check.sh`, `bin/course` CLI, quizzes + flashcards. **No `evaluation/`, no CI** |
+| `course-2-platform/` | 13 bilingual lesson pages, 43 labs with `check.sh`, `bin/course` CLI, quizzes + flashcards, `evaluation/self-check.md`, CI |
 | `course-3-security/` | 13 lessons, 12 labs, deterministic security tests against a worst-case model simulator, `evaluation/verify-reference.md`, CI |
 | `site/` | One static site for all three, EN/ES. 218 pages, 229 questions, 193 flashcards, 31 glossary terms, 16 figure placements |
 | Live | <https://ai-gateway-courses.vercel.app> — Vercel project `ai-gateway-courses`, root dir `site`, redeploys on every push to `main` |
-| CI | `course-1-ci.yml`, `course-3-ci.yml`, `site-ci.yml` |
+| CI | `course-1-ci.yml`, `course-2-ci.yml`, `course-3-ci.yml`, `site-ci.yml` |
 
 Read `evaluation/independent-review.md` first. It is a **claim to verify, not evidence**, but it
 will stop you re-finding what is already known.
@@ -44,19 +44,21 @@ will stop you re-finding what is already known.
    match what any of the three gateways actually serve. Course 1 builds `POST /v1/chat`; Courses 2
    and 3 both expect OpenAI-shaped `POST /v1/chat/completions`. Health paths and provider config
    diverge too. Course 2's manifests probe `/readyz`, which Course 1 does not serve.
-2. **B4′ (major, Course 2).** It is the only course with no `evaluation/` record and no CI, so
-   nothing proves its 43 checkers still fail on the starter and pass on the solution.
-3. **C3-1 (major).** `course-3-security/content/{en,es}/own-gateway.md` says Microsoft.Extensions.AI
+2. ~~**B4′ (Course 2) — resolved 2026-12-02.**~~ It now has `evaluation/self-check.md` (38 of 38
+   automatable labs verified starter-fails/solution-passes, 10 broken labs found and fixed) and
+   `course-2-ci.yml`. **Your job is to distrust it**: re-run `bin/course selftest` yourself from a
+   clean clone and check the committed file is not already stale.
+4. **C3-1 (major).** `course-3-security/content/{en,es}/own-gateway.md` says Microsoft.Extensions.AI
    is "10.x"; current is 11.0.1, which Course 1 pins.
-4. **C3-2 (minor).** ~36 in-course links in Course 3's lessons are written as `*.html`, which work
+5. **C3-2 (minor).** ~36 in-course links in Course 3's lessons are written as `*.html`, which work
    on the site but 404 on GitHub.
-5. **C3-3 (minor).** Course 3's README promises an `evaluation/self-check.md` that does not exist.
-6. **C1-1 (minor).** `xunit.runner.visualstudio` 3.1.5 vs current 4.0.1; the two courses disagree
+6. **C3-3 (minor).** Course 3's README promises an `evaluation/self-check.md` that does not exist.
+7. **C1-1 (minor).** `xunit.runner.visualstudio` 3.1.5 vs current 4.0.1; the two courses disagree
    about the test stack.
-7. **S-1 (minor).** `course-1-ai-engineering/site/` and `course-3-security/site/` are superseded by
+8. **S-1 (minor).** `course-1-ai-engineering/site/` and `course-3-security/site/` are superseded by
    `site/` but still exist, still pin an older `marked`, and one still permits Node 20 (EOL
    2026-04-30). Two old Vercel projects are still live.
-8. **S-2 (minor).** Courses 1 and 2 contribute no glossary terms; all 31 come from Course 3.
+9. **S-2 (minor).** Courses 1 and 2 contribute no glossary terms; all 31 come from Course 3.
 
 ## What the earlier passes could NOT verify — this is your priority
 
@@ -116,8 +118,10 @@ From a clean clone, in a container that has .NET 10, Node, Docker and Ollama whe
 - `cd site && npm ci && npm test` — must build and pass its own checks.
 - Course 1: `dotnet run tools/lab.cs -- doctor`, then `verify`, then `dotnet test` on the offline
   suite. Record what passes, what fails, and the exact errors.
-- Course 2: `bin/course doctor`, then `bin/course selftest`. **This has never been run in CI.**
-  Expect to find real breakage; that is the point.
+- Course 2: `bin/course doctor`, then `bin/course selftest`. A clean-clone run on 2026-12-02
+  reported 38 of 38 automatable labs OK after fixing 10 broken ones. Reproduce it. If your numbers
+  differ from `course-2-platform/evaluation/self-check.md`, the committed record is stale and that
+  is a finding.
 - Course 3: `./course doctor`, then `./course verify-reference`. Compare the result against the
   committed `evaluation/verify-reference.md` — if they disagree, the committed file is stale and
   that is a finding.

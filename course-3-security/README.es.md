@@ -67,6 +67,22 @@ y después `./course review` espaciado).
 
 ¿No sabes qué saltarte? `./course diagnostic`. El plan día a día está en [content/es/study-plan.md](content/es/study-plan.md).
 
+| Módulo | Lab | Vas a… |
+|---|---|---|
+| M00 | L00 | preparar tu entorno y capturar una primera bandera |
+| M01 | L01 | hacer el modelo de amenazas del gateway (STRIDE, límites de confianza) |
+| M02 | L02 | mapear incidentes reales de 2025–2026 a OWASP LLM 2026, OWASP Agentic 2026 y MITRE ATLAS 2026.11 |
+| M03 | L03 | extraer contexto oculto; sacar los secretos de los prompts; detectar fugas con canarios |
+| M04 | L04 | exfiltrar datos con inyección indirecta; romper la "tríada letal" (marcado de contenido no confiable, lista de destinos permitidos, aprobación, saneamiento) |
+| M05 | L05a–c | confused deputy/IDOR, SQLi + XSS a través de la salida del modelo, envenenamiento de memoria |
+| M06 | L06a–b | envenenamiento de herramientas MCP y *rug pulls* (fijado); autenticación y scopes del servidor MCP |
+| M07 | L07a–b | fuga de RAG entre inquilinos; logs sin secretos ni datos personales |
+| M08 | L08 | On-Behalf-Of en lugar de un token con todos los permisos; secretos fuera de la configuración (patrón Key Vault) |
+| M09 | L09a–b | límites de peticiones, tokens y ciclos; construir y *medir* un detector de inyecciones |
+| M10 | L10 | suite de regresión con promptfoo + GitHub Actions; garak y PyRIT (opcional) |
+| M11 | L11 | plan de respuesta a incidentes de IA; NIST AI RMF, Ley de IA de la UE, ley mexicana, divulgación responsable |
+| M12 | proyecto final | modelo de amenazas + reporte de red team ordenado por severidad + correcciones + suite de evals en CI + cifras antes/después |
+
 ## Por qué las verificaciones son confiables
 
 La salida de un modelo real es aleatoria, así que una corrección no se demuestra con "esta vez el modelo se negó".
@@ -79,15 +95,27 @@ con la solución de ese lab** (resultados: [evaluation/verify-reference.md](eval
 
 ## Leer en el teléfono (sitio estático)
 
-```bash
-cd site && npm ci && npm run build      # salida: site/dist
+Lee las lecciones, quizzes, tarjetas, el glosario y las pistas en el sitio compartido de los tres cursos:
+**https://ai-gateway-courses.vercel.app/es/c3/** (botón EN/ES; se vuelve a publicar con cada push a `main`). Se
+construye desde `../site/`, y su build falla si encuentra algo con forma de bandera o de secreto, así que nunca publica
+soluciones ni claves de respuestas.
+
+El generador anterior de este curso en `site/` sigue funcionando (`cd site && npm ci && npm run build`), pero el sitio
+compartido lo reemplaza.
+
+## La CLI `course`
+
+```text
+./course doctor | lang en|es | up | submit <LAB> <FLAG> | check <LAB> | attack <LAB|all> [--runs N] [--label before|after]
+./course attack report | hint <LAB> [n] | quiz <Mxx> | review | diagnostic | progress | flashcards | capstone verify
 ```
 
-Para Vercel: importa el repositorio con **Root Directory** `course-3-security/site`; `site/vercel.json` ya define el comando de build y la carpeta de salida. El build nunca
-publica soluciones, claves de respuestas ni secretos.
-
-Mapa del repositorio, CLI y detalles: ver [README.md](README.md) (en inglés) — los nombres de carpetas y comandos son iguales.
+Mapa del repositorio y detalles: ver [README.md](README.md) (en inglés) — los nombres de carpetas y comandos son iguales.
 
 ## Usar tu propio gateway del Curso 1
 
 Ver [content/es/own-gateway.md](content/es/own-gateway.md).
+
+## Licencia
+
+MIT para los materiales y el código del curso. El gateway vulnerable se ofrece solo con fines educativos, sin garantía.

@@ -102,16 +102,14 @@ CI runs it on every push (`.github/workflows/course-3-ci.yml` at the repository 
 
 ## Reading on your phone (static site)
 
-The lessons, quizzes, flashcards, glossary and hints build into a static site — no .NET, Docker or model needed:
+Read the lessons, quizzes, flashcards, glossary and hints on the shared site for all three courses:
+**https://ai-gateway-courses.vercel.app/en/c3/** (EN/ES toggle, redeploys on every push to `main`). It is built from
+`../site/`, and its build fails if it finds flag- or secret-shaped content, so it never publishes lab solutions or
+answer keys. Quiz questions, flashcards and the glossary are also available as structured JSON
+(`content/quizzes/*.json`, `content/glossary.json`) — e.g. for audio review.
 
-```bash
-cd site && npm ci && npm run build      # output: site/dist (open site/dist/index.html or run: npm run serve)
-```
-
-Deploy to Vercel: import the repo with **Root Directory** `course-3-security/site`; `site/vercel.json` already sets the build command and output directory. The build
-never publishes lab solutions, answer keys or secrets (it fails if it finds flag- or secret-shaped content).
-Quiz questions, flashcards and the glossary are also available as structured JSON (`content/quizzes/*.json`,
-`content/glossary.json`) — e.g. for audio review.
+The older per-course builder in `site/` still works (`cd site && npm ci && npm run build`) but is superseded by the
+shared site.
 
 ## Repository map
 

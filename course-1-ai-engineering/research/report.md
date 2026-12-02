@@ -166,7 +166,7 @@ Versions below were read straight from the NuGet v3 API (`api.nuget.org/v3-flatc
 - [L2] Adesope, Trevisan, Sundararajan (2017). *Rethinking the Use of Tests: A Meta-Analysis of Practice Testing.* Review of Educational Research 87(3). https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/ (DOI 10.3102/0034654316689306)
 - [L3] Later review reporting g = 0.70 (Adesope) and 0.50 (Rowland 2014): https://pmc.ncbi.nlm.nih.gov/articles/PMC10409703
 - [L4] Cepeda, Pashler, Vul, Wixted, Rohrer (2006). *Distributed practice in verbal recall tasks.* Psychological Bulletin 132(3). https://pubmed.ncbi.nlm.nih.gov/16719566/
-- [L5] Worked-example effect and expertise reversal (Kalyuga; Reisslein, Atkinson et al. 2006): https://en.wikipedia.org/wiki/Worked-example_effect ; https://faculty.engineering.asu.edu/mre/wp-content/uploads/sites/31/2020/02/Exp_Rev_LI06.pdf
+- [L5] Worked-example effect and expertise reversal (Kalyuga; Reisslein, Atkinson et al. 2006): https://en.wikipedia.org/wiki/Worked-example_effect ; https://doi.org/10.1016/j.learninstruc.2006.02.008 (the ASU-hosted PDF returned 404 on 2026-12-02)
 - [L6] MIT Open Learning, worked and faded examples: https://openlearning.mit.edu/mit-faculty/research-based-learning-findings/worked-and-faded-examples
 - [L7] Brunmair & Richter (2019). *Similarity matters: A meta-analysis of interleaved learning.* Psychological Bulletin 145(11). https://pubmed.ncbi.nlm.nih.gov/31556629/
 - [L8] Freeman et al. (2014). *Active learning increases student performance in science, engineering, and mathematics.* PNAS 111(23). https://pmc.ncbi.nlm.nih.gov/articles/PMC4060654/

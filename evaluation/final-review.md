@@ -22,7 +22,7 @@ which tested them (one was broken, see I-5).
 |---|---|
 | `site`: `npm ci && npm test` | builds, its own checks pass (before and after every change in this pass) |
 | Course 1: `lab.cs doctor`, `verify`, `reference`, offline suite, `live`, live evals | VERIFY OK twice (before and after C1-1); on the reference gateway: live tests 3/3, RAG eval 100 %, triage eval 88 % (threshold 60 %; one Spanish refund case failed) |
-| Course 2: `bin/course doctor`, `bin/course selftest` lab by lab | all 37 cluster/CI labs except 5.3 OK on the reference after 2 fixes (I-18, I-19); 5.3 needs the sandbox CA patch the builder also used, and exposed a checker race (I-20) |
+| Course 2: `bin/course doctor`, `bin/course selftest` lab by lab | **38 of 38** automatable labs OK on the reference after 3 fixes (I-18, I-19, I-20); 5.3 needed the sandbox CA patch the builder also used |
 | Course 3: `./course doctor`, `verify-reference`, `up`, first flag, `submit`, `attack L03/L04 --runs 10`, `quiz`, `flashcards` | verify-reference reproduced row for row; ASR measured |
 | Capstone swap | Course 1's reference gateway run natively and in Course 2's container image, then probed by Course 2's checker helpers, Course 3's `course attack` and promptfoo suite, and the new conformance script |
 | Site in a browser | axe-core audit (12 pages × light/dark, iPhone 13), no-JS reading, keyboard order, quiz grading, progress export/import round-trip, malformed import, storage blocked, LCP and weight on throttled "slow 4G + 4× CPU" against the live site |
@@ -241,7 +241,8 @@ most stressful one — a learner who had fixed all four faults would be told NOT
 `Connection refused (ollama.ollama.svc.cluster.local:11434)`. The checker deletes `ollama-0`, waits until
 `ollama list` answers through `kubectl exec`, then chats through the gateway. `exec` works as soon as the container
 serves, but the Service only gets an endpoint after the readiness probe passes, so the call is refused. The checker
-now waits up to 90 s for a ready endpoint first.
+now waits up to 90 s for a ready endpoint first; re-run: 7/7, the in-cluster model answered "hello! hello, how can I
+help you today?".
 
 ### I-8 — MINOR (site) · four accessibility defects — **fixed** `3b2c1b9`
 
@@ -398,7 +399,7 @@ run, after the sandbox image-store fix; everything else from a second run on a f
 | 3.1 · 3.2 · 3.3 | OK | 17 · 302 · 26 s | | 7.5 | manual (GitLab.com account) | — |
 | 4.1 · 4.2 · 4.3 · 4.4 | OK | 100 · 79 · 94 · 44 s | | 8.1 · 8.2 · 8.3 · 8.4 · 8.5 | OK | 118 · 152 · 45 · 17 · 32 s |
 | 5.1 · 5.2 | OK | 160 · 159 s | | 9.1–9.4 | manual (AWS, paid); 9.1 and 9.3 `terraform validate` OK | — |
-| 5.3 | 6 of 7 checks; the chat check raced the pod restart → fixed (I-20) | 960 s | | 10.1 · 10.2 · 10.3 | OK | 417 · 338 · 388 s |
+| 5.3 | 6 of 7 → **fixed** (I-20), then OK, 7/7 with a real model answer (sandbox CA patch) | 1024 s | | 10.1 · 10.2 · 10.3 | OK | 417 · 338 · 388 s |
 | 6.1 · 6.2 · 6.3 · 6.4 | OK | 126 · 169 · 272 · 19 s | | **10.4** | **BROKEN → fixed** (`8f97059`), then OK twice | 94 · 92 s |
 | | | | | 11.1 · 11.2 · 12.1 | OK | 74 · 152 · 116 s |
 

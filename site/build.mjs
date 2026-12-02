@@ -20,6 +20,10 @@ const REPO = path.resolve(SITE, "..");
 const DIST = path.join(SITE, "dist");
 const REPO_BLOB =
   process.env.REPO_BLOB_URL ?? "https://github.com/enrikeyaeldev-eng/courses/blob/main";
+// Absolute base for canonical/og:url/hreflang and sitemap.xml (relative links are used everywhere else).
+const SITE_URL = (process.env.SITE_URL ?? "https://ai-gateway-courses.vercel.app").replace(/\/$/, "");
+const absUrl = (lang, site) => `${SITE_URL}/${lang}/` + (site ? `${site}/` : "");
+const written = []; // every page URL, for sitemap.xml
 const MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.esm.min.mjs";
 
 const courses = loadCourses(REPO);
@@ -120,7 +124,8 @@ function renderMarkdown(md, fromSrcRepoRel, lang, site) {
   r.code = ({ text, lang: cl }) =>
     cl === "mermaid"
       ? `<pre class="mermaid">${esc(text)}</pre>`
-      : `<pre><code${cl ? ` class="language-${esc(cl)}"` : ""}>${esc(text)}</code></pre>`;
+      : // tabindex: a wide code block scrolls sideways on a phone, and keyboard users must be able to scroll it too
+        `<pre tabindex="0"><code${cl ? ` class="language-${esc(cl)}"` : ""}>${esc(text)}</code></pre>`;
   r.heading = function ({ tokens, depth: d }) {
     const inner = this.parser.parseInline(tokens);
     let id = slugify(inner);
@@ -257,8 +262,18 @@ function layout({ lang, site, title, body, courseId = null, jsonLd = "" }) {
 <title>${esc(String(title).replace(/`/g, "")) === esc(t.brand) ? esc(t.brand) : `${esc(String(title).replace(/`/g, ""))} · ${esc(t.brand)}`}</title>
 <meta name="description" content="${esc(t.tagline)}">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="${"../".repeat(depth(site) + 1)}favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="${absUrl(lang, site)}">
+<link rel="alternate" hreflang="${lang}" href="${absUrl(lang, site)}">
+<link rel="alternate" hreflang="${other}" href="${absUrl(other, site)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(t.brand)}">
+<meta property="og:title" content="${esc(String(title).replace(/`/g, ""))}">
+<meta property="og:description" content="${esc(t.tagline)}">
+<meta property="og:url" content="${absUrl(lang, site)}">
+<meta property="og:locale" content="${lang === "es" ? "es_MX" : "en_US"}">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="${assetUrl(site, "style.css")}">
-<link rel="alternate" hreflang="${other}" href="${rel(lang, site, other, site)}">
 <script>try{localStorage.setItem("courses.lang","${lang}")}catch(e){}</script>
 ${jsonLd}
 </head>
@@ -277,7 +292,9 @@ ${jsonLd}
 <script type="module">
 if (document.querySelector("pre.mermaid")) {
   const { default: mermaid } = await import("${MERMAID}");
-  mermaid.initialize({ startOnLoad: false, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  // Mermaid's dark theme puts #ccc edge labels on a mid-grey box (4.4:1, under WCAG AA); a darker box fixes it.
+  mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "default", ...(dark ? { themeVariables: { edgeLabelBackground: "#1e1e1e" } } : {}) });
   try { await mermaid.run({ querySelector: "pre.mermaid" }); } catch (e) {}
 }
 </script>
@@ -289,6 +306,7 @@ function write(lang, site, html) {
   const dir = path.join(DIST, lang, site);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "index.html"), html);
+  written.push(absUrl(lang, site));
 }
 
 // ---------------------------------------------------------------- body builders
@@ -330,6 +348,7 @@ function quizBody(lang, site, page) {
   const lessonPage = c.pages.find((p) => p.slug === page.lesson);
   const name = lessonPage ? navTitle(c, lessonPage, lang) : page.module;
   return `<h1>${t.quizFor}: ${code(name)}</h1><p class="muted">${esc(t.quizIntro)}</p>
+<noscript><p class="banner">${esc(t.needsJs)}</p></noscript>
 <div class="quiz" data-lang="${lang}" data-course="${c.id}" data-module="${page.module}"></div>
 <script type="application/json" id="quiz-data">${JSON.stringify(items).replace(/</g, "\\u003c")}</script>
 <p class="back"><a href="${rel(lang, site, lang, lessonSite)}">← ${t.back} ${code(name)}</a></p>`;
@@ -343,6 +362,7 @@ function reviewBody(lang, site, page) {
   const title = page.scope ? `${t.review} · ${esc(byId.get(page.scope).title[lang])}` : t.review;
   if (!pool.length) return `<h1>${title}</h1><p class="banner">${esc(t.noQuizYet)}</p>`;
   return `<h1>${title}</h1><p class="muted">${esc(t.reviewIntro)}</p>
+<noscript><p class="banner">${esc(t.needsJs)}</p></noscript>
 <div class="mixed" data-lang="${lang}"></div>
 <script type="application/json" id="quiz-data">${JSON.stringify(pool).replace(/</g, "\\u003c")}</script>`;
 }
@@ -355,6 +375,7 @@ function cardsBody(lang, site, page) {
   const title = page.scope ? `${t.cards} · ${esc(byId.get(page.scope).title[lang])}` : t.cards;
   if (!pool.length) return `<h1>${title}</h1><p class="banner">${esc(t.noCardsYet)}</p>`;
   return `<h1>${title}</h1><p class="muted">${esc(t.cardsIntro)}</p>
+<noscript><p class="banner">${esc(t.needsJs)}</p></noscript>
 <div class="cards" data-lang="${lang}"></div>
 <script type="application/json" id="card-data">${JSON.stringify(pool).replace(/</g, "\\u003c")}</script>`;
 }
@@ -494,11 +515,24 @@ fs.writeFileSync(
   path.join(DIST, "index.html"),
   `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(UI.en.brand)}</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <script>var l;try{l=localStorage.getItem("courses.lang")}catch(e){}if(!l){l=(navigator.language||"en").toLowerCase().indexOf("es")===0?"es":"en"}location.replace(l+"/")</script>
 </head><body style="font:17px/1.6 system-ui;margin:2rem"><p><a href="en/">English</a> · <a href="es/">Español</a></p></body></html>`,
 );
-fs.writeFileSync(path.join(DIST, "robots.txt"), "User-agent: *\nAllow: /\n");
+fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+fs.writeFileSync(
+  path.join(DIST, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    [...new Set(written)].sort().map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n") +
+    `\n</urlset>\n`,
+);
+// A small icon so a phone's tab and home-screen shortcut are recognisable.
+fs.writeFileSync(
+  path.join(DIST, "favicon.svg"),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f4e8c"/>` +
+    `<path d="M14 32h12l6-12 6 24 6-12h6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`,
+);
 
 // A placement that matched nothing is a silent loss of a figure, so say so.
 const unplaced = [];

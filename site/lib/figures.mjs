@@ -14,7 +14,8 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 /** Wrap a drawing in the standard figure shell. */
 function fig(id, { viewBox, body, label, caption }) {
-  return `<figure class="fig">
+  // tabindex: on a phone the widest figures scroll sideways (style.css), so keyboard users need to reach them.
+  return `<figure class="fig" tabindex="0">
 <svg viewBox="${viewBox}" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <marker id="${id}-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">

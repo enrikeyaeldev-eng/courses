@@ -350,7 +350,7 @@
     if (slotTop && seriesTotal) {
       var sCard = el("section", { class: "progress-card", "aria-label": t.progress }, [el("h2", { text: t.progress })]);
       sCard.appendChild(el("p", { text: seriesDone + " / " + seriesTotal + " " + t.of }));
-      var sBar = el("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(seriesTotal), "aria-valuenow": String(seriesDone) }, [el("span")]);
+      var sBar = el("div", { class: "bar", role: "progressbar", "aria-label": t.progress, "aria-valuemin": "0", "aria-valuemax": String(seriesTotal), "aria-valuenow": String(seriesDone) }, [el("span")]);
       sBar.firstChild.style.width = Math.round(100 * seriesDone / seriesTotal) + "%";
       sCard.appendChild(sBar);
       var prevTop = state.last;
@@ -395,7 +395,7 @@
         var nDone = links.filter(function (x) { return state.done[x.rest]; }).length;
         var card = el("section", { class: "progress-card", "aria-label": t.progress }, [el("h2", { text: t.progress })]);
         card.appendChild(el("p", { text: nDone + " / " + links.length + " " + t.of }));
-        var bar = el("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(links.length), "aria-valuenow": String(nDone) }, [el("span")]);
+        var bar = el("div", { class: "bar", role: "progressbar", "aria-label": t.progress, "aria-valuemin": "0", "aria-valuemax": String(links.length), "aria-valuenow": String(nDone) }, [el("span")]);
         bar.firstChild.style.width = (links.length ? Math.round(100 * nDone / links.length) : 0) + "%";
         card.appendChild(bar);
 

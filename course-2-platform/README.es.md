@@ -36,7 +36,7 @@ Reinicia, abre la app **Ubuntu** y crea tu usuario de Linux. Instala **Docker De
 **macOS** (Homebrew; Docker Desktop, OrbStack o Colima para Docker):
 
 ```bash
-brew install kind kubectl helm jq node@22 rsync tflint opentofu
+brew install kind kubectl helm jq node@22 rsync opentofu terraform-linters/tap/tflint
 ```
 
 ```bash
@@ -80,7 +80,7 @@ wget -qO- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/sh
 ```
 
 ```bash
-curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash
+curl -fsSLo tflint.zip https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip && unzip -o tflint.zip tflint && sudo install tflint /usr/local/bin/ && rm tflint tflint.zip
 ```
 
 Cierra sesión y vuelve a entrar (o ejecuta `newgrp docker`) para que `docker` funcione sin `sudo`.

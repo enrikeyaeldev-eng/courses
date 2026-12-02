@@ -36,7 +36,7 @@ Reinicia, abre la app **Ubuntu** y crea tu usuario de Linux. Instala **Docker De
 **macOS** (Homebrew; Docker Desktop, OrbStack o Colima para Docker):
 
 ```bash
-brew install kind kubectl helm jq node@22 rsync opentofu terraform-linters/tap/tflint
+brew install kind kubectl helm jq node@24 rsync opentofu terraform-linters/tap/tflint
 ```
 
 ```bash
@@ -70,7 +70,7 @@ curl -fsSL https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz | tar -xz && sudo 
 ```
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash - && sudo apt-get install -y nodejs && sudo npm install -g gitlab-ci-local@4.77.1
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo bash - && sudo apt-get install -y nodejs && sudo npm install -g gitlab-ci-local@4.77.1
 ```
 
 Terraform y tflint se necesitan desde el módulo 8 (puedes instalarlos después):

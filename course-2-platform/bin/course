@@ -230,7 +230,13 @@ cmd_doctor() {
   t jq "jq --version" req "see README.md → Install"
   t curl "curl --version | head -1" req "see README.md → Install"
   t git "git --version" req "see README.md → Install"
-  t node "node --version" req "Node.js 22 (needed for gitlab-ci-local in Module 7)"
+  t node "node --version" req "Node.js 24 (gitlab-ci-local 4.77.1 needs >= 24.14, Module 7)"
+  if command -v node >/dev/null 2>&1; then # gitlab-ci-local 4.77.1 declares engines node >=24.14.0
+    nv=$(node --version 2>/dev/null | tr -d v); nmaj=${nv%%.*}; nmin=$(echo "$nv" | cut -d. -f2)
+    if [ "${nmaj:-0}" -lt 24 ] || { [ "$nmaj" -eq 24 ] && [ "${nmin:-0}" -lt 14 ]; }; then
+      info "○ node $nv is older than gitlab-ci-local 4.77.1 supports (>= 24.14); Module 7 may fail — install Node 24 (README → Install)"
+    fi
+  fi
   t gitlab-ci-local "gitlab-ci-local --version" opt "Module 7: npm install -g gitlab-ci-local@4.77.1"
   t rsync "rsync --version | head -1" opt "Module 7: gitlab-ci-local needs it (apt/brew install rsync)"
   t tflint "tflint --version | head -1" opt "Module 8 (lab 8.4): see README.md → Install"

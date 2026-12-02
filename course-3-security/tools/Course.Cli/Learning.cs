@@ -100,11 +100,15 @@ public static class Quiz
             bool right;
             if (q.Type == "mc")
             {
-                for (var i = 0; i < q.Options.Length; i++) T.Info($"  {(char)('a' + i)}) {q.Options[i]}");
+                // Fresh random order each time: in the data the right answer is usually the second option,
+                // and a fixed order lets you learn the letter instead of the idea.
+                var order = Enumerable.Range(0, q.Options.Length).OrderBy(_ => rnd.Next()).ToArray();
+                var shown = Array.IndexOf(order, q.Answer);
+                for (var i = 0; i < order.Length; i++) T.Info($"  {(char)('a' + i)}) {q.Options[order[i]]}");
                 Console.Write("> ");
                 var a = (Console.ReadLine() ?? "").Trim().ToLowerInvariant();
-                right = a.Length == 1 && a[0] - 'a' == q.Answer;
-                if (right) T.Ok(T.S("Correct.", "Correcto.")); else T.Bad(T.S($"Answer: {(char)('a' + q.Answer)}) {q.Options[q.Answer]}", $"Respuesta: {(char)('a' + q.Answer)}) {q.Options[q.Answer]}"));
+                right = a.Length == 1 && a[0] - 'a' == shown;
+                if (right) T.Ok(T.S("Correct.", "Correcto.")); else T.Bad(T.S($"Answer: {(char)('a' + shown)}) {q.Options[q.Answer]}", $"Respuesta: {(char)('a' + shown)}) {q.Options[q.Answer]}"));
             }
             else
             {

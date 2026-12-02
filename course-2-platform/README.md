@@ -11,6 +11,8 @@ Docker → Kubernetes → Helm/Kustomize → GitLab CI → Terraform → observa
 
 Start here: **[content/en/00-start-here.md](content/en/00-start-here.md)** · the design and the evidence behind it: [design.md](design.md) · [research/report.md](research/report.md) · the gateway contract and the Course 1 swap: [CAPSTONE.md](CAPSTONE.md)
 
+Read on your phone: the lessons, quizzes and flashcards are also a static website with an EN/ES toggle in [`site/`](site/) (`cd site && npm ci && npm run build` → `site/dist/`; deploy that folder to Vercel or any static host, settings in `site/vercel.json`). Labs still run on your computer.
+
 ---
 
 ## From clone to your first lab in 15 minutes

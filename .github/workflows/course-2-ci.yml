@@ -1,0 +1,39 @@
+# Course 2 quick checks on every push/PR and weekly: generated quizzes in sync, scripts parse, gateway tests pass,
+# and the site builds in both languages without leaking solutions. The full lab self-test needs a kind cluster
+# and runs locally with `bin/course selftest all` (results in course-2-platform/evaluation/self-check.md).
+name: course-2-ci
+on:
+  push:
+    paths: ["course-2-platform/**", ".github/workflows/course-2-ci.yml"]
+  pull_request:
+    paths: ["course-2-platform/**", ".github/workflows/course-2-ci.yml"]
+  schedule:
+    - cron: "41 9 * * 1" # Mondays 09:41 UTC
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: course-2-platform
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Generated quizzes are up to date
+        run: python3 tools/build_quizzes.py --check
+      - name: Every shell script parses
+        run: find bin platform labs -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - name: Gateway unit tests
+        run: dotnet test gateway/tests/Gateway.Tests
+      - name: Site builds in both languages without leaks
+        working-directory: course-2-platform/site
+        run: |
+          npm ci
+          npm test

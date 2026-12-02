@@ -527,11 +527,18 @@ fs.writeFileSync(
     [...new Set(written)].sort().map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n") +
     `\n</urlset>\n`,
 );
-// A small icon so a phone's tab and home-screen shortcut are recognisable.
+// A small icon so a phone's tab and home-screen shortcut are recognisable: a slightly confused gateway robot
+// (googly eyes looking two ways, lopsided grin, bent antenna). Bold shapes so it still reads at 16 px.
 fs.writeFileSync(
   path.join(DIST, "favicon.svg"),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f4e8c"/>` +
-    `<path d="M14 32h12l6-12 6 24 6-12h6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+    `<path d="M32 15 L36 6" stroke="#1f4e8c" stroke-width="4" stroke-linecap="round"/>` +
+    `<circle cx="37" cy="5" r="4.5" fill="#ff5a5f"/>` +
+    `<rect x="6" y="14" width="52" height="44" rx="14" fill="#1f4e8c"/>` +
+    `<circle cx="22" cy="33" r="10" fill="#fff"/><circle cx="43" cy="31" r="12" fill="#fff"/>` +
+    `<circle cx="18" cy="37" r="4.5" fill="#111"/><circle cx="49" cy="26" r="5" fill="#111"/>` +
+    `<path d="M20 48 Q34 57 46 45" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` +
+    `<rect x="37" y="47" width="6" height="6" rx="2" fill="#ff5a5f"/></svg>\n`,
 );
 
 // A placement that matched nothing is a silent loss of a figure, so say so.

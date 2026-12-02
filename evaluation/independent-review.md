@@ -1,5 +1,29 @@
 # Independent review — all three courses
 
+> ## Note from the third, final pass (2026-12-02) — read [`final-review.md`](final-review.md) first
+>
+> This review was static. The final pass **ran** the courses (Course 1 `verify` + live evals, Course 2 `selftest`,
+> Course 3 `verify-reference` + live attacks, the site build, an axe audit and a browser test of the site). Against
+> the findings below:
+>
+> - **Confirmed by running:** B1 (the Course 1 gateway returns 404 on `/v1/chat/completions`, `/healthz` and
+>   `/readyz`), every pinned-package version in §5, MITRE ATLAS 2026.11, the MCP revision, and Course 3's
+>   starter-fails/solution-passes record (reproduced row for row).
+> - **Narrowed:** B1 is smaller for Course 2 than stated here. Course 2 already ships an adapter
+>   (`platform/course1/`, `gw_chat`/`gw_ready` fallbacks), and the Course 1 image built with it answers correctly.
+>   The break is real for Course 3 (promptfoo and `course attack`) and for Course 2's *default* chart values.
+> - **Fixed:** C3-1, C3-2, C3-3, C1-1, and the Node part of S-1. S-2 and the rest of S-1 are left to the maintainer.
+> - **Reopened, then fixed:** B4′. Re-running `course selftest`, labs 7.4 and 10.4 failed with their reference solutions
+>   although Course 2's record listed them as OK; both are fixed.
+> - **Overturned:** "Course 3 is ready after two small fixes". It also told learners to use Node 20+, but its pinned
+>   promptfoo needs Node 22.22+ (fixed). Course 2 had the same kind of error (Node 22 against gitlab-ci-local's
+>   ≥ 24.14), plus a dead tflint install command (fixed).
+> - **Missed by this review:** the multiple-choice answer key is guessable (right answer longest in 88 % of items,
+>   and option B in 53 of 60), a false friend in Course 3's Spanish, swapped Spanish/English site strings,
+>   four site accessibility defects, and leak-scanner blind spots. All are in `final-review.md`.
+>
+> The text below is unchanged from 2026-12-01/02 except for this note.
+
 Reviewed: 2026-12-01. **Revised the same day** — see the note directly below. Reviewer did not build any of the three courses.
 Scope: `course-1-ai-engineering/`, `course-2-platform/`, `course-3-security/`, and the new unified reading site at `site/`.
 

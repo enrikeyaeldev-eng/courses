@@ -1,5 +1,12 @@
 # Self-check: every lab run from a clean clone
 
+> **Addendum, 2026-12-02 (final review pass, not the builder).** `course selftest` was re-run lab by lab on a fresh
+> kind cluster. Two labs this record lists as OK failed with the reference solution: **7.4** (`repo chart not found`:
+> the chart was copied in after the repo's first commit, the bug already fixed for 12.1) and **10.4** (a 502 from a
+> terminating pod right after rollout). Both were fixed and re-run OK. Lab 5.3 (with the same sandbox CA patch as below) passed 6 of 7 checks; the last one raced
+> the pod restart and the checker now waits for a ready endpoint. Every other automatable lab reproduced as OK.
+> Details: [`../../evaluation/final-review.md`](../../evaluation/final-review.md) §5. The record below is unchanged.
+
 **Date:** 2026-12-02 · **Command:** `bin/course selftest all` in a fresh `git clone`, then a targeted rerun of every lab that failed.
 
 `course selftest` treats each lab as a test with two sides: it copies the **starter** into an empty workspace, applies it and runs the checker, which must **fail**; then it cleans up, copies the **solution**, applies it and runs the checker, which must **pass**. A lab is `OK` only if both happen.

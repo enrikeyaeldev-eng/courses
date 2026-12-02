@@ -10,7 +10,9 @@
     "serve": "node build.mjs && npx -y serve@14.2.4 dist"
   },
   "dependencies": {
-    "marked": "18.3.0"
+    "marked": "18.4.0"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

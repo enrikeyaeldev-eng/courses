@@ -24,7 +24,7 @@ const REPO_BLOB =
 const SITE_URL = (process.env.SITE_URL ?? "https://ai-gateway-courses.vercel.app").replace(/\/$/, "");
 const absUrl = (lang, site) => `${SITE_URL}/${lang}/` + (site ? `${site}/` : "");
 const written = []; // every page URL, for sitemap.xml
-const MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.esm.min.mjs";
+const MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs";
 
 const courses = loadCourses(REPO);
 const byId = new Map(courses.map((c) => [c.id, c]));

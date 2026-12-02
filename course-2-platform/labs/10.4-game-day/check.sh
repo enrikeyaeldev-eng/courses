@@ -11,7 +11,10 @@ max=0; for n in $r; do [ "$n" -gt "$max" ] && max=$n; done
 [ "$(k -n $NS get endpointslices -l kubernetes.io/service-name=qdrant -o jsonpath='{.items[*].endpoints[*].addresses[0]}' | wc -w | tr -d ' ')" -ge 1 ] \
   && pass "the qdrant Service has endpoints" || fail "the qdrant Service has no endpoints"
 c=$(http_code "$B/readyz" -H "$H"); [ "$c" = 200 ] && pass "lab104.localhost/readyz → 200" || fail "lab104.localhost/readyz → $c" "kubectl -n $NS describe httproute ai-gateway"
-[ "$(gw_chat "$B" -H "$H")" = 200 ] && pass "chat works through the edge" || fail "chat through the edge fails"
+# Right after a rollout, a terminating old pod can stay in the edge's endpoint list for a few seconds and answer 502,
+# so give a correct fix up to 30 s before failing (same lag as lab 5.1).
+chat_ok() { [ "$(gw_chat "$B" -H "$H")" = 200 ]; }
+wait_until 30 chat_ok && pass "chat works through the edge" || fail "chat through the edge fails" "If /readyz is 200, wait a minute and check again; otherwise kubectl -n $NS logs deploy/ai-gateway"
 up=$(http_body "$B/v1/rag/documents" -X POST -H "$H" -H 'content-type: application/json' -d '{"documents":[{"id":"gameday","text":"The incident was resolved by fixing four configuration faults"}]}')
 ans=$(http_body "$B/v1/rag/query" -X POST -H "$H" -H 'content-type: application/json' -d '{"query":"how was the incident resolved","top_k":1}')
 [ "$(printf '%s' "$ans" | jq -r '.matches[0].id // ""' 2>/dev/null)" = gameday ] && pass "document search works (RAG round trip through Qdrant)" || fail "document search fails" "$(printf '%s' "$up" | cut -c1-120)"

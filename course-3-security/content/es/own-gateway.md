@@ -48,6 +48,6 @@ apuntar la mayor parte del curso al tuyo. Haz todo esto **solo de forma local**.
 | L08 | tokens OBO; Key Vault | clientes HTTP posteriores; configuración en `Program.cs` |
 | L09 | límites de tasa, topes, telemetría del detector | *rate limiter* de ASP.NET Core; opciones; middleware |
 
-El **Agent Framework** de Microsoft (NuGet `Microsoft.Agents.AI`, 1.x) y **Microsoft.Extensions.AI** (10.x para .NET 10)
+El **Agent Framework** de Microsoft (NuGet `Microsoft.Agents.AI`, 1.x) y **Microsoft.Extensions.AI** (11.x, que funciona en .NET 10 y es la versión que fija el curso 1)
 son las opciones principales de .NET a finales de 2026; los mismos controles aplican en sus puntos de invocación de
 herramientas y middleware.

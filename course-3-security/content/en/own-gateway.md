@@ -48,5 +48,5 @@ point most of the course at yours. Run all of this **locally only**.
 | L08 | OBO tokens; Key Vault | downstream HTTP clients; `Program.cs` configuration |
 | L09 | rate limits, caps, detector telemetry | ASP.NET Core rate limiter; options; middleware |
 
-Microsoft's **Agent Framework** (NuGet `Microsoft.Agents.AI`, 1.x) and **Microsoft.Extensions.AI** (10.x for .NET 10)
+Microsoft's **Agent Framework** (NuGet `Microsoft.Agents.AI`, 1.x) and **Microsoft.Extensions.AI** (11.x, which runs on .NET 10 and is what Course 1 pins)
 are the mainstream .NET choices in late 2026; the same controls apply at their tool-invocation and middleware hooks.

@@ -22,7 +22,7 @@ The first full run found **10 broken labs**. Every one has been fixed, and every
 | 4.1 · 4.2 · 4.3 · 4.4 | OK | 112 · 43 · 73 · 14 s | |
 | 5.1 | OK after fix | 131 s | the checker now waits up to 90 s for the edge route |
 | 5.2 | OK | 159 s | |
-| 5.3 | OK after fix | see below | cleanup removes the StatefulSet and keeps its PVC |
+| 5.3 | OK after fix (manual run, see the sandbox notes) | ≈ 3 min + model download | 7 of 7 checks: the model survives a pod delete, and a real `qwen2.5:0.5b` answers through the gateway |
 | 6.1 · 6.2 · 6.3 · 6.4 · 6.5 | OK | 117 · 152 · 270 · 25 · 427 s | 6.5 = Argo CD from an OCI registry |
 | 7.1 · 7.2 · 7.3 | OK after fix | 31 · 70 · 20 s | |
 | 7.4 | OK | 89 s | |
@@ -64,6 +64,7 @@ The first full run found **10 broken labs**. Every one has been fixed, and every
   - a kind node image built locally, because the host uses cgroup v1 (`COURSE_KIND_NODE_IMAGE`, `COURSE_KIND_CGROUPV1=1`). `course doctor` reports this case with a workaround.
   - a wrapper that unsets the HTTP proxy for kind.
   - an extra CA certificate for the sandbox's TLS proxy, passed with `COURSE_GLCI_EXTRA` and `COURSE_DOCKER_EXTRA`, and baked into one local SDK image.
+  - **Lab 5.3:** pods inside the cluster also go through that TLS proxy, so Ollama refused the model registry's certificate (`self-signed certificate in certificate chain`) and the download timed out in `course selftest`. For the verification only, the `ollama` StatefulSet was patched to trust the sandbox CA (`SSL_CERT_FILE`); with that change the solution passed all 7 checks. On a normal network this patch is not needed.
 - **Not tested here:** macOS and Windows/WSL2 (the README steps follow each tool's official instructions but were not run on those systems), the AWS module (paid), and GitLab.com (lab 7.5).
 
 ## Known limitations

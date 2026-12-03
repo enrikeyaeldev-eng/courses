@@ -28,7 +28,7 @@ const srv = http.createServer((req, res) => {
   }
   // toggle works
   await page.goto('http://localhost:8765/en/modules/06-gateway-core/');
-  await page.click('a.lang');
+  await page.click('.lang-switch a');
   const afterToggle = page.url();
   const h1 = await page.textContent('h1');
   // root redirect remembers es
@@ -37,12 +37,12 @@ const srv = http.createServer((req, res) => {
   const remembered = page.url();
   // quiz click works
   await page.goto('http://localhost:8765/es/modules/06-gateway-core/quiz/');
-  await page.click('.q .opt >> nth=1');
-  const fb = await page.textContent('.q .feedback');
+  await page.click('.study-actions .btn, .opt >> nth=0');
+  const fb = await page.textContent('.qcard .feedback');
   // flashcards
   await page.goto('http://localhost:8765/es/flashcards/');
-  await page.click('.cards .btn');
-  const back = await page.isVisible('.card .back');
+  await page.click('.cards .flip');
+  const back = await page.isVisible('.flip.is-flipped');
   // mermaid render (needs CDN)
   await page.goto('http://localhost:8765/en/modules/04-tool-calling/');
   await page.waitForTimeout(3000);

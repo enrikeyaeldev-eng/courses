@@ -4,9 +4,9 @@
 name: course-3-ci
 on:
   push:
-    paths: ["course-3-security/**", ".github/workflows/course-3-ci.yml"]
+    paths: ["course-3-security/**", "shared/site-kit/**", ".github/workflows/course-3-ci.yml"]
   pull_request:
-    paths: ["course-3-security/**", ".github/workflows/course-3-ci.yml"]
+    paths: ["course-3-security/**", "shared/site-kit/**", ".github/workflows/course-3-ci.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,5 +28,7 @@ jobs:
           node-version: '22'
       - name: Verify starter fails / solution passes for every lab
         run: ./course verify-reference
+      - name: Site uses the current shared design kit
+        run: node ../shared/site-kit/sync.mjs --check
       - name: Build the reading site
         run: cd site && npm ci && npm run build

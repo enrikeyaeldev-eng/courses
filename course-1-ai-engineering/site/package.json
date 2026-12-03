@@ -8,7 +8,10 @@
     "test": "node build.mjs && node check.mjs"
   },
   "dependencies": {
-    "marked": "18.2.0"
+    "marked": "18.2.0",
+    "shiki": "4.6.0"
   },
-  "engines": { "node": "22.x" }
+  "engines": {
+    "node": "22.x"
+  }
 }

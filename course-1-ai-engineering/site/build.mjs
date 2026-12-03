@@ -2,6 +2,7 @@
 // Only Markdown lessons, quizzes and flashcards go in. Never solutions, tests or code.
 //   npm run build        → dist/   (deploy the folder anywhere: Vercel, Netlify, GitHub Pages)
 import { marked } from "marked";
+import { codeBlock, enhance, esc, slugify, navHtml, pager, hero, moduleGrid, tocHtml, page, splitTitle } from "./kit/kit.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +11,6 @@ const SITE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SITE, "..");
 const DIST = path.join(SITE, "dist");
 const REPO_BLOB = process.env.REPO_BLOB_URL ?? "https://github.com/enrikeyaeldev-eng/courses/blob/main/course-1-ai-engineering";
-const MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.esm.min.mjs";
 const LANGS = ["en", "es"];
 
 const UI = {
@@ -19,12 +19,26 @@ const UI = {
     quiz: "Retrieval quiz", modules: "Modules", brand: "AI Gateway · Course 1", other: "Español", otherShort: "ES", untranslated: "This page has not been translated to English yet.",
     englishOnly: "Esta página solo está en inglés por ahora.", quizIntro: "Answer from memory first — then check. Wrong answers now mean better memory later.",
     lab: "The lab is done on your computer: see the module's Lab section.", skip: "Skip to content",
+    series: "AI Gateway series", name: "Build the gateway", start: "Start here", practice: "Practice", extensions: "Extensions",
+    menu: "Open the course menu", contents: "Contents", prev: "Previous", next: "Next", pagerLabel: "Lessons", onPage: "On this page",
+    startCta: "Start Module 00", planCta: "See the study plan", map: "The course, module by module", module: "Module", of: "of", quizCta: "Test yourself: retrieval quiz",
+    stats: [["Modules", "12 + 3"], ["Minimum path", "~53 h"], ["Cost", "Free"]],
+    howto: [["Read on any device", "Lessons work on your phone. Read on the train, practise at your desk."], ["Do the labs at a computer", "Each module has a hands-on lab you run with .NET on your laptop."], ["Practise to remember", "Short quizzes and flashcards bring it back over the following days."]],
+    extension: "Extension", optional: "optional", mixedIntro: "10 random questions from the modules you pick. Mixing topics trains you to choose the right technique.",
+    cardsIntro: "Cards you mark Good come back after 1, 3, 7, 16 and 35 days. Again = later in this session.",
   },
   es: {
     home: "Inicio", plan: "Plan de estudio", diagnostic: "Diagnóstico", flashcards: "Tarjetas", review: "Repaso mixto", capstone: "Proyecto final",
     quiz: "Práctica de recuperación", modules: "Módulos", brand: "AI Gateway · Curso 1", other: "English", otherShort: "EN", untranslated: "Esta página aún no está traducida al español. Se muestra la versión en inglés.",
     englishOnly: "This page is only available in English for now.", quizIntro: "Responde primero de memoria y después comprueba. Equivocarte ahora significa recordar mejor después.",
     lab: "El laboratorio se hace en tu computadora: ve la sección Lab del módulo.", skip: "Saltar al contenido",
+    series: "Serie AI Gateway", name: "Construye el gateway", start: "Empieza aquí", practice: "Practica", extensions: "Extensiones",
+    menu: "Abrir el menú del curso", contents: "Contenido", prev: "Anterior", next: "Siguiente", pagerLabel: "Lecciones", onPage: "En esta página",
+    startCta: "Empezar el Módulo 00", planCta: "Ver el plan de estudio", map: "El curso, módulo por módulo", module: "Módulo", of: "de", quizCta: "Ponte a prueba: práctica de recuperación",
+    stats: [["Módulos", "12 + 3"], ["Ruta mínima", "~53 h"], ["Costo", "Gratis"]],
+    howto: [["Lee en cualquier dispositivo", "Las lecciones funcionan en el celular. Lee en el camino y practica en tu escritorio."], ["Haz los labs en una computadora", "Cada módulo tiene un laboratorio práctico que corres con .NET en tu laptop."], ["Practica para recordar", "Quizzes cortos y tarjetas te lo traen de vuelta en los días siguientes."]],
+    extension: "Extensión", optional: "opcional", mixedIntro: "10 preguntas al azar de los módulos que elijas. Mezclar temas te entrena a elegir la técnica correcta.",
+    cardsIntro: "Las tarjetas que marcas Bien regresan después de 1, 3, 7, 16 y 35 días. Otra vez = más tarde en esta sesión.",
   },
 };
 
@@ -59,8 +73,6 @@ for (const d of moduleDirs) {
 }
 
 // ---------------------------------------------------------------- helpers
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const slugify = (text) => text.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s/g, "-");
 const depth = (slug) => (slug === "" ? 0 : slug.split("/").length);
 // URL from page (lang, slug) to page (toLang, toSlug), relative so the site works under any base path.
 const rel = (lang, slug, toLang, toSlug) => "../".repeat(depth(slug) + 1) + `${toLang}/` + (toSlug ? `${toSlug}/` : "");
@@ -79,8 +91,7 @@ function rewriteHref(href, fromSrc, lang, slug) {
 function renderMarkdown(md, fromSrc, lang, slug) {
   const seen = new Map();
   const renderer = new marked.Renderer();
-  renderer.code = ({ text, lang: codeLang }) =>
-    codeLang === "mermaid" ? `<pre class="mermaid">${esc(text)}</pre>` : `<pre><code${codeLang ? ` class="language-${esc(codeLang)}"` : ""}>${esc(text)}</code></pre>`;
+  renderer.code = ({ text, lang: codeLang }) => codeBlock(text, codeLang);
   renderer.heading = function ({ tokens, depth: d }) {
     const inner = this.parser.parseInline(tokens);
     let id = slugify(inner);
@@ -93,33 +104,25 @@ function renderMarkdown(md, fromSrc, lang, slug) {
     const text = this.parser.parseInline(tokens);
     const r = rewriteHref(href, fromSrc, lang, slug);
     if (r.href === null) return `<span class="nolink">${text}</span>`;
-    const ext = /^https?:/.test(r.href) ? ' target="_blank" rel="noopener"' : "";
-    return `<a href="${esc(r.href)}"${title ? ` title="${esc(title)}"` : ""}${ext}>${text}</a>`;
+    const external = /^https?:/.test(r.href);
+    const cls = !external ? "" : r.href.startsWith("https://github.com/") ? ' class="gh"' : ' class="ext"';
+    const ext = external ? ' target="_blank" rel="noopener"' : "";
+    return `<a href="${esc(r.href)}"${cls}${title ? ` title="${esc(title)}"` : ""}${ext}>${text}</a>`;
   };
   renderer.image = ({ href, text }) => `<img src="${esc(href)}" alt="${esc(text)}" loading="lazy">`;
-  const html = marked.parse(md, { renderer, gfm: true });
-  return html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, "</table></div>");
+  return marked.parse(md, { renderer, gfm: true });
 }
 
 function stripLangSwitch(md) {
   // The header has the toggle; drop the "**English** · [Español](…)" line written for GitHub readers.
-  return md.replace(/^\s*(\*\*English\*\*|\[English\]\([^)]*\)) · (\*\*Español\*\*|\[Español\]\([^)]*\))\s*$/m, "");
+  return md.replace(/^\s*(\*\*English\*\*|\[English\]\([^)]*\)) · (\*\*Español\*\*|\[Español\]\([^)]*\))\s*$/gm, "");
 }
 
-function nav(lang, slug) {
-  const t = UI[lang];
-  const link = (s, label) => `<a href="${rel(lang, slug, lang, s)}"${s === slug ? ' aria-current="page"' : ""}>${label}</a>`;
-  const mods = moduleDirs
-    .map((d) => {
-      const title = moduleTitle(d, lang);
-      return `<li>${link(`modules/${d}`, esc(title).replace(/`([^`]+)`/g, "<code>$1</code>"))}</li>`;
-    })
-    .join("");
-  return `<nav class="side" aria-label="${t.modules}"><ul>
-    <li>${link("", t.home)}</li><li>${link("study-plan", t.plan)}</li><li>${link("diagnostic", t.diagnostic)}</li>
-    <li>${link("flashcards", t.flashcards)}</li><li>${link("review", t.review)}</li><li>${link("capstone", t.capstone)}</li></ul>
-    <p class="nav-h">${t.modules}</p><ul>${mods}</ul></nav>`;
-}
+
+// ---------------------------------------------------------------- navigation & layout
+const isCore = (d) => /^\d/.test(d);
+const modNum = (d) => (isCore(d) ? d.split("-")[0] : d.split("-")[0].toUpperCase());
+const inlineCode = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 const titleCache = new Map();
 function moduleTitle(d, lang) {
@@ -131,6 +134,12 @@ function moduleTitle(d, lang) {
   titleCache.set(key, short);
   return short;
 }
+// "01 — How LLMs behave in practice" → "How LLMs behave in practice"
+const moduleName = (d, lang) => splitTitle(moduleTitle(d, lang)).title;
+const moduleHours = (d, lang) => {
+  const md = fs.readFileSync(path.join(ROOT, sourceFor(`course/modules/${d}/README.md`, lang).file), "utf8");
+  return md.match(/\*\*(?:Time|Tiempo):\*\*\s*([^·\n(]+)/)?.[1]?.trim() ?? "";
+};
 
 function sourceFor(src, lang) {
   if (lang === "es") {
@@ -141,40 +150,33 @@ function sourceFor(src, lang) {
   return { file: src, fallback: false };
 }
 
-function layout({ lang, slug, title, body, extraHead = "" }) {
+function nav(lang, slug) {
+  const t = UI[lang];
+  const href = (s) => rel(lang, slug, lang, s);
+  const cur = (s) => s === slug || slug === `${s}/quiz`;
+  const item = (s, label, icon) => ({ href: href(s), label, icon, current: s === slug });
+  const mod = (d) => ({ href: href(`modules/${d}`), label: inlineCode(moduleName(d, lang)), num: modNum(d), current: cur(`modules/${d}`), module: d, core: isCore(d) });
+  return navHtml([
+    { label: t.start, items: [item("", t.home, "compass"), item("study-plan", t.plan, "clock"), item("diagnostic", t.diagnostic, "target"), item("capstone", t.capstone, "flask")] },
+    { label: t.practice, items: [item("flashcards", t.flashcards, "cards"), item("review", t.review, "layers")] },
+    { label: t.modules, items: moduleDirs.filter(isCore).map(mod) },
+    { label: t.extensions, items: moduleDirs.filter((d) => !isCore(d)).map(mod) },
+  ], t.modules);
+}
+
+function layout({ lang, slug, title, body, toc = [], data = {}, bottom, scripts = "" }) {
   const t = UI[lang];
   const other = lang === "en" ? "es" : "en";
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title.replace(/`/g, ""))} · ${UI[lang].brand}</title>
-<link rel="stylesheet" href="${assets(slug)}style.css">
-<script>try{localStorage.setItem("course.lang","${lang}")}catch(e){}</script>
-${extraHead}
-</head>
-<body>
-<a class="skip" href="#main">${t.skip}</a>
-<header class="top">
-  <button class="menu" aria-expanded="false" aria-controls="side" type="button">☰</button>
-  <a class="brand" href="${rel(lang, slug, lang, "")}">${UI[lang].brand}</a>
-  <a class="lang" href="${rel(lang, slug, other, slug)}" hreflang="${other}" data-lang="${other}" aria-label="${t.other}">${t.otherShort}</a>
-</header>
-<div class="wrap">
-<div id="side">${nav(lang, slug)}</div>
-<main id="main">${body}</main>
-</div>
-<script src="${assets(slug)}app.js" defer></script>
-<script type="module">
-if (document.querySelector("pre.mermaid")) {
-  const { default: mermaid } = await import("${MERMAID}");
-  mermaid.initialize({ startOnLoad: false, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
-  await mermaid.run({ querySelector: "pre.mermaid" });
-}
-</script>
-</body>
-</html>`;
+  return page({
+    lang, course: 1, title: `${title.replace(/`/g, "")} · ${t.brand}`, description: t.series,
+    assets: assets(slug), skip: t.skip, menuLabel: t.menu, t,
+    head: `<script>try{localStorage.setItem("course.lang","${lang}")}catch(e){}</script>`,
+    brand: { href: rel(lang, slug, lang, ""), series: t.series, name: t.name },
+    langSwitch: [{ code: lang, current: true }, { code: other, href: rel(lang, slug, other, slug) }].sort((a, b) => a.code.localeCompare(b.code)),
+    nav: nav(lang, slug), main: body, toc: tocHtml(toc, t.onPage), data,
+    bottom: bottom ?? { home: rel(lang, slug, lang, ""), practice: rel(lang, slug, lang, "flashcards") },
+    scripts: `<script src="${assets(slug)}app.js" defer></script>${scripts}`,
+  });
 }
 
 function write(lang, slug, html) {
@@ -188,34 +190,55 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, "assets"), { recursive: true });
 fs.mkdirSync(path.join(DIST, "data"), { recursive: true });
 for (const f of fs.readdirSync(path.join(SITE, "assets"))) fs.copyFileSync(path.join(SITE, "assets", f), path.join(DIST, "assets", f));
+for (const f of ["kit.css", "kit.js"]) fs.copyFileSync(path.join(SITE, "kit", f), path.join(DIST, "assets", f));
 // Structured data for other uses (e.g. audio review): questions and cards in both languages.
 fs.copyFileSync(path.join(ROOT, "course/data/quiz.json"), path.join(DIST, "data/quiz.json"));
 fs.copyFileSync(path.join(ROOT, "course/data/flashcards.json"), path.join(DIST, "data/flashcards.json"));
 
+const json = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
 let count = 0;
 for (const lang of LANGS) {
   const t = UI[lang];
+  const modLinks = moduleDirs.map((d) => `modules/${d}`);
   for (const p of pages) {
     const { file, fallback } = sourceFor(p.src, lang);
     let md = stripLangSwitch(fs.readFileSync(path.join(ROOT, file), "utf8"));
     const title = md.match(/^# (.+)$/m)?.[1] ?? "Course";
-    let body = "";
-    if (fallback) body += `<p class="banner">${t.untranslated}</p>`;
-    body += renderMarkdown(md, file, lang, p.slug);
-    if (p.module && quizData.some((q) => q.module === p.module)) {
-      body += `<p class="cta"><a class="button" href="${rel(lang, p.slug, lang, `${p.slug}/quiz`)}">${t.quiz} →</a></p>`;
+    const banner = fallback ? `<p class="callout callout--warn"><span>${t.untranslated}</span></p>` : "";
+
+    if (p.slug === "") {
+      write(lang, "", layout({ lang, slug: "", title: splitTitle(title).title, body: homePage(lang, md, file), data: { home: "" } }));
+      count++;
+      continue;
     }
-    write(lang, p.slug, layout({ lang, slug: p.slug, title, body }));
+
+    const hasQuiz = p.module && quizData.some((q) => q.module === p.module);
+    const d = p.module ? p.slug.split("/")[1] : null;
+    let eyebrow;
+    if (d) eyebrow = isCore(d) ? `${t.module} ${modNum(d)} ${t.of} ${modNum(moduleDirs.filter(isCore).at(-1))}` : `${t.extension} ${modNum(d)} · ${t.optional}`;
+    const { html, toc } = enhance(renderMarkdown(md, file, lang, p.slug), { eyebrow });
+    let body = banner + html;
+    let bottom;
+    if (d) {
+      const i = modLinks.indexOf(p.slug);
+      const prevS = modLinks[i - 1], nextS = modLinks[i + 1];
+      const lbl = (s) => `${modNum(s.split("/")[1])} · ${inlineCode(moduleName(s.split("/")[1], lang))}`;
+      body += `<div class="lesson-end">${hasQuiz ? `<p class="cta"><a class="btn" href="${rel(lang, p.slug, lang, `${p.slug}/quiz`)}">${t.quizCta}</a></p>` : ""}
+${pager(prevS && { href: rel(lang, p.slug, lang, prevS), label: lbl(prevS) }, nextS && { href: rel(lang, p.slug, lang, nextS), label: lbl(nextS) }, t)}</div>`;
+      bottom = { prev: prevS ? rel(lang, p.slug, lang, prevS) : null, next: nextS ? rel(lang, p.slug, lang, nextS) : null };
+    }
+    write(lang, p.slug, layout({ lang, slug: p.slug, title, body, toc, data: d ? { module: d, lesson: "" } : {}, bottom }));
     count++;
 
-    if (p.module && quizData.some((q) => q.module === p.module)) {
+    if (hasQuiz) {
       const qslug = `${p.slug}/quiz`;
       const items = quizData.filter((q) => q.module === p.module).map((q) => ({ id: q.id, type: q.type, answer: q.answer, ...q[lang] }));
-      const qbody = `<h1>${t.quiz}: ${esc(moduleTitle(p.slug.split("/")[1], lang))}</h1><p>${t.quizIntro}</p>
-<div class="quiz" data-lang="${lang}"></div>
-<script type="application/json" id="quiz-data">${JSON.stringify(items).replace(/</g, "\\u003c")}</script>
-<p><a href="${rel(lang, qslug, lang, p.slug)}">← ${esc(moduleTitle(p.slug.split("/")[1], lang))}</a></p>`;
-      write(lang, qslug, layout({ lang, slug: qslug, title: t.quiz, body: qbody }));
+      const qbody = `<header class="page-head"><p class="eyebrow">${t.module} ${modNum(d)}</p><h1>${t.quiz}</h1><p class="lede">${inlineCode(moduleName(d, lang))}</p></header>
+<p class="muted">${t.quizIntro}</p>
+<div class="quiz" data-module="${d}"></div>
+<script type="application/json" id="quiz-data">${json(items)}</script>
+<div class="lesson-end">${pager({ href: rel(lang, qslug, lang, p.slug), label: inlineCode(moduleName(d, lang)) }, null, t)}</div>`;
+      write(lang, qslug, layout({ lang, slug: qslug, title: `${t.quiz}: ${moduleName(d, lang)}`, body: qbody, data: { module: d } }));
       count++;
     }
   }
@@ -224,17 +247,41 @@ for (const lang of LANGS) {
   const cards = cardData.map((c) => ({ id: c.id, module: c.module, ...c[lang] }));
   write(lang, "flashcards", layout({
     lang, slug: "flashcards", title: t.flashcards,
-    body: `<h1>${t.flashcards}</h1><div class="cards" data-lang="${lang}"></div>
-<script type="application/json" id="card-data">${JSON.stringify(cards).replace(/</g, "\\u003c")}</script>`,
+    body: `<header class="page-head"><p class="eyebrow">${t.practice}</p><h1>${t.flashcards}</h1><p class="lede">${t.cardsIntro}</p></header><div class="cards"></div>
+<script type="application/json" id="card-data">${json(cards)}</script>`,
   }));
   // Mixed (interleaved) review across modules.
   const all = quizData.map((q) => ({ id: q.id, module: q.module, type: q.type, answer: q.answer, ...q[lang] }));
   write(lang, "review", layout({
     lang, slug: "review", title: t.review,
-    body: `<h1>${t.review}</h1><div class="mixed" data-lang="${lang}"></div>
-<script type="application/json" id="quiz-data">${JSON.stringify(all).replace(/</g, "\\u003c")}</script>`,
+    body: `<header class="page-head"><p class="eyebrow">${t.practice}</p><h1>${t.review}</h1><p class="lede">${t.mixedIntro}</p></header><div class="mixed"></div>
+<script type="application/json" id="quiz-data">${json(all)}</script>`,
   }));
   count += 2;
+}
+
+// Home: hero (title, promise, actions, stats, your progress), how-to strip, module map, then the README's own sections.
+function homePage(lang, md, file) {
+  const t = UI[lang];
+  const [intro, ...restParts] = md.split(/^---$/m);
+  const rest = restParts.join("---");
+  const h1 = intro.match(/^# (.+)$/m)?.[1] ?? "";
+  const paras = intro.replace(/^# .+$/m, "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
+    // the site itself is what this paragraph describes, and the language note is about GitHub
+    .filter((x) => !/^\*\*(Read it online|Léelo en línea)/.test(x) && !/^> \*\*(About the language|Sobre el idioma)/.test(x));
+  const [lede, ...more] = paras;
+  const { title, eyebrow } = splitTitle(h1);
+  const map = moduleGrid(moduleDirs.map((d) => ({
+    href: rel(lang, "", lang, `modules/${d}`), num: modNum(d), label: inlineCode(moduleName(d, lang)), module: d, core: isCore(d),
+    meta: [moduleHours(d, lang), isCore(d) ? "" : t.optional].filter(Boolean).join(" · "),
+  })), t.map);
+  const howto = `<ol class="howto">${t.howto.map(([b, s]) => `<li><span><b>${b}</b>${s}</span></li>`).join("")}</ol>`;
+  const restHtml = enhance(renderMarkdown(rest, file, lang, "")).html;
+  return hero({
+    eyebrow, title: esc(title), lede: renderMarkdown(lede, file, lang, ""),
+    actions: [{ href: rel(lang, "", lang, `modules/${moduleDirs[0]}`), label: t.startCta }, { href: rel(lang, "", lang, "study-plan"), label: t.planCta }],
+    stats: t.stats.map(([label, value]) => ({ label, value })),
+  }) + howto + renderMarkdown(more.join("\n\n"), file, lang, "") + map + `<hr>` + restHtml;
 }
 
 // Root: send the visitor to their language (saved choice → browser language → English).

@@ -3,9 +3,9 @@
 name: course-1-ci
 on:
   push:
-    paths: ["course-1-ai-engineering/**", ".github/workflows/course-1-ci.yml"]
+    paths: ["course-1-ai-engineering/**", "shared/site-kit/**", ".github/workflows/course-1-ci.yml"]
   pull_request:
-    paths: ["course-1-ai-engineering/**", ".github/workflows/course-1-ci.yml"]
+    paths: ["course-1-ai-engineering/**", "shared/site-kit/**", ".github/workflows/course-1-ci.yml"]
   schedule:
     - cron: "17 9 * * 1" # Mondays 09:17 UTC
 permissions:
@@ -38,6 +38,8 @@ jobs:
           pip install -r requirements.txt
           if python -m pytest; then echo "Python starters unexpectedly pass"; exit 1; fi
           LAB_TARGET=solution python -m pytest
+      - name: Site uses the current shared design kit
+        run: node ../shared/site-kit/sync.mjs --check
       - name: Site builds in both languages without leaks
         working-directory: course-1-ai-engineering/site
         run: |

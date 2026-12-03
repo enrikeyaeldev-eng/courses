@@ -63,8 +63,10 @@ img, svg { max-width: 100%; }
   width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 9px;
   background: var(--accent); color: var(--on-accent); font: 600 19px/1 var(--serif);
 }
+.brand-mark--wide { font-size: 14px; letter-spacing: .02em; }
+:root[data-course="0"] .brand-mark { background: var(--ink); color: var(--paper); }
 .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-.brand-series { font: 500 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.brand-series { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .brand-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-spacer { flex: 1; }
 .lang-switch { display: flex; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); }
@@ -191,6 +193,7 @@ tr:last-child td { border-bottom: 0; }
   display: flex; gap: 12px; margin: 1.4em 0; padding: 14px 16px; border-radius: var(--r);
   background: var(--surface); border: 1px solid var(--line); color: var(--ink-2);
 }
+.callout > div { min-width: 0; flex: 1; }
 .callout > div > :last-child { margin-bottom: 0; }
 .callout-icon { flex: none; margin-top: 3px; color: var(--muted); }
 .callout--why { background: var(--accent-soft); border-color: transparent; color: var(--ink); }

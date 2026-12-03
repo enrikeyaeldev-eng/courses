@@ -95,7 +95,7 @@
   }
 
   // ---------------------------------------------------------- progress (modules done, where you left off, quiz scores)
-  var course = root.dataset.course, KEY = course === "1" ? "course1.progress" : "course" + course + ".progress";
+  var course = root.dataset.course, KEY = root.dataset.progressKey || (course === "1" ? "course1.progress" : "course" + course + ".progress");
   function load() {
     var v = store.get(KEY, null) || {};
     var last = v.last || null;
@@ -129,12 +129,20 @@
     }
   }
 
+  // "n / total" on course cards: <span data-course-progress data-modules="id,id,…">
+  doc.querySelectorAll("[data-course-progress]").forEach(function (sp) {
+    var ids = (sp.dataset.modules || "").split(",").filter(Boolean), s = load();
+    var n = ids.filter(function (id) { return s.done[id]; }).length;
+    sp.textContent = n + " / " + ids.length + " " + T.modulesDone;
+    var ring2 = sp.closest("[data-ring-host]"); if (ring2) ring2.style.setProperty("--p", ids.length ? Math.round(100 * n / ids.length) : 0);
+  });
   var slot = doc.querySelector("[data-progress-home]");
   if (slot) {
     var s = load();
     var cards = [].slice.call(doc.querySelectorAll(".map-card[data-core]"));
-    var nDone = cards.filter(function (c) { return s.done[c.dataset.module]; }).length;
-    var pct = cards.length ? Math.round(100 * nDone / cards.length) : 0;
+    var ids = slot.dataset.modules ? slot.dataset.modules.split(",") : cards.map(function (c) { return c.dataset.module; });
+    var nDone = ids.filter(function (id) { return s.done[id]; }).length;
+    var pct = ids.length ? Math.round(100 * nDone / ids.length) : 0;
     var nextCard = cards.filter(function (c) { return !s.done[c.dataset.module]; })[0];
     if (nextCard) { nextCard.classList.add("is-next"); nextCard.setAttribute("data-next-label", T.nextUp); }
     var link = s.last && s.last.href ? el("a", { href: s.last.href, text: s.last.title }) : nextCard ? el("a", { href: nextCard.getAttribute("href"), text: nextCard.querySelector(".map-title").textContent }) : null;
@@ -150,7 +158,7 @@
       catch (e) { msg.textContent = T.bad; }
     } });
     slot.appendChild(el("div", { class: "hp-top" }, [
-      ring(pct, nDone + "/" + cards.length),
+      ring(pct, nDone + "/" + ids.length),
       el("div", { class: "hp-text" }, [el("b", { text: T.progress + " · " + nDone + " " + T.modulesDone }), link ? el("span", {}, [(s.last && s.last.href ? T.cont : T.begin) + " ", link]) : null])
     ]));
     slot.appendChild(el("details", { class: "hp-backup" }, [el("summary", { text: T.backup }), el("p", { class: "small muted", text: T.note }), el("div", { class: "row" }, [exp, imp]), msg]));
@@ -236,11 +244,12 @@
   function chips(host, values, selected, multi, onChange) {
     var wrap = el("div", { class: "chips", role: multi ? "group" : "radiogroup" });
     values.forEach(function (v) {
-      var b = el("button", { class: "chip", type: "button", text: v, "aria-pressed": String(selected.indexOf(v) >= 0) });
+      var label = v; if (Array.isArray(v)) { label = v[1]; v = v[0]; }
+      var b = el("button", { class: "chip", type: "button", text: label, "data-v": v, "aria-pressed": String(selected.indexOf(v) >= 0) });
       b.addEventListener("click", function () {
         if (multi) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
         else wrap.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); });
-        onChange([].slice.call(wrap.querySelectorAll('[aria-pressed="true"]')).map(function (c) { return c.textContent; }));
+        onChange([].slice.call(wrap.querySelectorAll('[aria-pressed="true"]')).map(function (c) { return c.dataset.v; }));
       });
       wrap.appendChild(b);
     });
@@ -257,7 +266,8 @@
     var tags = Array.from(new Set(cards.map(function (c) { return c.tag; })));
     var picked = store.get(opts.filterKey, tags).filter(function (t) { return tags.indexOf(t) >= 0; }); if (!picked.length) picked = tags;
     host.innerHTML = "";
-    chips(host, tags, picked, true, function (sel) { picked = sel; store.set(opts.filterKey, sel); queue = build(); total = queue.length; show(); });
+    var label = opts.label || function (x) { return x; };
+    chips(host, tags.map(function (x) { return [x, label(x)]; }), picked, true, function (sel) { picked = sel; store.set(opts.filterKey, sel); queue = build(); total = queue.length; show(); });
     var head = el("div", { class: "study-head" }), meter = el("div", { class: "meter" }, [el("span")]), stage = el("div");
     host.appendChild(el("div", { class: "study" }, [head, meter, stage]));
     function isDue(c) { var s = state[c.id]; return !s || s.due <= day; }
@@ -271,8 +281,8 @@
       if (!queue.length) { stage.appendChild(el("div", { class: "empty" }, [el("div", { class: "big", text: T.none }), el("p", { text: T.noneText })])); return; }
       var c = queue[0];
       card = el("div", { class: "flip", role: "button", tabindex: "0", "aria-label": T.flip }, [el("div", { class: "flip-inner" }, [
-        el("div", { class: "face face--front" }, [el("span", { class: "face-tag", text: c.tag }), el("div", { class: "face-text", text: c.front }), el("span", { class: "face-hint", text: matchMedia("(hover:hover)").matches ? T.flipK : T.flip })]),
-        el("div", { class: "face face--back", "aria-hidden": "true" }, [el("span", { class: "face-tag", text: c.tag }), el("div", { class: "face-text", text: c.back })])
+        el("div", { class: "face face--front" }, [el("span", { class: "face-tag", text: label(c.tag) }), el("div", { class: "face-text", text: c.front }), el("span", { class: "face-hint", text: matchMedia("(hover:hover)").matches ? T.flipK : T.flip })]),
+        el("div", { class: "face face--back", "aria-hidden": "true" }, [el("span", { class: "face-tag", text: label(c.tag) }), el("div", { class: "face-text", text: c.back })])
       ])]);
       var grades = el("div", { class: "grade" });
       [[T.again2, 0, T.soon, "btn--ghost"], [T.good, 1, INTERVALS[Math.min(5, ((state[c.id] || {}).box || 0) + 1)] + "d", ""], [T.easy, 2, INTERVALS[Math.min(5, ((state[c.id] || {}).box || 0) + 2)] + "d", "btn--quiet"]].forEach(function (g) {

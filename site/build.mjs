@@ -14,13 +14,13 @@ import { LANGS, loadCourses, frontMatter, stripLangSwitch } from "./lib/sources.
 import { UI } from "./lib/ui.mjs";
 import { scanForLeaks } from "./lib/leaks.mjs";
 import { FIGURES, PLACEMENTS } from "./lib/figures.mjs";
+import { codeBlock, enhance, navHtml as kitNav, pager, hero, moduleGrid, tocHtml, page as kitPage, splitTitle } from "./kit/kit.mjs";
 
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(SITE, "..");
 const DIST = path.join(SITE, "dist");
 const REPO_BLOB =
   process.env.REPO_BLOB_URL ?? "https://github.com/enrikeyaeldev-eng/courses/blob/main";
-const MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.esm.min.mjs";
 
 const courses = loadCourses(REPO);
 const byId = new Map(courses.map((c) => [c.id, c]));
@@ -117,10 +117,7 @@ function rewriteHref(href, fromSrcRepoRel, lang, site) {
 function renderMarkdown(md, fromSrcRepoRel, lang, site) {
   const seen = new Map();
   const r = new marked.Renderer();
-  r.code = ({ text, lang: cl }) =>
-    cl === "mermaid"
-      ? `<pre class="mermaid">${esc(text)}</pre>`
-      : `<pre><code${cl ? ` class="language-${esc(cl)}"` : ""}>${esc(text)}</code></pre>`;
+  r.code = ({ text, lang: cl }) => codeBlock(text, cl);
   r.heading = function ({ tokens, depth: d }) {
     const inner = this.parser.parseInline(tokens);
     let id = slugify(inner);
@@ -133,8 +130,10 @@ function renderMarkdown(md, fromSrcRepoRel, lang, site) {
     const text = this.parser.parseInline(tokens);
     const o = rewriteHref(href, fromSrcRepoRel, lang, site);
     if (o.href === null) return `<span class="nolink" title="not published on the reading site">${text}</span>`;
-    const ext = o.external || /^https?:/.test(o.href) ? ' target="_blank" rel="noopener"' : "";
-    return `<a href="${esc(o.href)}"${title ? ` title="${esc(title)}"` : ""}${ext}>${text}</a>`;
+    const external = o.external || /^https?:/.test(o.href);
+    const cls = !external ? "" : o.href.startsWith("https://github.com/") ? ' class="gh"' : ' class="ext"';
+    const ext = external ? ' target="_blank" rel="noopener"' : "";
+    return `<a href="${esc(o.href)}"${cls}${title ? ` title="${esc(title)}"` : ""}${ext}>${text}</a>`;
   };
   r.image = ({ href, text }) => `<img src="${esc(href)}" alt="${esc(text)}" loading="lazy">`;
   return marked
@@ -158,7 +157,7 @@ function applyFigures(html, site, lang) {
 
     if (typeof pl.replaceMermaid === "number") {
       let n = -1;
-      html = html.replace(/<pre class="mermaid">[\s\S]*?<\/pre>/g, (m) => {
+      html = html.replace(/<figure class="diagram"><pre class="mermaid">[\s\S]*?<\/pre><\/figure>/g, (m) => {
         n++;
         if (n !== pl.replaceMermaid) return m;
         placed = true;
@@ -179,53 +178,47 @@ function applyFigures(html, site, lang) {
 }
 
 // ---------------------------------------------------------------- navigation
+const stripQ = (s) => String(s).replace(/^"(.*)"$/, "$1").replace(/^"|"$/g, "");
+/** Module number and name for the sidebar and cards: "01" + "How LLMs behave in practice". */
+function modParts(c, p, lang) {
+  const { eyebrow, title } = splitTitle(stripQ(navTitle(c, p, lang)));
+  const nav = p.nav ? stripQ(p.nav[lang]) : "";
+  const fromNav = /^(\d+|E\d)\s*·\s*(.+)$/.exec(nav);
+  let num = (eyebrow || String(p.module ?? "")).replace(/^M(?=\d)/, "");
+  if (fromNav) num = fromNav[1];
+  return { num: num.length > 3 ? "" : num, title };
+}
+const moduleSite = (c, p) => (p.slug ? `${c.id}/${p.slug}` : c.id);
+const lessonSeq = (c) => c.pages.filter((p) => (p.group === "modules" || p.group === "extensions") && !p.hidden);
+
 function navHtml(lang, site) {
   const t = UI[lang];
   const cur = pageBySite.get(site);
   const c = cur?.course ? byId.get(cur.course) : null;
-  const link = (to, label, extra = "") => {
-    const here = to === site;
-    return `<a href="${rel(lang, site, lang, to)}"${here ? ' aria-current="page"' : ""}${extra}>${label}</a>`;
-  };
-
-  let out = `<nav class="side" aria-label="${t.courses}"><ul class="nav-top">`;
-  out += `<li>${link("", "← " + t.home)}</li></ul>`;
-
-  // the three courses, current one expanded
-  out += `<p class="nav-h">${t.courses}</p><ul class="nav-courses">`;
-  for (const k of courses) {
-    const on = k.id === c?.id;
-    out += `<li class="${on ? "on" : ""}">${link(k.id, `<b>${k.order}.</b> ${esc(k.title[lang])}`)}</li>`;
-  }
-  out += `</ul>`;
-
+  const href = (to) => rel(lang, site, lang, to);
+  const item = (to, label, icon) => ({ href: href(to), label, icon, current: to === site });
+  const groups = [{ label: "", items: [item("", t.home, "compass")] }];
+  groups.push({ label: t.courses, items: courses.map((k) => ({ href: href(k.id), label: esc(k.title[lang]), num: String(k.order), current: k.id === site })) });
   if (c) {
-    const grp = (name, label) => {
-      const items = c.pages.filter((p) => p.group === name && !p.hidden);
-      if (!items.length) return "";
-      let s = `<p class="nav-h">${label}</p><ul>`;
-      for (const p of items) {
-        const site2 = p.slug ? `${c.id}/${p.slug}` : c.id;
-        const label2 = p.nav ? code(p.nav[lang]) : code(navTitle(c, p, lang));
-        s += `<li>${link(site2, label2, p.module ? ` data-module="${c.id}:${p.module}"` : "")}</li>`;
-      }
-      return s + `</ul>`;
-    };
-    out += grp("start", t.thisCourse);
-    out += grp("modules", t.modules);
-    out += grp("extensions", t.extensions);
-    // per-course practice
-    let prac = "";
-    if (c.quiz.length) prac += `<li>${link(`${c.id}/review`, t.review)}</li>`;
-    if (c.cards.length) prac += `<li>${link(`${c.id}/cards`, t.cards)}</li>`;
-    if (c.glossary.length) prac += `<li>${link(`${c.id}/glossary`, t.glossary)}</li>`;
-    if (prac) out += `<p class="nav-h">${t.quiz}</p><ul>${prac}</ul>`;
-    out += grp("about", t.about);
+    const plain = (name) => c.pages.filter((p) => p.group === name && !p.hidden && !p.module).map((p) => item(moduleSite(c, p), p.nav ? code(stripQ(p.nav[lang])) : code(navTitle(c, p, lang))));
+    const mods = (name) => c.pages.filter((p) => p.group === name && !p.hidden && p.module).map((p) => {
+      const { num, title } = modParts(c, p, lang);
+      const to = moduleSite(c, p);
+      return { href: href(to), label: code(title), num, current: to === site || site === `${to}/quiz`, module: to, core: name === "modules" };
+    });
+    const start = [...plain("start"), ...mods("start")];
+    const practice = [];
+    if (c.quiz.length) practice.push(item(`${c.id}/review`, t.review, "layers"));
+    if (c.cards.length) practice.push(item(`${c.id}/cards`, t.cards, "cards"));
+    if (c.glossary.length) practice.push(item(`${c.id}/glossary`, t.glossary, "book"));
+    groups.push({ label: `${t.thisCourse} · ${esc(c.title[lang])}`, items: start });
+    groups.push({ label: t.modules, items: mods("modules") });
+    if (mods("extensions").length) groups.push({ label: t.extensions, items: mods("extensions") });
+    if (practice.length) groups.push({ label: t.practice, items: practice });
+    if (plain("about").length) groups.push({ label: t.about, items: plain("about") });
   }
-
-  out += `<p class="nav-h">${t.everywhere}</p><ul>
-    <li>${link("review", t.review)}</li><li>${link("cards", t.cards)}</li><li>${link("glossary", t.glossary)}</li></ul>`;
-  return out + `</nav>`;
+  groups.push({ label: t.everywhere, items: [item("review", t.review, "layers"), item("cards", t.cards, "cards"), item("glossary", t.glossary, "book")] });
+  return kitNav(groups.filter((g) => g.items.length), t.courses);
 }
 
 const titleCache = new Map();
@@ -244,45 +237,24 @@ function navTitle(c, p, lang) {
 }
 
 // ---------------------------------------------------------------- page shell
-function layout({ lang, site, title, body, courseId = null, jsonLd = "" }) {
+function layout({ lang, site, title, body, courseId = null, toc = [], data = {}, bottom }) {
   const t = UI[lang];
   const other = lang === "en" ? "es" : "en";
   const c = courseId ? byId.get(courseId) : null;
-  const brand = c ? `${t.brand} · ${c.order}` : t.brand;
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(String(title).replace(/`/g, "")) === esc(t.brand) ? esc(t.brand) : `${esc(String(title).replace(/`/g, ""))} · ${esc(t.brand)}`}</title>
-<meta name="description" content="${esc(t.tagline)}">
-<meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="${assetUrl(site, "style.css")}">
-<link rel="alternate" hreflang="${other}" href="${rel(lang, site, other, site)}">
-<script>try{localStorage.setItem("courses.lang","${lang}")}catch(e){}</script>
-${jsonLd}
-</head>
-<body data-course="${courseId ?? ""}" data-site="${esc(site)}">
-<a class="skip" href="#main">${t.skip}</a>
-<header class="top">
-  <button class="menu" aria-expanded="false" aria-controls="side" type="button" aria-label="${t.modules}">☰</button>
-  <a class="brand" href="${rel(lang, site, lang, "")}">${esc(brand)}</a>
-  <a class="lang" href="${rel(lang, site, other, site)}" hreflang="${other}" data-lang="${other}" aria-label="${t.other}">${t.otherShort}</a>
-</header>
-<div class="wrap">
-<div id="side">${navHtml(lang, site)}</div>
-<main id="main">${body}</main>
-</div>
-<script src="${assetUrl(site, "app.js")}" defer></script>
-<script type="module">
-if (document.querySelector("pre.mermaid")) {
-  const { default: mermaid } = await import("${MERMAID}");
-  mermaid.initialize({ startOnLoad: false, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });
-  try { await mermaid.run({ querySelector: "pre.mermaid" }); } catch (e) {}
-}
-</script>
-</body>
-</html>`;
+  const plain = String(title).replace(/`/g, "").replace(/<[^>]+>/g, "");
+  return kitPage({
+    lang, course: c ? c.order : 0, mark: c ? String(c.order) : "AI", progressKey: "courses.progress",
+    title: plain === t.brand ? t.brand : `${plain} · ${t.brand}`, description: t.tagline,
+    assets: assetUrl(site, ""), skip: t.skip, menuLabel: t.menu, t,
+    head: `<link rel="stylesheet" href="${assetUrl(site, "site.css")}">
+<script>try{localStorage.setItem("courses.lang","${lang}")}catch(e){}</script>`,
+    alternate: `<link rel="alternate" hreflang="${other}" href="${rel(lang, site, other, site)}">`,
+    brand: { href: rel(lang, site, lang, c ? c.id : ""), series: c ? `${t.series} · ${t.courseN} ${c.order}` : t.series, name: c ? c.title[lang] : t.seriesName },
+    langSwitch: [{ code: lang, current: true }, { code: other, href: rel(lang, site, other, site) }].sort((a, b) => a.code.localeCompare(b.code)),
+    nav: navHtml(lang, site), main: body, toc: tocHtml(toc, t.onPage), data: { site, ...data },
+    bottom: bottom ?? { home: rel(lang, site, lang, c ? c.id : ""), practice: rel(lang, site, lang, c && c.cards.length ? `${c.id}/cards` : "cards") },
+    scripts: `<script src="${assetUrl(site, "app.js")}" defer></script>`,
+  });
 }
 
 function write(lang, site, html) {
@@ -292,31 +264,42 @@ function write(lang, site, html) {
 }
 
 // ---------------------------------------------------------------- body builders
+const head = (eyebrow, title, lede = "") =>
+  `<header class="page-head">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ""}<h1>${title}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}</header>`;
+const coreIds = (c) => c.pages.filter((p) => p.group === "modules" && !p.hidden).map((p) => moduleSite(c, p));
+const howto = (t) => `<ol class="howto">${t.howto.map(([b, s]) => `<li><span><b>${esc(b)}</b>${esc(s)}</span></li>`).join("")}</ol>`;
+
 function seriesHome(lang) {
   const t = UI[lang];
-  let b = `<h1>${esc(t.brand)}</h1><p class="lede">${esc(t.tagline)}</p>
-<div class="home-progress" data-total="${courses.reduce((n, c) => n + c.pages.filter((p) => p.group === "modules").length, 0)}"></div>
-<p>${esc(t.seriesOrder)}</p><div class="cards-grid">`;
+  const all = courses.flatMap(coreIds);
+  const first = courses[0];
+  let b = hero({
+    eyebrow: esc(t.series), title: esc(t.seriesName), lede: `<p>${esc(t.tagline)}</p>`,
+    actions: [{ href: rel(lang, "", lang, first.id), label: t.startSeries }, { href: rel(lang, "", lang, "glossary"), label: t.glossary }],
+    stats: [[t.stats[0][0], String(courses.length)], [t.stats[1][0], String(all.length)], [t.stats[2][0], t.stats[2][1]]].map(([label, value]) => ({ label, value })),
+  }).replace("data-progress-home hidden", `data-progress-home data-modules="${esc(all.join(","))}" hidden`);
+  b += howto(t);
+  b += `<section class="course-map"><h2>${esc(t.seriesOrder)}</h2><ol class="courses-list">`;
   for (const c of courses) {
-    const mods = c.pages.filter((p) => p.group === "modules").length;
+    const ids = coreIds(c);
     const labs = c.labs?.length ?? null;
-    const badge = c.status === "ready" ? `<span class="badge ok">${t.statusReady}</span>` : `<span class="badge warn">${t.statusPartial}</span>`;
-    b += `<a class="course-card" href="${rel(lang, "", lang, c.id)}">
-      <span class="num">${c.order}</span>
-      <h2>${esc(c.title[lang])} ${badge}</h2>
-      <p>${esc(c.subtitle[lang])}</p>
-      <p class="meta">${mods} ${t.moduleCount}${labs ? ` · ${labs} ${t.labCount}` : ""} · ${t.minPath} ≈ ${c.hours.min} ${t.hours} · ${esc(c.weeks[lang])} ${t.atPace}</p>
-      <span class="course-prog" data-course="${c.id}" data-modules="${mods}"></span>
-    </a>`;
+    const badge = c.status === "ready" ? "" : `<span class="badge warn">${t.statusPartial}</span>`;
+    b += `<li><a class="course-card" data-c="${c.order}" href="${rel(lang, "", lang, c.id)}">
+      <span class="cc-num" aria-hidden="true">${c.order}</span>
+      <span class="cc-body"><span class="cc-eyebrow">${t.courseN} ${c.order}</span>
+      <span class="cc-title">${esc(c.title[lang])} ${badge}</span>
+      <span class="cc-sub">${esc(c.subtitle[lang])}</span>
+      <span class="cc-meta">${ids.length} ${t.moduleCount}${labs ? ` · ${labs} ${t.labCount}` : ""} · ${t.minPath} ≈ ${c.hours.min} ${t.hours}</span>
+      <span class="cc-prog" data-course-progress data-modules="${esc(ids.join(","))}"></span></span></a></li>`;
   }
-  b += `</div>
+  b += `</ol></section>
 <h2>${esc(t.everywhere)}</h2>
 <div class="row">
-  <a class="btn" href="${rel(lang, "", lang, "review")}">${t.review} →</a>
-  <a class="btn secondary" href="${rel(lang, "", lang, "cards")}">${t.cards} →</a>
-  <a class="btn secondary" href="${rel(lang, "", lang, "glossary")}">${t.glossary} →</a>
+  <a class="btn" href="${rel(lang, "", lang, "review")}">${t.review}</a>
+  <a class="btn btn--ghost" href="${rel(lang, "", lang, "cards")}">${t.cards}</a>
+  <a class="btn btn--ghost" href="${rel(lang, "", lang, "glossary")}">${t.glossary}</a>
 </div>
-<p class="muted">${esc(t.readingOnly)} <a href="https://github.com/enrikeyaeldev-eng/courses" target="_blank" rel="noopener">${t.repo} →</a></p>`;
+<p class="muted small">${esc(t.readingOnly)} <a class="gh" href="https://github.com/enrikeyaeldev-eng/courses" target="_blank" rel="noopener">${t.repo}</a></p>`;
   return b;
 }
 
@@ -328,11 +311,11 @@ function quizBody(lang, site, page) {
     .map((q) => ({ id: q.id, type: q.type, answer: q.answer, module: q.module, ...q[lang] }));
   const lessonSite = page.lesson ? `${c.id}/${page.lesson}` : c.id;
   const lessonPage = c.pages.find((p) => p.slug === page.lesson);
-  const name = lessonPage ? navTitle(c, lessonPage, lang) : page.module;
-  return `<h1>${t.quizFor}: ${code(name)}</h1><p class="muted">${esc(t.quizIntro)}</p>
-<div class="quiz" data-lang="${lang}" data-course="${c.id}" data-module="${page.module}"></div>
+  const name = lessonPage ? modParts(c, lessonPage, lang).title : page.module;
+  return `${head(`${esc(c.title[lang])} · ${esc(page.module)}`, t.quizFor, code(name))}<p class="muted">${esc(t.quizIntro)}</p>
+<div class="quiz" data-course="${c.id}" data-module="${page.module}"></div>
 <script type="application/json" id="quiz-data">${JSON.stringify(items).replace(/</g, "\\u003c")}</script>
-<p class="back"><a href="${rel(lang, site, lang, lessonSite)}">← ${t.back} ${code(name)}</a></p>`;
+<div class="lesson-end">${pager({ href: rel(lang, site, lang, lessonSite), label: code(name) }, null, t)}</div>`;
 }
 
 function reviewBody(lang, site, page) {
@@ -340,10 +323,10 @@ function reviewBody(lang, site, page) {
   const pool = (page.scope ? [byId.get(page.scope)] : courses).flatMap((c) =>
     c.quiz.map((q) => ({ id: q.id, course: c.id, module: q.module, type: q.type, answer: q.answer, ...q[lang] })),
   );
-  const title = page.scope ? `${t.review} · ${esc(byId.get(page.scope).title[lang])}` : t.review;
-  if (!pool.length) return `<h1>${title}</h1><p class="banner">${esc(t.noQuizYet)}</p>`;
-  return `<h1>${title}</h1><p class="muted">${esc(t.reviewIntro)}</p>
-<div class="mixed" data-lang="${lang}"></div>
+  const eb = page.scope ? esc(byId.get(page.scope).title[lang]) : esc(t.everywhere);
+  if (!pool.length) return `${head(eb, t.review)}<p class="callout callout--note"><span>${esc(t.noQuizYet)}</span></p>`;
+  return `${head(eb, t.review, esc(t.reviewIntro))}
+<div class="mixed"></div>
 <script type="application/json" id="quiz-data">${JSON.stringify(pool).replace(/</g, "\\u003c")}</script>`;
 }
 
@@ -352,10 +335,9 @@ function cardsBody(lang, site, page) {
   const pool = (page.scope ? [byId.get(page.scope)] : courses).flatMap((c) =>
     c.cards.map((x) => ({ id: x.id, course: c.id, module: x.module, ...x[lang] })),
   );
-  const title = page.scope ? `${t.cards} · ${esc(byId.get(page.scope).title[lang])}` : t.cards;
-  if (!pool.length) return `<h1>${title}</h1><p class="banner">${esc(t.noCardsYet)}</p>`;
-  return `<h1>${title}</h1><p class="muted">${esc(t.cardsIntro)}</p>
-<div class="cards" data-lang="${lang}"></div>
+  const eb = page.scope ? esc(byId.get(page.scope).title[lang]) : esc(t.everywhere);
+  if (!pool.length) return `${head(eb, t.cards)}<p class="callout callout--note"><span>${esc(t.noCardsYet)}</span></p>`;
+  return `${head(eb, t.cards, esc(t.cardsIntro))}<div class="cards"></div>
 <script type="application/json" id="card-data">${JSON.stringify(pool).replace(/</g, "\\u003c")}</script>`;
 }
 
@@ -364,14 +346,14 @@ function glossaryBody(lang, site, page) {
   const pool = (page.scope ? [byId.get(page.scope)] : courses).flatMap((c) =>
     c.glossary.map((g) => ({ course: c.id, order: c.order, ...g[lang] })),
   );
-  const title = page.scope ? `${t.glossary} · ${esc(byId.get(page.scope).title[lang])}` : t.glossary;
-  if (!pool.length) return `<h1>${title}</h1><p class="banner">${esc(t.noCardsYet)}</p>`;
+  const eb = page.scope ? esc(byId.get(page.scope).title[lang]) : esc(t.everywhere);
+  if (!pool.length) return `${head(eb, t.glossary)}<p class="callout callout--note"><span>${esc(t.noCardsYet)}</span></p>`;
   pool.sort((a, b) => a.term.localeCompare(b.term, lang));
-  let b = `<h1>${title}</h1><p class="muted">${esc(t.glossaryIntro)}</p>
-<input class="filter-box" type="search" placeholder="${lang === "es" ? "Filtrar…" : "Filter…"}" aria-label="${lang === "es" ? "Filtrar" : "Filter"}">
+  let b = `${head(eb, t.glossary, esc(t.glossaryIntro))}
+<input class="filter-box" type="search" placeholder="${lang === "es" ? "Buscar un término…" : "Search a term…"}" aria-label="${lang === "es" ? "Buscar" : "Search"}">
 <dl class="glossary">`;
   for (const g of pool) {
-    b += `<div class="gterm"><dt>${esc(g.term)} <span class="tag">${g.order}</span></dt><dd>${esc(g.definition)}</dd></div>`;
+    b += `<div class="gterm"><dt>${esc(g.term)} <span class="tag" data-c="${g.order}">${t.courseN} ${g.order}</span></dt><dd>${esc(g.definition)}</dd></div>`;
   }
   return b + `</dl>`;
 }
@@ -386,7 +368,7 @@ function c2Labs(lang, site) {
     const slug = m[1] === "00-start-here" ? "" : m[1];
     return rel(lang, site, lang, slug ? `c2/${slug}` : "c2") + (m[2] ?? "");
   };
-  let b = `<h1>${esc(t.labs)}</h1><p class="muted">${esc(t.labsNote)}</p>
+  let b = `${head(esc(byId.get("c2").title[lang]), esc(t.labs), esc(t.labsNote))}
 <div class="table-wrap"><table><thead><tr><th>Lab</th><th>${lang === "es" ? "Título" : "Title"}</th><th>${lang === "es" ? "Mód." : "Mod."}</th><th>${t.hours}</th><th>★</th></tr></thead><tbody>`;
   for (const l of c.labs) {
     const href = lessonHref(l);
@@ -398,7 +380,7 @@ function c2Labs(lang, site) {
     const hint = l.hints[lang] ?? l.hints.en;
     if (!hint) continue;
     b += `<h3>${esc(l.id)} — ${esc(l.title ?? "")}</h3>`;
-    if (lang === "es" && !l.hints.es) b += `<p class="banner">${esc(t.untranslated)}</p>`;
+    if (lang === "es" && !l.hints.es) b += `<p class="callout callout--warn"><span>${esc(t.untranslated)}</span></p>`;
     for (const sec of hint.split(/^##\s+/m).filter((x) => x.trim())) {
       const [head, ...rest] = sec.split("\n");
       b += `<details><summary>${esc(head.trim())}</summary>${renderMarkdown(rest.join("\n"), `course-2-platform/labs/${l.dir}/hints.md`, lang, site)}</details>`;
@@ -410,12 +392,12 @@ function c2Labs(lang, site) {
 function c3Hints(lang, site) {
   const t = UI[lang];
   const c = byId.get("c3");
-  let b = `<h1>💡 ${esc(t.hints)}</h1><p class="muted">${esc(t.hintsIntro)}</p>`;
+  let b = `${head(esc(c.title[lang]), esc(t.hints), esc(t.hintsIntro))}`;
   for (const h of c.hints) {
     const body = h[lang] ?? h.en;
     if (!body) continue;
-    b += `<h2>${esc(h.dir)}</h2>`;
-    if (lang === "es" && !h.es) b += `<p class="banner">${esc(t.untranslated)}</p>`;
+    b += `<h2 id="${esc(h.dir)}">${esc(h.dir)}</h2>`;
+    if (lang === "es" && !h.es) b += `<p class="callout callout--warn"><span>${esc(t.untranslated)}</span></p>`;
     for (const sec of body.split(/^##\s+/m).filter((s) => s.trim())) {
       const [head, ...rest] = sec.split("\n");
       b += `<details><summary>${esc(head.trim())}</summary>${renderMarkdown(rest.join("\n"), `course-3-security/labs/${h.dir}/hints.en.md`, lang, site)}</details>`;
@@ -432,16 +414,53 @@ function markdownBody(lang, site, page) {
   const { body: md } = frontMatter(raw);
   const clean = stripLangSwitch(md);
   const title = page.titleOverride?.[lang] ?? clean.match(/^#\s+(.+?)\s*$/m)?.[1] ?? page.slug;
-  let b = "";
-  if (page.slug === "" ) b += `<p class="crumb">${lang === "es" ? "Curso" : "Course"} ${c.order} ${lang === "es" ? "de" : "of"} 3</p>`;
-  if (fallback) b += `<p class="banner">${esc(t.untranslated)}</p>`;
-  if (c.status === "partial" && page.group === "about") b += `<p class="banner warn">${esc(t.partialShort)}</p>`;
-  b += applyFigures(renderMarkdown(clean, path.posix.join(c.repoDir, file), lang, site), site, lang);
-  // link to the module's quiz when one exists
-  if (page.quizModule && c.quiz.some((q) => q.module === page.quizModule)) {
-    b += `<p class="cta"><a class="button" href="${rel(lang, site, lang, `${site}/quiz`)}">${t.quiz} →</a></p>`;
+  const seq = lessonSeq(c);
+  const idx = seq.indexOf(page);
+  const isLesson = idx >= 0;
+  const isHome = page.slug === "";
+  const cores = seq.filter((p) => p.group === "modules");
+  let eyebrow;
+  if (isHome) eyebrow = `${t.courseN} ${c.order} ${t.of2} ${courses.length}`;
+  else if (isLesson) {
+    const { num } = modParts(c, page, lang);
+    eyebrow = page.group === "extensions"
+      ? `${esc(c.title[lang])} · ${num} · ${t.optionalShort}`
+      : `${esc(c.title[lang])} · ${t.module} ${num} ${t.of2} ${modParts(c, cores.at(-1), lang).num}`;
+  } else eyebrow = esc(c.title[lang]);
+
+  let rendered = applyFigures(renderMarkdown(clean, path.posix.join(c.repoDir, file), lang, site), site, lang);
+  let { html, toc } = enhance(rendered, { eyebrow });
+  // notices go right under the page header
+  let notes = "";
+  if (fallback) notes += `<p class="callout callout--warn"><span>${esc(t.untranslated)}</span></p>`;
+  if (c.status === "partial" && page.group === "about") notes += `<p class="callout callout--warn"><span>${esc(t.partialShort)}</span></p>`;
+  html = html.replace("</header>", `</header>${notes}`);
+
+  if (isHome) {
+    // course home: progress, how to use it, and the module map before the course's own sections
+    const ids = coreIds(c);
+    const firstMod = cores[0];
+    const map = moduleGrid(seq.map((p) => {
+      const { num, title: mt } = modParts(c, p, lang);
+      return { href: rel(lang, site, lang, moduleSite(c, p)), num, label: code(mt), module: moduleSite(c, p), core: p.group === "modules", meta: p.group === "extensions" ? t.optionalShort : "" };
+    }), t.courseMap);
+    const top = `<div class="row hero-actions">${firstMod ? `<a class="btn" href="${rel(lang, site, lang, moduleSite(c, firstMod))}">${t.startCourse}</a>` : ""}</div>
+<div class="hero-progress" data-progress-home data-modules="${esc(ids.join(","))}" hidden></div>${howto(t)}${map}`;
+    const cut = html.indexOf("<h2", html.indexOf("</header>"));
+    html = cut > 0 ? html.slice(0, cut) + top + "<hr>" + html.slice(cut) : html + top;
+    toc = [];
   }
-  return { body: b, title };
+
+  let bottom;
+  if (isLesson) {
+    const prev = seq[idx - 1], next = seq[idx + 1];
+    const lnk = (p) => p && { href: rel(lang, site, lang, moduleSite(c, p)), label: (() => { const m = modParts(c, p, lang); return `${m.num ? m.num + " · " : ""}${code(m.title)}`; })() };
+    const hasQuiz = page.quizModule && c.quiz.some((q) => q.module === page.quizModule);
+    html += `<div class="lesson-end">${hasQuiz ? `<p class="cta"><a class="btn" href="${rel(lang, site, lang, `${site}/quiz`)}">${t.quizCta}</a></p>` : ""}${pager(lnk(prev), lnk(next), t)}</div>`;
+    bottom = { prev: prev ? rel(lang, site, lang, moduleSite(c, prev)) : null, next: next ? rel(lang, site, lang, moduleSite(c, next)) : null };
+  }
+  const data = isLesson && page.group === "modules" || isLesson ? { module: site, lesson: "" } : isHome ? { home: "" } : {};
+  return { body: html, title: splitTitle(title.replace(/<[^>]+>/g, "")).title, toc, data, bottom };
 }
 
 // ---------------------------------------------------------------- build
@@ -451,6 +470,7 @@ fs.mkdirSync(path.join(DIST, "data"), { recursive: true });
 for (const f of fs.readdirSync(path.join(SITE, "assets"))) {
   fs.copyFileSync(path.join(SITE, "assets", f), path.join(DIST, "assets", f));
 }
+for (const f of ["kit.css", "kit.js"]) fs.copyFileSync(path.join(SITE, "kit", f), path.join(DIST, "assets", f));
 
 // Structured data, both languages, for anything else that wants it (audio review, Anki, an app).
 const allQuiz = courses.flatMap((c) => c.quiz);
@@ -473,18 +493,19 @@ let count = 0;
 for (const lang of LANGS) {
   for (const p of pages) {
     if (p.hidden) continue;
-    let body, title;
+    let body, title, toc = [], data = {}, bottom;
     switch (p.kind) {
-      case "serieshome": body = seriesHome(lang); title = UI[lang].brand; break;
+      case "serieshome": body = seriesHome(lang); title = UI[lang].brand; data = { home: "" }; break;
       case "quiz": body = quizBody(lang, p.site, p); title = UI[lang].quiz; break;
       case "review": body = reviewBody(lang, p.site, p); title = UI[lang].review; break;
       case "cards": body = cardsBody(lang, p.site, p); title = UI[lang].cards; break;
       case "glossary": body = glossaryBody(lang, p.site, p); title = UI[lang].glossary; break;
       case "c2labs": body = c2Labs(lang, p.site); title = UI[lang].labs; break;
       case "c3hints": body = c3Hints(lang, p.site); title = UI[lang].hints; break;
-      default: ({ body, title } = markdownBody(lang, p.site, p));
+      default: ({ body, title, toc, data, bottom } = markdownBody(lang, p.site, p));
     }
-    write(lang, p.site, layout({ lang, site: p.site, title, body, courseId: p.course ?? null }));
+    if (p.kind === "c3hints") toc = byId.get("c3").hints.map((h) => ({ id: h.dir, text: h.dir }));
+    write(lang, p.site, layout({ lang, site: p.site, title, body, courseId: p.course ?? null, toc, data, bottom }));
     count++;
   }
 }

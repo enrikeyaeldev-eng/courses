@@ -1,6 +1,13 @@
 // Every string the site shows, in both languages. Lessons come from the courses; this is the shell.
 export const UI = {
   en: {
+    // shell (site kit)
+    series: "AI Gateway courses", seriesName: "Three courses, one gateway", menu: "Open the course menu", contents: "Contents",
+    prev: "Previous", next: "Next", pagerLabel: "Lessons", onPage: "On this page", practice: "Practice", module: "Module", of2: "of",
+    startSeries: "Start with Course 1", startCourse: "Start the first module", courseMap: "The course, module by module", quizCta: "Test yourself: retrieval quiz",
+    courseN: "Course", optionalShort: "optional", hintsCta: "Stuck on the lab? Hints",
+    stats: [["Courses", "3"], ["Modules", "38"], ["Cost", "Free"]],
+    howto: [["Read on any device", "Lessons work on your phone. Read on the train, practise at your desk."], ["Do the labs at a computer", "Each module has a hands-on lab you run on your laptop. The lesson tells you when."], ["Practise to remember", "Short quizzes and flashcards bring it back over the following days."]],
     brand: "AI Gateway Courses",
     tagline: "One project, three courses: build it, run it, break it, secure it.",
     skip: "Skip to content",
@@ -58,6 +65,13 @@ export const UI = {
     noCardsYet: "No flashcards were written for this course yet.",
   },
   es: {
+    // shell (site kit)
+    series: "Cursos AI Gateway", seriesName: "Tres cursos, un gateway", menu: "Abrir el menú del curso", contents: "Contenido",
+    prev: "Anterior", next: "Siguiente", pagerLabel: "Lecciones", onPage: "En esta página", practice: "Practica", module: "Módulo", of2: "de",
+    startSeries: "Empezar con el Curso 1", startCourse: "Empezar el primer módulo", courseMap: "El curso, módulo por módulo", quizCta: "Ponte a prueba: práctica de recuperación",
+    courseN: "Curso", optionalShort: "opcional", hintsCta: "¿Atorado en el lab? Pistas",
+    stats: [["Cursos", "3"], ["Módulos", "38"], ["Costo", "Gratis"]],
+    howto: [["Lee en cualquier dispositivo", "Las lecciones funcionan en el celular. Lee en el camino y practica en tu escritorio."], ["Haz los labs en una computadora", "Cada módulo tiene un lab práctico que corres en tu laptop. La lección te dice cuándo."], ["Practica para recordar", "Quizzes cortos y tarjetas te lo traen de vuelta en los días siguientes."]],
     brand: "Cursos de AI Gateway",
     tagline: "Un proyecto, tres cursos: constrúyelo, opéralo, rómpelo, asegúralo.",
     skip: "Saltar al contenido",

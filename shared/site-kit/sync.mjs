@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 const KIT = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(KIT, "../..");
 const FILES = ["kit.css", "kit.js", "kit.mjs"];
+// every course's own site/, plus the combined site at the repository root (site/)
 const SITES = fs.readdirSync(REPO).filter((d) => /^course-/.test(d) && fs.existsSync(path.join(REPO, d, "site", "build.mjs")));
+if (fs.existsSync(path.join(REPO, "site", "build.mjs"))) SITES.unshift(".");
 const check = process.argv.includes("--check");
 let stale = 0;
 for (const site of SITES) {
@@ -24,4 +26,4 @@ for (const site of SITES) {
   }
 }
 if (check && stale) { console.error("Run: node shared/site-kit/sync.mjs"); process.exit(1); }
-if (check) console.log(`site kit in sync (${SITES.join(", ")})`);
+if (check) console.log(`site kit in sync (${SITES.map((x) => (x === "." ? "site" : x)).join(", ")})`);

@@ -1,0 +1,94 @@
+/* Combined-site extras on top of the shared kit (kit.css): course cards, glossary, badges and the
+   hand-drawn figures. Colours come from the kit's tokens, so light and dark both work. */
+
+/* ---------------------------------------------------------------- series home: the three courses */
+.courses-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.courses-list li { margin: 0; }
+.course-card {
+  --c: var(--accent); display: flex; gap: 16px; padding: 18px; border-radius: 16px; text-decoration: none; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); transition: border-color .15s, transform .15s;
+}
+.course-card[data-c="1"] { --c: #3a3fc4; } .course-card[data-c="2"] { --c: #1f7a4d; } .course-card[data-c="3"] { --c: #b8321f; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .course-card[data-c="1"] { --c: #a3a6ff; }
+  :root:not([data-theme="light"]) .course-card[data-c="2"] { --c: #6fd6a0; }
+  :root:not([data-theme="light"]) .course-card[data-c="3"] { --c: #ff8f78; }
+}
+.course-card:hover { border-color: var(--c); }
+.course-card:active { transform: scale(.99); }
+.cc-num { flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--c); color: var(--surface); font: 600 26px/1 var(--serif); }
+.cc-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cc-eyebrow { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.cc-title { font: 600 1.35rem/1.2 var(--serif); }
+.cc-sub { color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.cc-meta { color: var(--muted); font-size: 13px; }
+.cc-prog { font: 500 12px/1.3 var(--mono); color: var(--ok); }
+.cc-prog:empty { display: none; }
+@media (min-width: 900px) { .courses-list { grid-template-columns: repeat(3, 1fr); } .course-card { flex-direction: column; } }
+
+/* course home: the start button sits under the header */
+.hero-actions.row { margin: 0 0 8px; }
+
+/* ---------------------------------------------------------------- badges & tags */
+.badge { display: inline-block; vertical-align: middle; font: 600 11px/1.4 var(--mono); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.badge.warn { background: var(--amber-soft); color: var(--amber); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.tag { font: 500 11px/1 var(--mono); padding: 3px 7px; border-radius: 6px; vertical-align: 2px; background: var(--sunken); color: var(--muted); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- glossary */
+.filter-box {
+  width: 100%; min-height: 50px; margin: 4px 0 12px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font: 400 16px var(--sans);
+  position: sticky; top: calc(var(--top) + 8px); z-index: 5; box-shadow: var(--shadow);
+}
+.filter-box:focus { outline: none; border-color: var(--accent); }
+.glossary { margin: 0; }
+.gterm { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.gterm dt { font-weight: 600; font-size: 17px; }
+.gterm dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.55; }
+
+/* ---------------------------------------------------------------- figures (lib/figures.mjs)
+   Strokes and text inherit the page colour, so one drawing reads in light and dark. */
+.fig { margin: 1.8em 0; padding: 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.fig svg { display: block; width: 100%; max-width: 100%; height: auto; color: var(--ink); }
+.fig figcaption { margin-top: .9em; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.fig figcaption b { color: var(--ink); }
+.fig figcaption code { font-size: .88em; }
+.diagram .fig { margin: 0; padding: 0; border: 0; background: none; text-align: left; }
+
+.f-line { stroke: currentColor; fill: none; stroke-width: 1.4; opacity: .75; }
+.f-line-warn { stroke: var(--bad); fill: none; stroke-width: 1.8; }
+.f-thick { stroke-width: 2.2; }
+.f-dash { stroke-dasharray: 5 4; }
+.f-faint { opacity: .3; }
+.f-none { stroke: none; fill: none; }
+.f-head { fill: currentColor; opacity: .75; }
+.f-head-warn { fill: var(--bad); }
+.f-window { fill: none; stroke: currentColor; stroke-width: 2; }
+.f-seg { fill: var(--sunken); stroke: currentColor; stroke-width: 1; stroke-opacity: .35; }
+.f-seg-out { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.4; }
+.f-ghost { fill: var(--sunken); stroke: currentColor; stroke-width: 1; stroke-opacity: .25; opacity: .55; }
+.f-drop { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-dasharray: 4 3; opacity: .45; }
+.f-chunk { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.f-overlap { fill: var(--accent); opacity: .3; stroke: none; }
+.f-sentence { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.4; }
+.f-gate { fill: var(--sunken); stroke: currentColor; stroke-width: 1.2; stroke-opacity: .4; }
+.f-gate-key { stroke: var(--bad); stroke-opacity: 1; stroke-width: 1.8; }
+.f-provider { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+.f-tag { fill: var(--accent); stroke: none; }
+.f-tag + text, .f-tag ~ text { fill: currentColor; }
+.f-venn { fill: var(--accent); fill-opacity: .13; stroke: var(--accent); stroke-width: 1.6; }
+.f-venn-bad { fill: var(--bad); fill-opacity: .3; stroke: var(--bad); stroke-width: 2; }
+.f-t  { fill: currentColor; font: 600 14px var(--sans); }
+.f-ts { fill: currentColor; font: 13px var(--sans); }
+.f-tx { fill: currentColor; font: 11.5px var(--sans); }
+.f-muted { fill: var(--muted); }
+.f-warn-t { fill: var(--bad); font-weight: 600; }
+.f-bad-t { fill: var(--bad); font-weight: 700; }
+
+/* On a phone an 11.5px label in a 760-wide drawing would be unreadable: scroll instead of shrinking. */
+@media (max-width: 560px) {
+  .fig { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-left: -18px; margin-right: -18px; border-radius: 0; border-left: 0; border-right: 0; }
+  .fig svg { width: 560px; max-width: none; }
+  .fig figcaption { position: sticky; left: 0; max-width: calc(100vw - 36px); }
+}

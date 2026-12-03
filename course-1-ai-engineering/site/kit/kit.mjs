@@ -134,7 +134,8 @@ export function enhance(html, { eyebrow: forcedEyebrow } = {}) {
     return `<blockquote class="callout callout--${kind}"><span class="callout-icon">${icon(why || warn ? "alert" : "info")}</span><div>${p ?? ""}${strong ?? ""}`;
   }).replace(/<\/blockquote>/g, "</div></blockquote>");
 
-  html = html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, "</table></div>");
+  // wrap tables for sideways scrolling, unless the renderer already did
+  html = html.replace(/(<div class="table-wrap">)?<table>([\s\S]*?)<\/table>(<\/div>)?/g, (m, a, inner) => `<div class="table-wrap"><table>${inner}</table></div>`);
   return { html, toc };
 }
 
@@ -193,7 +194,7 @@ export function page(o) {
   const hasMermaid = o.main.includes('class="mermaid"');
   const dataAttrs = Object.entries(o.data ?? {}).filter(([, v]) => v != null).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
   return `<!doctype html>
-<html lang="${o.lang}" data-course="${o.course}">
+<html lang="${o.lang}" data-course="${o.course}"${o.progressKey ? ` data-progress-key="${esc(o.progressKey)}"` : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -205,14 +206,15 @@ ${o.description ? `<meta name="description" content="${esc(o.description)}">` : 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS_HREF}">
 <link rel="stylesheet" href="${o.assets}kit.css">
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(favicon(o.course))}">
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(favicon(o.mark ?? o.course, o.course))}">
+${o.alternate ?? ""}
 ${o.head ?? ""}
 </head>
 <body${dataAttrs}>
 <a class="skip" href="#main">${esc(o.skip)}</a>
 <header class="topbar">
   <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="${esc(o.menuLabel)}">${icon("menu")}</button>
-  <a class="brand" href="${o.brand.href}"><span class="brand-mark" aria-hidden="true">${o.course}</span><span class="brand-text"><span class="brand-series">${esc(o.brand.series)}</span><span class="brand-name">${esc(o.brand.name)}</span></span></a>
+  <a class="brand" href="${o.brand.href}"><span class="brand-mark${String(o.mark ?? o.course).length > 1 ? " brand-mark--wide" : ""}" aria-hidden="true">${esc(o.mark ?? o.course)}</span><span class="brand-text"><span class="brand-series">${esc(o.brand.series)}</span><span class="brand-name">${esc(o.brand.name)}</span></span></a>
   <span class="topbar-spacer"></span>
   <nav class="lang-switch" aria-label="Language / Idioma">${o.langSwitch
     .map((l) => (l.current ? `<span aria-current="true" lang="${l.code}">${l.code.toUpperCase()}</span>` : `<a href="${l.href}" hreflang="${l.code}" lang="${l.code}" data-lang="${l.code}">${l.code.toUpperCase()}</a>`))
@@ -243,9 +245,9 @@ function bottomBar(o) {
   return `<nav class="bottombar" aria-label="${esc(t.contents)}">${cells.join("")}</nav>`;
 }
 
-function favicon(n) {
-  const c = { 1: "#3a3fc4", 2: "#1f7a4d", 3: "#b8321f" }[n] ?? "#3a3fc4";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c}"/><text x="16" y="23" font-family="Georgia,serif" font-size="20" font-weight="600" fill="#fff" text-anchor="middle">${n}</text></svg>`;
+function favicon(n, course = n) {
+  const c = { 1: "#3a3fc4", 2: "#1f7a4d", 3: "#b8321f" }[course] ?? "#1b1a17";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c}"/><text x="16" y="23" font-family="Georgia,serif" font-size="${String(n).length > 1 ? 14 : 20}" font-weight="600" fill="#fff" text-anchor="middle">${n}</text></svg>`;
 }
 
 function mermaidScript() {

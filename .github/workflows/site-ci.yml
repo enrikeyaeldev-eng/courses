@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - "site/**"
+      - "shared/site-kit/**"
       - "course-1-ai-engineering/course/**"
       - "course-1-ai-engineering/*.md"
       - "course-1-ai-engineering/research/**"
@@ -24,6 +25,7 @@ on:
   pull_request:
     paths:
       - "site/**"
+      - "shared/site-kit/**"
       - "course-*/**"
       - ".github/workflows/site-ci.yml"
   workflow_dispatch:
@@ -44,6 +46,8 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      - name: Design kit copy is up to date
+        run: node ../shared/site-kit/sync.mjs --check
       - name: Build the site and check it
         run: npm test
       - name: Upload the built site

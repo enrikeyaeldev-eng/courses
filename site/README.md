@@ -108,9 +108,17 @@ site/
   lib/sources.mjs    reads the three courses, normalises them into one model
   lib/ui.mjs         every string the shell shows, in both languages
   lib/leaks.mjs      the "never publish this" scanner
-  assets/style.css   one stylesheet, light and dark, phone first
-  assets/app.js      menu, quizzes, spaced flashcards, mixed review, glossary filter, progress
+  kit/               the shared design kit (copied from shared/site-kit — do not edit here)
+    kit.mjs            page shell, sidebar, lesson panels, code blocks (Shiki, at build time)
+    kit.css            the design system: type, colour, light and dark, phone first
+    kit.js             menu, progress, copy buttons, quiz and flashcard engines
+  assets/site.css    the few styles only this site needs (course cards, glossary, figures)
+  assets/app.js      wires the kit's quiz, flashcards and mixed review to this site's data
 ```
+
+The look is shared by every reading site in the repository. Change it in `shared/site-kit/`,
+then run `node shared/site-kit/sync.mjs` from the repository root to copy it here; CI fails if
+the copy is stale. Fonts (Newsreader, IBM Plex Sans, JetBrains Mono) load from Google Fonts.
 
 All three courses ship their own lesson Markdown and are published as written. Each one keeps
 its own layout, and `lib/sources.mjs` has one loader per course that maps it onto the shared page

@@ -1,0 +1,32 @@
+rule_files: [gateway-rules.yaml]
+evaluation_interval: 1m
+tests:
+- interval: 1m
+  input_series:
+  - series: 'gateway_llm_requests_total{service_name="gw",outcome="ok"}'
+    values: '0+60x20'
+  promql_expr_test:
+  - expr: round(gateway:requests:rate5m, 0.001)   # round() also drops the metric name
+    eval_time: 10m
+    exp_samples:
+    - labels: '{service_name="gw"}'
+      value: 1
+- interval: 1m
+  input_series:
+  - series: 'gateway_cost_USD_total{service_name="gw",gen_ai_request_model="m"}'
+    values: '0+0.01x30'          # US$0.01 per minute = US$0.60 per hour
+  alert_rule_test:
+  - alertname: GatewayCostBurn
+    eval_time: 15m
+    exp_alerts:
+    - exp_labels: { severity: page, service_name: gw }
+      exp_annotations:
+        summary: "gw is spending US$0.60 per hour on models"
+- interval: 1m
+  input_series:
+  - series: 'gateway_cost_USD_total{service_name="gw",gen_ai_request_model="m"}'
+    values: '0+0.005x30'         # US$0.30 per hour
+  alert_rule_test:
+  - alertname: GatewayCostBurn
+    eval_time: 15m
+    exp_alerts: []

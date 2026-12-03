@@ -1,0 +1,5 @@
+title: Telemetry — export traces and metrics with OpenTelemetry and find one request's trace
+module: M10
+hours: 2.0
+minimum_path: true
+page: content/en/10-operate.md#lab-101

@@ -1,0 +1,13 @@
+# Lab 10.1 — values for release lab101.
+#   helm upgrade --install lab101 "$COURSE_ROOT/platform/charts/ai-gateway" -n lab-10-1 --create-namespace -f values-lab101.yaml
+image:
+  tag: 1.2.0
+route:
+  enabled: true
+  hostname: lab101.localhost
+otel:
+  # TODO 1: send traces and metrics (OTLP over gRPC) to the in-cluster collector:
+  #         Service "lgtm" in namespace "observability", port 4317. Use the cluster DNS name.
+  endpoint: ""
+  # TODO 2: name the service "ai-gateway-lab101" so you can find it in Grafana.
+  serviceName: ""

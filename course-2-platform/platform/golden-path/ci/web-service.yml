@@ -1,0 +1,31 @@
+# Golden-path CI template: build + vulnerability gate for one service.
+#   include:
+#     - local: platform/golden-path/ci/web-service.yml
+#       inputs: { name: hello, version: 1.0.0 }
+spec:
+  inputs:
+    name:
+      description: Service name (folder services/<name>/ holds the Dockerfile)
+    version:
+      description: Semantic version to tag the image with
+      regex: ^[0-9]+\.[0-9]+\.[0-9]+$
+    registry:
+      description: Registry path (GitLab.com — $CI_REGISTRY_IMAGE)
+      default: localhost:5001/lab111
+---
+"build-$[[ inputs.name ]]":
+  stage: package
+  image: docker:29-cli
+  script:
+    - docker build -t $[[ inputs.registry ]]/$[[ inputs.name ]]:$[[ inputs.version ]] services/$[[ inputs.name ]]
+    - docker push $[[ inputs.registry ]]/$[[ inputs.name ]]:$[[ inputs.version ]]
+
+"scan-$[[ inputs.name ]]":
+  stage: scan
+  image: { name: aquasec/trivy:0.76.2, entrypoint: [""] }
+  needs:
+    - "build-$[[ inputs.name ]]"
+  variables: { TRIVY_CACHE_DIR: .trivy-cache }
+  cache: { key: trivy, paths: [.trivy-cache] }
+  script:
+    - trivy image --image-src docker --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress $[[ inputs.registry ]]/$[[ inputs.name ]]:$[[ inputs.version ]]

@@ -1,0 +1,5 @@
+title: Detect and reconcile drift (optional)
+module: M8
+hours: 1.0
+minimum_path: false
+page: content/en/08-terraform.md#lab-85

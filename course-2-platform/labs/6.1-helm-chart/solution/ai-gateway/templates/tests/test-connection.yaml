@@ -20,10 +20,21 @@ spec:
       securityContext:
         allowPrivilegeEscalation: false
         capabilities: { drop: [ALL] }
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits: { memory: 32Mi }
+      {{- if .Values.gateway.apiKeySecret.name }}
+      env:
+        - name: API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.gateway.apiKeySecret.name }}
+              key: {{ .Values.gateway.apiKeySecret.key }}
+      {{- end }}
       command: ["sh", "-c"]
       args:
         - >-
-          curl -fsS http://{{ include "ai-gateway.fullname" . }}:{{ .Values.service.port }}/readyz &&
-          curl -fsS -H 'content-type: application/json'
+          curl -fsS http://{{ include "ai-gateway.fullname" . }}:{{ .Values.service.port }}{{ .Values.probes.readiness.path }} &&
+          curl -fsS -H 'content-type: application/json' {{- if .Values.gateway.apiKeySecret.name }} -H "Authorization: Bearer $API_KEY"{{ end }}
           -d '{"messages":[{"role":"user","content":"helm test"}]}'
-          http://{{ include "ai-gateway.fullname" . }}:{{ .Values.service.port }}/v1/chat/completions
+          http://{{ include "ai-gateway.fullname" . }}:{{ .Values.service.port }}{{ .Values.tests.chatPath }}

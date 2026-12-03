@@ -1,0 +1,1 @@
+(written by find-trace.sh during selftest — yours comes from Grafana)

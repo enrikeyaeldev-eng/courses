@@ -1,0 +1,54 @@
+# Builds the one reading site that covers all three courses and checks the result:
+# links resolve, both languages are in parity, nothing secret- or solution-shaped is
+# published, and no page overflows a phone screen.
+name: site-ci
+on:
+  push:
+    paths:
+      - "site/**"
+      - "course-1-ai-engineering/course/**"
+      - "course-1-ai-engineering/*.md"
+      - "course-1-ai-engineering/research/**"
+      - "course-1-ai-engineering/evaluation/**"
+      - "course-2-platform/labs/*/lab.yaml"
+      - "course-2-platform/labs/*/hints*.md"
+      - "course-2-platform/*.md"
+      - "course-2-platform/research/**"
+      - "course-3-security/content/**"
+      - "course-3-security/flashcards/**"
+      - "course-3-security/labs/*/hints*.md"
+      - "course-3-security/*.md"
+      - "course-3-security/research/**"
+      - "course-3-security/evaluation/**"
+      - ".github/workflows/site-ci.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - "course-*/**"
+      - ".github/workflows/site-ci.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Build the site and check it
+        run: npm test
+      - name: Upload the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: site/dist
+          retention-days: 7

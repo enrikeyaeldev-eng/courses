@@ -1,0 +1,5 @@
+title: GitOps with Argo CD, deploying the chart from an OCI registry (optional)
+module: M6
+hours: 2.0
+minimum_path: false
+page: content/en/06-packaging.md#lab-65

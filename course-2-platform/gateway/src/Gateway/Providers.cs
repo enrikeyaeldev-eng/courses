@@ -20,7 +20,15 @@ public interface IChatProvider
 }
 
 /// <summary>Per-request overrides (mock only) so labs can simulate slow models deterministically.</summary>
-public sealed record RequestHints(int? LatencyMs, int? StreamDelayMs);
+public sealed record RequestHints(int? LatencyMs, int? StreamDelayMs, int? FailPercent = null)
+{
+    /// <summary>Mock only: simulate an upstream model failure for this share (0–100) of requests.</summary>
+    public void MaybeFail()
+    {
+        if (FailPercent is > 0 && Random.Shared.Next(100) < FailPercent)
+            throw new HttpRequestException("mock: simulated upstream model failure (X-Mock-Fail)");
+    }
+}
 
 public sealed class UsageBox
 {
@@ -50,6 +58,7 @@ public sealed class MockProvider(IOptionsMonitor<MockOptions> options) : IChatPr
     public async Task<ModelResult> CompleteAsync(string model, IReadOnlyList<ChatMessage> messages, RequestHints hints, CancellationToken ct)
     {
         await Task.Delay(hints.LatencyMs ?? options.CurrentValue.LatencyMs, ct);
+        hints.MaybeFail();
         var text = Answer(messages);
         return new ModelResult(text, new Usage(Tokens.Estimate(messages), Tokens.Estimate(text)));
     }

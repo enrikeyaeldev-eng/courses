@@ -1,0 +1,5 @@
+title: Your first Terraform configuration — Kubernetes resources, plan and state
+module: M8
+hours: 2.0
+minimum_path: true
+page: content/en/08-terraform.md#lab-81
